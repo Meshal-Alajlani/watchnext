@@ -11,7 +11,7 @@ require __DIR__ . '/../lib/bootstrap.php';
 
 $limit = max(1, (int) (getopt('', ['limit:'])['limit'] ?? 5000));
 $stmt = Database::connect()->prepare(
-    'SELECT id, poster_url FROM items WHERE poster_url IS NOT NULL AND poster_safe IS NULL
+    'SELECT id, poster_url FROM items WHERE poster_url IS NOT NULL AND classroom_safe IS NULL
      ORDER BY in_model DESC, popularity DESC LIMIT ' . $limit
 );
 $stmt->execute();

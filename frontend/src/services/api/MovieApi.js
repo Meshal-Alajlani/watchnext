@@ -9,7 +9,7 @@
  * @property {string} title
  * @property {number|null} year
  * @property {string|null} poster    Image URL.
- * @property {boolean|null} posterSafe  Poster check result: true passed, false blocked, null not checked yet.
+ * @property {boolean|null} classroomSafe  Classroom check (poster, genre, plot): true passed, false blocked, null not checked yet.
  * @property {string|null} ageRating For example "PG-13".
  * @property {boolean} mature        True for R, NC-17, X and TV-MA.
  * @property {'like'|'dislike'|null} myRating
