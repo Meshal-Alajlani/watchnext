@@ -79,6 +79,7 @@ Open to everyone (signed-in users also get their thumbs and watchlist state on e
 Sign-in required (Firebase ID token in `Authorization: Bearer`, verified in PHP against Google's public keys):
 - `GET /me`, `PATCH /me` (`hideMature`, `displayName`), `DELETE /me`.
 - `GET /me/recommendations` returns the home page rows.
+- `GET /me/picks?offset=&limit=` returns all of the model's picks, best match first ("See all picks").
 - `GET /me/ratings`, `PUT /me/ratings/{id}` with `{"liked": true|false}`, `DELETE /me/ratings/{id}`.
 - `GET /me/watchlist`, `PUT /me/watchlist/{id}`, `DELETE /me/watchlist/{id}`.
 
@@ -86,18 +87,21 @@ Movie details are fetched from OMDb in parallel (curl_multi) at most once per mo
 A script pre-fills the cache for the most popular movies, within the 1,000 calls a day limit.
 
 ## 9. Design patterns (for easy future changes)
-- Adapter: one `CatalogProvider` interface with `search()` and `getDetails()`. `OmdbProvider` today. A `TmdbProvider` or `TvmazeProvider` would be one new class with no changes elsewhere.
-- Decorator: `CachedProvider` wraps any provider and stores answers in MySQL.
-- Strategy: `Recommender` interface (neighbour-based, popularity, mixed).
+- Adapter: one `CatalogProvider` interface with `details()` and `search()`. `OmdbProvider` today. A `TmdbProvider` or `TvmazeProvider` would be one new class with no changes elsewhere.
+- Decorator (backend): `CachedCatalog` wraps any provider and stores answers in MySQL.
+- Decorator (frontend): `ClassroomMovieApi` wraps `RestMovieApi` and filters every answer for the classroom version.
+- Strategy: `Recommender` interface (`NeighborRecommender` for the model and the rules, `PopularityRecommender`).
+- Program to an interface: React pages use `AuthService` and `MovieApi`, never Firebase or `fetch` directly. `createServices.js` is the one composition root, and the services reach pages through React context (dependency injection).
 - One shared item shape in React, so movies and TV shows use the same components.
 
-## 10. Status
-- Done: data pipeline and EASE model in Colab, exported CSVs, local XAMPP, database schema and import script, PHP REST API (tested end to end with a test user, including Hide 18+ and fake-token rejection).
-- Deployed: the API and database run on alwaysdata (free plan) at https://watchnext.alwaysdata.net. The app is now called WatchNext.
-- Done: Firebase project (watchnext-bd939, email and Google sign-in) and the React frontend (Vite, React Router, Context, CSS Modules with design tokens). Services sit behind interfaces (AuthService, MovieApi) and are injected through context from one composition root.
-- Next: test sign-in end to end, then put the frontend on GitHub Pages.
+## 10. Status (December 2026)
+- Done: data pipeline and EASE model in Colab, PHP REST API with MySQL on alwaysdata (https://watchnext.alwaysdata.net), Firebase Authentication (email and Google), React frontend on GitHub Pages (https://meshal-alajlani.github.io/watchnext/).
+- Features: personal home rows and a top-picks carousel, "See all picks", search with sort and decade filters (kept in localStorage), movie pages with series, director and model rows, likes, dislikes and watchlist, a profile page, Hide 18+.
+- Classroom version (`npm run build:classroom`): hides 18+ and unrated movies, Romance movies, suggestive plots, and posters that fail an automatic NudeNet check (`backend/scripts/check_posters.sh`), for presenting at a Saudi university.
 
-## 11. Open decision: which movie metadata API?
+## 11. Decision: which movie metadata API? (chose OMDb)
+
+The project uses **OMDb**. TMDB was ruled out because of the terms quoted below. The original comparison follows.
 
 **Option A: OMDb**
 - Gives poster, plot, age rating, runtime, director, writer, actors (names only), IMDb rating.

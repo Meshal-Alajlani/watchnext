@@ -1,0 +1,179 @@
+# WatchNext: Documentation
+
+Installation, user guide, API reference and architecture for WatchNext, the CPIT-405 project.
+
+- Live demo: https://meshal-alajlani.github.io/watchnext/
+- Live API: https://watchnext.alwaysdata.net
+
+## Contents
+1. [What's in the project](#1-whats-in-the-project)
+2. [Run the website](#2-run-the-website)
+3. [Run your own backend (optional)](#3-run-your-own-backend-optional)
+4. [Deploy](#4-deploy)
+5. [User guide](#5-user-guide)
+6. [API reference](#6-api-reference)
+7. [Architecture](#7-architecture)
+8. [Security](#8-security)
+9. [Testing checklist](#9-testing-checklist)
+10. [Troubleshooting](#10-troubleshooting)
+
+## 1. What's in the project
+
+| Folder | Contents |
+|---|---|
+| `frontend/` | The React website (Vite) |
+| `frontend/src/services/` | Sign-in and movie data behind interfaces (`AuthService`, `MovieApi`), and the composition root `createServices.js` |
+| `frontend/src/context/` | App-wide state: services, auth, profile, likes and watchlist ("library"), toasts |
+| `frontend/src/components/` | Reusable UI: `ui/` (buttons, widgets, toggles…), `movie/` (cards, rows, posters), `layout/` (nav bar, tab bar) |
+| `frontend/src/pages/` | One file per page, each with its own CSS Module |
+| `frontend/src/domain/` | Small pure helpers: formatting, genres, search filters |
+| `frontend/src/styles/` | `tokens.css` (all colors, sizes and fonts) and `global.css` |
+| `backend/public/` | The API's entry point (`index.php`) and `.htaccess` |
+| `backend/lib/` | PHP classes: router, controllers, catalog (OMDb plus cache), recommenders, Firebase token check |
+| `backend/sql/schema.sql` | Database tables |
+| `backend/scripts/` | Command-line tools: data import, OMDb cache prefill, classroom content check |
+| `colab/` | The Google Colab notebook that trains the model |
+| `docs/` | This documentation, the system design and the presentation script |
+
+## 2. Run the website
+
+**You need:** Node.js 22 or newer (https://nodejs.org).
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Then open **http://localhost:5173**.
+
+- The website talks to the live API (`frontend/.env`, `VITE_API_URL`), so it works with real movies and real accounts right away.
+- **Keep port 5173.** The API only accepts browser requests from `http://localhost:5173` and the live site (CORS allowlist).
+- Sign-in uses the project's Firebase app (`frontend/src/firebaseConfig.js`). These values are public identifiers, not secrets.
+
+| Command (in `frontend`) | What it does |
+|---|---|
+| `npm run dev` | Development server with live reload |
+| `npm run build` | Production build into `frontend/dist` (served from `/watchnext/`) |
+| `npm run dev:classroom` | Development server, classroom version |
+| `npm run build:classroom` | Production build, classroom version |
+| `npm run lint` | ESLint |
+
+**Classroom version.** For presenting at a Saudi university, it hides 18+ and unrated movies, Romance movies, plots with suggestive words, and any movie whose poster fails an automatic nudity and revealing-clothing check (NudeNet, run on the server). It's switched on by `frontend/.env.classroom` and implemented as one decorator, `ClassroomMovieApi.js`.
+
+## 3. Run your own backend (optional)
+
+The live API already serves the website. Do this only to run everything on your own computer.
+
+**You need:** PHP 8.4 with the `pdo_mysql`, `curl` and `openssl` extensions; MySQL 8 or MariaDB 10.4+; Apache with `mod_rewrite` (XAMPP works).
+
+1. Copy `backend/config.example.php` to `backend/config.php` and fill it in:
+   - `db_*`: your database connection
+   - `omdb_key`: a free key from https://www.omdbapi.com/apikey.aspx
+   - `firebase_project_id`: from your Firebase project settings
+   - `allowed_origins`: keep `http://localhost:5173`
+2. Make the model's data files with the Colab notebook (`colab/`). It downloads MovieLens 32M and Wikidata, trains the model and exports `items_seed.csv` and `item_neighbors.csv`. They aren't included here, because the MovieLens license doesn't allow sharing the data.
+3. Create the database and load the data:
+   ```bash
+   php backend/scripts/import_data.php --data=<folder with the two CSV files>
+   ```
+4. Point a web server at `backend/public` (for XAMPP: a link from `htdocs/watchnext-api` to that folder).
+5. Optional: pre-fill the OMDb cache, about 800 movies a day within the free limit of 1,000 calls:
+   ```bash
+   php backend/scripts/prefetch_details.php --limit=800
+   ```
+6. In `frontend/.env`, set `VITE_API_URL` to your API's address.
+
+## 4. Deploy
+
+- **Website (GitHub Pages):** build in `frontend` (`npm run build` or `npm run build:classroom`), copy `dist/index.html` to `dist/404.html` (so links like `/movie/…` work), add an empty `dist/.nojekyll`, and push the `dist` folder to the `gh-pages` branch.
+- **API (alwaysdata):** upload `backend/lib`, `backend/scripts` and `backend/sql` to the home folder and `backend/public` to `~/www`. Create `~/config.php` on the server (it's never committed), import the data, and add the website's address to `allowed_origins`.
+- **Firebase:** add the website's domain under Authentication → Settings → Authorized domains.
+
+## 5. User guide
+
+**Create an account.** Click **Sign in**, then **Create account**. Enter your name, email and a password of at least 6 characters, or use **Continue with Google**. The form tells you exactly what to fix if something's missing.
+
+**Teach it your taste.** New accounts go to **What do you like?** Tap movies you enjoyed (filter by genre at the top). After 5 likes, **See my picks** opens your personal home page.
+
+**Home page.**
+- Widgets show your likes, watchlist and "not for me" counts. Tap one to open that list.
+- **Top picks** is a carousel of your 5 best matches: use ‹ ›, the dots or the arrow keys. **See all** opens every pick.
+- Rows: **Picked for you**, **Continue the series**, **Because you liked …**, **More from <director>**, **Popular with everyone**. Hover over a poster (or tap on phones) to rate it or save it.
+
+**Movie page.** Plot, rating, runtime, genres, director, writers and cast, plus links to IMDb and its Parents Guide. Below: earlier and next films in the series, more from the director, and "More like this" from the model.
+
+**Like, Not for me, Watchlist.** Each button shows a confirmation message and updates everywhere at once. Rated and saved movies are never suggested again. Undo by pressing the same button again.
+
+**Search.** Type at least 2 letters. Sort by best match, newest or oldest, and filter by decade. Your sort and filter are remembered after a refresh.
+
+**Watchlist and Ratings.** Movies you saved, liked or rejected, newest first.
+
+**Profile.** Change your name, turn on Hide 18+ (hides R, NC-17 and TV-MA movies everywhere), sign out, or delete your account and all its data.
+
+## 6. API reference
+
+Base URL: `https://watchnext.alwaysdata.net`. Answers are JSON. Errors look like `{"error": "message"}` with a matching HTTP status. Endpoints under `/me` need `Authorization: Bearer <Firebase ID token>`.
+
+| Method and path | What it returns |
+|---|---|
+| `GET /search?q=` | Movies matching a title (2 to 100 characters) |
+| `GET /popular?genre=&limit=&offset=` | Most-rated movies, optionally by genre |
+| `GET /items/{imdbId}` | Movie details plus related rows (series, director, model) |
+| `GET /me` · `PATCH /me` · `DELETE /me` | Profile (`displayName`, `hideMature`, counts); update; delete account data |
+| `GET /me/recommendations` | The home page rows |
+| `GET /me/picks?offset=&limit=` | All model picks, best match first |
+| `GET /me/ratings?liked=1` · `PUT /me/ratings/{id}` · `DELETE /me/ratings/{id}` | Ratings; like (`{"liked": true}`) or dislike; clear |
+| `GET /me/watchlist` · `PUT /me/watchlist/{id}` · `DELETE /me/watchlist/{id}` | Watchlist; add; remove |
+
+Each movie card has: `id`, `title`, `year`, `poster`, `ageRating`, `mature`, `myRating` (`like`, `dislike` or `null`), `inWatchlist`, and `because` on recommendations.
+
+## 7. Architecture
+
+```
+Browser (React on GitHub Pages)
+   │  Firebase ID token in every /me request
+   ▼
+PHP REST API (alwaysdata) ──► OMDb (posters, plots), each movie fetched once and cached
+   │
+   ▼
+MySQL: movies, users, ratings, watchlist, and the model's output (item_neighbors)
+   ▲
+   └── built offline in Google Colab: EASE model on MovieLens 32M, series and director rules from Wikidata
+```
+
+- **The model runs offline.** Its output is a lookup table of the top 50 similar movies for each movie. A recommendation is one SQL query plus a weighted sum, where recent likes count more.
+- **Frontend design:** pages use the `AuthService` and `MovieApi` interfaces, never Firebase or `fetch` directly. `createServices.js` picks the real classes (and the classroom decorator) and passes them through React context. Logic sits in hooks (`useApiQuery`, `useItemActions`, `usePersistentState`); components get data through props. All colors and sizes live in `tokens.css`.
+- **Backend design:** Adapter (`CatalogProvider` → `OmdbProvider`), Decorator (`CachedCatalog`), Strategy (`Recommender` → `NeighborRecommender`, `PopularityRecommender`), and a small router with one controller per area.
+
+More detail, including the model and its offline test results: [system-design.md](system-design.md).
+
+## 8. Security
+
+- **Passwords** never reach our code or database. Firebase Authentication stores salted scrypt hashes.
+- **Every private request** carries a short-lived Firebase ID token. The PHP API checks its RS256 signature against Google's public keys, plus its audience, issuer and expiry.
+- **Secrets** (database password, OMDb key) exist only in `config.php` on the server, outside the public folder. They're never committed and never sent to the browser.
+- **SQL injection:** every query uses prepared statements.
+- **CORS:** only the live site and `http://localhost:5173` may call the API from a browser.
+- **localStorage** holds only search filters, never tokens or personal data.
+
+## 9. Testing checklist
+
+Checked on the live demo:
+
+- [x] Register, log in, log out; the session survives a refresh
+- [x] Opening `/watchlist` or `/profile` while logged out goes to sign-in, then back after login
+- [x] Movie data shows loading skeletons, and a clear error with "Try again" when the API can't be reached
+- [x] Search, sort and decade filter; the filter is still selected after a refresh
+- [x] Like, dislike and watchlist update instantly, show a message, and survive a refresh
+- [x] A movie that's rated or saved disappears from recommendations
+- [x] Works on a phone-sized screen (tab bar) and on large monitors
+
+## 10. Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| "Can't reach WatchNext right now" | The API host restarted (it happens on free hosting). Wait a minute and press **Try again** |
+| Movies don't load on your local copy | Make sure you're on port **5173** (the CORS allowlist) |
+| Google sign-in fails on a new domain | Add the domain in Firebase → Authentication → Settings → Authorized domains |
+| The old version still shows after an update | Hard refresh with **Ctrl + Shift + R** |
