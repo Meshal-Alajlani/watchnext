@@ -2,6 +2,7 @@ import { MovieRow } from '../../components/movie/MovieRow.jsx';
 import { Poster } from '../../components/movie/Poster.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { Icon } from '../../components/ui/Icon.jsx';
+import { features } from '../../features.js';
 import { useApiQuery } from '../../hooks/useApiQuery.js';
 import styles from './Home.module.css';
 
@@ -19,7 +20,9 @@ const FEATURES = [
     text: 'A model trained on 32 million ratings picks movies like the ones you love.',
   },
   { icon: 'film', title: 'Never miss a sequel', text: 'Continue a series right where you left off.' },
-  { icon: 'shield', title: 'Family mode', text: 'Hide 18+ movies everywhere with one switch.' },
+  features.matureSetting
+    ? { icon: 'shield', title: 'Family mode', text: 'Hide 18+ movies everywhere with one switch.' }
+    : { icon: 'bookmark', title: 'Save for later', text: 'Keep a watchlist that follows you on every device.' },
 ];
 
 /** The home page for visitors who aren't signed in. */

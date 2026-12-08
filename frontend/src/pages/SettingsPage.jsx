@@ -10,6 +10,7 @@ import { useServices } from '../context/services/ServicesContext.js';
 import { useToast } from '../context/toast/ToastContext.js';
 import { displayNameOf, initialOf } from '../domain/format.js';
 import { loginPath } from '../domain/navigation.js';
+import { features } from '../features.js';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
 import page from './Page.module.css';
 import styles from './Settings.module.css';
@@ -93,18 +94,20 @@ export function SettingsPage() {
         </div>
       </Group>
 
-      <Group
-        title="Viewing"
-        footnote="Hides movies rated R, NC-17 and TV-MA from your home page, movie pages, genres and search."
-      >
-        <div className={styles.item}>
-          <span className={`${styles.itemIcon} ${styles.mature}`}>
-            <Icon name="eyeOff" size={17} />
-          </span>
-          <span className={styles.itemLabel}>Hide 18+ movies</span>
-          <Toggle checked={hideMature} onChange={changeMature} label="Hide 18+ movies" disabled={!profile} />
-        </div>
-      </Group>
+      {features.matureSetting && (
+        <Group
+          title="Viewing"
+          footnote="Hides movies rated R, NC-17 and TV-MA from your home page, movie pages, genres and search."
+        >
+          <div className={styles.item}>
+            <span className={`${styles.itemIcon} ${styles.mature}`}>
+              <Icon name="eyeOff" size={17} />
+            </span>
+            <span className={styles.itemLabel}>Hide 18+ movies</span>
+            <Toggle checked={hideMature} onChange={changeMature} label="Hide 18+ movies" disabled={!profile} />
+          </div>
+        </Group>
+      )}
 
       <Group title="Account">
         <button type="button" className={styles.item} onClick={handleSignOut}>
