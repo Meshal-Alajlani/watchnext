@@ -1,0 +1,13 @@
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 20px;
+  margin: -8px 0 24px;
+}
+
+/* Let the chips scroll instead of squeezing the sort buttons. */
+.filters > :last-child {
+  flex: 1 1 320px;
+  min-width: 0;
+}

@@ -1,22 +1,9 @@
 import { GENRES, genreLabel } from '../../domain/genres.js';
-import styles from './GenreChips.module.css';
+import { FilterChips } from '../ui/FilterChips.jsx';
 
-/** A scrolling row of genre filter chips. `value` is a genre name, or null for all. */
+const OPTIONS = [{ value: null, label: 'All' }, ...GENRES.map((genre) => ({ value: genre, label: genreLabel(genre) }))];
+
+/** Genre filter chips. `value` is a genre name, or null for all. */
 export function GenreChips({ value, onChange }) {
-  const options = [null, ...GENRES];
-  return (
-    <div className={styles.chips} role="group" aria-label="Filter by genre">
-      {options.map((genre) => (
-        <button
-          key={genre ?? 'all'}
-          type="button"
-          aria-pressed={genre === value}
-          className={`${styles.chip} ${genre === value ? styles.active : ''}`}
-          onClick={() => onChange(genre)}
-        >
-          {genre ? genreLabel(genre) : 'All'}
-        </button>
-      ))}
-    </div>
-  );
+  return <FilterChips options={OPTIONS} value={value} onChange={onChange} label="Filter by genre" />;
 }

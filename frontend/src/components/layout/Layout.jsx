@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router';
+import { ErrorBoundary } from '../ui/ErrorBoundary.jsx';
 import styles from './Layout.module.css';
 import { NavBar } from './NavBar.jsx';
 import { TabBar } from './TabBar.jsx';
@@ -20,7 +21,10 @@ export function Layout() {
       </a>
       <NavBar />
       <main id="main" className={styles.main}>
-        <Outlet />
+        {/* A crash on one page shows a friendly message; moving to another page starts fresh. */}
+        <ErrorBoundary key={pathname}>
+          <Outlet />
+        </ErrorBoundary>
       </main>
       <footer className={styles.footer}>
         <div className={`container ${styles.footerInner}`}>

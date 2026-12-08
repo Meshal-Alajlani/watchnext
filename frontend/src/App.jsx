@@ -1,4 +1,4 @@
-import { Route, Routes } from 'react-router';
+import { Navigate, Route, Routes } from 'react-router';
 import { RequireAuth } from './components/auth/RequireAuth.jsx';
 import { Layout } from './components/layout/Layout.jsx';
 import { HomePage } from './pages/home/HomePage.jsx';
@@ -7,12 +7,12 @@ import { MoviePage } from './pages/movie/MoviePage.jsx';
 import { NotFoundPage } from './pages/NotFoundPage.jsx';
 import { OnboardingPage } from './pages/OnboardingPage.jsx';
 import { PicksPage } from './pages/PicksPage.jsx';
+import { ProfilePage } from './pages/ProfilePage.jsx';
 import { RatingsPage } from './pages/RatingsPage.jsx';
 import { SearchPage } from './pages/SearchPage.jsx';
-import { SettingsPage } from './pages/SettingsPage.jsx';
 import { WatchlistPage } from './pages/WatchlistPage.jsx';
 
-/** Every page of the site and its address. */
+/** Every page of the site and its address. Pages inside <RequireAuth> need sign-in. */
 export function App() {
   return (
     <Routes>
@@ -26,8 +26,9 @@ export function App() {
           <Route path="picks" element={<PicksPage />} />
           <Route path="watchlist" element={<WatchlistPage />} />
           <Route path="ratings" element={<RatingsPage />} />
-          <Route path="settings" element={<SettingsPage />} />
+          <Route path="profile" element={<ProfilePage />} />
         </Route>
+        <Route path="settings" element={<Navigate to="/profile" replace />} /> {/* old address */}
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

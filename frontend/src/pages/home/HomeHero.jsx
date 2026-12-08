@@ -42,7 +42,7 @@ export function HomeHero({ items }) {
           />
         )}
         <Link key={`poster-${item.id}`} to={`/movie/${item.id}`} className={styles.heroPoster} aria-label={item.title}>
-          <Poster src={item.poster} title={item.title} eager />
+          <Poster src={item.poster} title={item.title} alt={`Poster of ${item.title}`} eager />
         </Link>
 
         <div className={styles.heroInfo}>

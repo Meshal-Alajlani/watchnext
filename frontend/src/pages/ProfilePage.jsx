@@ -13,11 +13,11 @@ import { loginPath } from '../domain/navigation.js';
 import { features } from '../features.js';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
 import page from './Page.module.css';
-import styles from './Settings.module.css';
+import styles from './Profile.module.css';
 
-/** Apple Settings-style page: profile, viewing preferences and account. */
-export function SettingsPage() {
-  useDocumentTitle('Settings');
+/** The user profile page (Apple Settings style): name and email, viewing preferences, and account actions. */
+export function ProfilePage() {
+  useDocumentTitle('Profile');
   const { user, signOut, deleteAccount } = useAuth();
   const { profile, update } = useProfile();
   const { api } = useServices();
@@ -64,14 +64,14 @@ export function SettingsPage() {
       toast.show(error.message, 'error');
       if (error.code === 'auth/requires-recent-login') {
         await signOut();
-        navigate(loginPath('/settings'));
+        navigate(loginPath('/profile'));
       }
     }
   };
 
   return (
     <div className={`container ${page.page} ${styles.wrap}`}>
-      <h1 className={`${page.title} ${styles.heading}`}>Settings</h1>
+      <h1 className={`${page.title} ${styles.heading}`}>Profile</h1>
 
       <section className={styles.profile}>
         <span className={styles.avatar}>

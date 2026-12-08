@@ -68,6 +68,19 @@
   }
 }
 
+/* On computers, the arrows only appear while the pointer is over the row (or it has keyboard focus). */
+@media (hover: hover) {
+  .arrows {
+    opacity: 0;
+    transition: opacity var(--duration-fast) var(--ease-out);
+  }
+
+  .row:hover .arrows,
+  .row:focus-within .arrows {
+    opacity: 1;
+  }
+}
+
 /* The row lines up with the page content but scrolls edge to edge. */
 .scroller {
   --row-inset: max(var(--gutter), calc((100vw - var(--page-max)) / 2 + var(--gutter)));

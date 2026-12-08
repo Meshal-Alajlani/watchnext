@@ -15,7 +15,7 @@ export function MovieCard({ item, showBecause = false }) {
     <article className={styles.card}>
       <div className={styles.media}>
         <Link to={`/movie/${item.id}`} className={styles.link} aria-label={label}>
-          <Poster src={item.poster} title={item.title} />
+          <Poster src={item.poster} title={item.title} alt={`Poster of ${item.title}`} />
         </Link>
         <div className={styles.badges} aria-hidden="true">
           <span className={styles.state}>
