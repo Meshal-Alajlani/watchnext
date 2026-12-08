@@ -10,7 +10,7 @@ export function TabBar() {
     { to: '/', label: 'Home', icon: 'home', end: true },
     { to: '/search', label: 'Search', icon: 'search' },
     { to: '/watchlist', label: 'Watchlist', icon: 'bookmark' },
-    user ? { to: '/settings', label: 'Profile', icon: 'user' } : { to: '/login', label: 'Sign in', icon: 'user' },
+    user ? { to: '/profile', label: 'Profile', icon: 'user' } : { to: '/login', label: 'Sign in', icon: 'user' },
   ];
 
   return (

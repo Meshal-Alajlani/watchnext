@@ -38,7 +38,9 @@ export function OnboardingPage() {
         </p>
       </header>
 
-      <GenreChips value={genre} onChange={chooseGenre} />
+      <div className={styles.filters}>
+        <GenreChips value={genre} onChange={chooseGenre} />
+      </div>
 
       {/* Each page loads itself, so "Show more" simply adds another one. */}
       <div className={styles.grid}>
@@ -107,7 +109,7 @@ function PickCard({ item }) {
       onClick={onLike}
     >
       <span className={styles.posterWrap}>
-        <Poster src={item.poster} title={item.title} />
+        <Poster src={item.poster} title={item.title} alt={`Poster of ${item.title}`} />
         <span className={styles.check}>
           <Icon name={liked ? 'check' : 'plus'} size={16} strokeWidth={2.6} />
         </span>

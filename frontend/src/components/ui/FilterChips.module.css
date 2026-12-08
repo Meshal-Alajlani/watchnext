@@ -1,7 +1,6 @@
 .chips {
   display: flex;
   gap: 8px;
-  margin-bottom: 24px;
   padding-bottom: 4px;
   overflow-x: auto;
   scrollbar-width: none;

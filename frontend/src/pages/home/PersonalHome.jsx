@@ -90,7 +90,7 @@ function HomeWidgets({ profile }) {
           label="Hide 18+"
           value={show(profile?.hideMature ? 'On' : 'Off')}
           caption="family mode"
-          to="/settings"
+          to="/profile"
         />
       )}
     </section>

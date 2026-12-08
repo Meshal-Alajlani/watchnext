@@ -64,8 +64,8 @@ export function UserMenu({ user }) {
           <Link role="menuitem" to="/watchlist" className={styles.item} onClick={close}>
             <Icon name="bookmark" size={17} /> Watchlist
           </Link>
-          <Link role="menuitem" to="/settings" className={styles.item} onClick={close}>
-            <Icon name="settings" size={17} /> Settings
+          <Link role="menuitem" to="/profile" className={styles.item} onClick={close}>
+            <Icon name="user" size={17} /> Profile
           </Link>
           <button type="button" role="menuitem" className={styles.item} onClick={handleSignOut}>
             <Icon name="logout" size={17} /> Sign out
