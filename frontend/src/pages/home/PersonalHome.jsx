@@ -5,6 +5,7 @@ import { useWithoutKnown } from '../../context/library/useWithoutKnown.js';
 import { useProfile } from '../../context/profile/ProfileContext.js';
 import { displayNameOf, firstName, greeting, todayLabel } from '../../domain/format.js';
 import { PICKS_UNLOCK_AT, ROW_BADGES } from '../../domain/recommendations.js';
+import { features } from '../../features.js';
 import { useApiQuery } from '../../hooks/useApiQuery.js';
 import styles from './Home.module.css';
 import { HomeHero } from './HomeHero.jsx';
@@ -82,14 +83,16 @@ function HomeWidgets({ profile }) {
         caption="won't be suggested"
         to="/ratings?tab=dislikes"
       />
-      <Widget
-        icon="eyeOff"
-        tone="mature"
-        label="Hide 18+"
-        value={show(profile?.hideMature ? 'On' : 'Off')}
-        caption="family mode"
-        to="/settings"
-      />
+      {features.matureSetting && (
+        <Widget
+          icon="eyeOff"
+          tone="mature"
+          label="Hide 18+"
+          value={show(profile?.hideMature ? 'On' : 'Off')}
+          caption="family mode"
+          to="/settings"
+        />
+      )}
     </section>
   );
 }

@@ -111,9 +111,11 @@
   font-size: var(--text-2xl);
 }
 
+/* One equal column per widget, however many there are. */
 .widgets {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
   gap: 14px;
   margin-top: 22px;
 }
@@ -121,6 +123,7 @@
 @media (max-width: 760px) {
   .widgets {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: row;
   }
 }
 
