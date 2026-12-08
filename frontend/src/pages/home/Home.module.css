@@ -21,13 +21,6 @@
   transform: rotate(-8deg);
 }
 
-.mosaic img {
-  width: 100%;
-  aspect-ratio: var(--poster-ratio);
-  object-fit: cover;
-  border-radius: var(--radius-md);
-}
-
 .shade {
   position: absolute;
   inset: 0;
