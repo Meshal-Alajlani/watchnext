@@ -9,7 +9,7 @@ if (PHP_SAPI !== 'cli') {
 }
 require __DIR__ . '/../lib/bootstrap.php';
 
-$update = Database::connect()->prepare('UPDATE items SET poster_safe = ?, poster_flags = ? WHERE id = ? AND poster_url = ?');
+$update = Database::connect()->prepare('UPDATE items SET classroom_safe = ?, classroom_flags = ? WHERE id = ? AND poster_url = ?');
 $passed = $blocked = 0;
 while (($line = fgets(STDIN)) !== false) {
     $result = json_decode($line, true);

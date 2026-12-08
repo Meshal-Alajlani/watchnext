@@ -6,18 +6,18 @@ const SAFE_RATINGS = new Set(['G', 'PG', 'PG-13', 'TV-Y', 'TV-Y7', 'TV-Y7-FV', '
 
 /**
  * True when a movie may appear in the classroom version: a family-friendly age rating, and a
- * poster that passed the server's poster check (scripts/check_posters.py). A poster that was
- * blocked or not checked yet hides the movie.
+ * pass from the server's classroom check (scripts/check_posters.sh: the poster image, no Romance
+ * genre, no suggestive plot). A movie that was blocked or not checked yet stays hidden.
  */
 export function isClassroomSafe(item) {
-  return !item.mature && SAFE_RATINGS.has(String(item.ageRating ?? '').toUpperCase()) && item.posterSafe === true;
+  return !item.mature && SAFE_RATINGS.has(String(item.ageRating ?? '').toUpperCase()) && item.classroomSafe === true;
 }
 
 const clean = (items) => items.filter(isClassroomSafe);
 
 /**
  * Classroom version of the movie API (Decorator pattern): it wraps any MovieApi and removes
- * 18+ and unrated movies, and movies whose poster failed the poster check, from every answer,
+ * 18+ and unrated movies, and movies that failed the classroom check, from every answer,
  * so nothing unsuitable can reach the screen during a presentation. The rest of the app doesn't
  * know it exists. Turned on with VITE_CLASSROOM=true (see .env.classroom and createServices.js).
  * @implements {import('./MovieApi.js').MovieApi}
