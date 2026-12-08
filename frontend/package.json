@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:classroom": "vite --mode classroom",
     "build": "vite build",
+    "build:classroom": "vite build --mode classroom",
     "lint": "eslint .",
     "preview": "vite preview"
   },

@@ -23,6 +23,8 @@ final class ItemPresenter
             'title' => $omdb['Title'] ?? $row['title'],
             'year' => $row['year'] === null ? null : (int) $row['year'],
             'poster' => $row['poster_url'],
+            // Poster check (scripts/check_posters.py): true = passed, false = blocked, null = not checked yet.
+            'posterSafe' => isset($row['poster_safe']) ? (bool) $row['poster_safe'] : null,
             'ageRating' => $row['age_rating'],
             'mature' => self::isMature($row['age_rating']),
         ];

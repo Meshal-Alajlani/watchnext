@@ -1,4 +1,5 @@
 import { MovieRow } from '../../components/movie/MovieRow.jsx';
+import { Poster } from '../../components/movie/Poster.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { Icon } from '../../components/ui/Icon.jsx';
 import { useApiQuery } from '../../hooks/useApiQuery.js';
@@ -31,12 +32,11 @@ export function WelcomeHome() {
   return (
     <>
       <section className={styles.welcome}>
+        {/* Posters, or title cards when there are no poster images (the classroom version). */}
         <div className={styles.mosaic} aria-hidden="true">
-          {items
-            .filter((item) => item.poster)
-            .map((item) => (
-              <img key={item.id} src={item.poster} alt="" loading="lazy" decoding="async" />
-            ))}
+          {items.map((item) => (
+            <Poster key={item.id} src={item.poster} title={item.title} />
+          ))}
         </div>
         <div className={styles.shade} aria-hidden="true" />
         <div className={`container ${styles.welcomeContent}`}>
