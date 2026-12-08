@@ -84,11 +84,11 @@ Design patterns: Adapter (movie data providers), Decorator (MySQL cache, classro
 
 ## Team and contributions
 
-| Member | Role | What they built |
+| Member | Student ID | Part they present |
 |---|---|---|
-| _Name_ | _Role_ | _Parts of the project_ |
-| _Name_ | _Role_ | _Parts of the project_ |
-| _Name_ | _Role_ | _Parts of the project_ |
+| Hashim Bajaber | 2336321 | Sign-up, login and onboarding |
+| Meshal Alajlani | 2335521 | Home page, recommendation model and movie page |
+| Yassir Alsaedi | 2337496 | Search and filters, protected routes, responsive design |
 
 ## AI assistance
 
