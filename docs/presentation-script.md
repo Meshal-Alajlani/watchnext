@@ -1,6 +1,6 @@
 # WatchNext: Video and presentation script
 
-Target length: about 8 minutes (the limit is 5 to 10). Record the **live demo** (https://meshal-alajlani.github.io/watchnext/) in the classroom version, signed in with a demo account that has only liked family-friendly movies.
+Target length: about 8 minutes (the limit is 5 to 10). Show the **live demo** (https://meshal-alajlani.github.io/watchnext/), signed in with a demo account that has liked a few movies.
 
 Before recording:
 - Create a fresh demo account and like 6 to 8 family movies (Toy Story, Finding Nemo, The Lion King, Star Wars, The Lord of the Rings, Harry Potter…).

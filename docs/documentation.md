@@ -31,7 +31,7 @@ Installation, user guide, API reference and architecture for WatchNext, the CPIT
 | `backend/public/` | The API's entry point (`index.php`) and `.htaccess` |
 | `backend/lib/` | PHP classes: router, controllers, catalog (OMDb plus cache), recommenders, Firebase token check |
 | `backend/sql/schema.sql` | Database tables |
-| `backend/scripts/` | Command-line tools: data import, OMDb cache prefill, classroom content check |
+| `backend/scripts/` | Command-line tools: data import, OMDb cache prefill, family-friendly content check |
 | `colab/` | The Google Colab notebook that trains the model |
 | `docs/` | This documentation, the system design and the presentation script |
 
@@ -55,11 +55,9 @@ Then open **http://localhost:5173**.
 |---|---|
 | `npm run dev` | Development server with live reload |
 | `npm run build` | Production build into `frontend/dist` (served from `/watchnext/`) |
-| `npm run dev:classroom` | Development server, classroom version |
-| `npm run build:classroom` | Production build, classroom version |
 | `npm run lint` | ESLint |
 
-**Classroom version.** For presenting at a Saudi university, it hides 18+ and unrated movies, Romance movies, plots with suggestive words, and any movie whose poster fails an automatic nudity and revealing-clothing check (NudeNet, run on the server). It's switched on by `frontend/.env.classroom` and implemented as one decorator, `ClassroomMovieApi.js`.
+**Family-friendly movies.** Every answer from the API passes through one decorator, `FamilyFriendlyMovieApi.js`. It keeps only movies with a family age rating (G, PG, PG-13 and the TV equivalents) that passed the server's content check of the poster, genre and plot (`backend/scripts/check_posters.sh`).
 
 ## 3. Run your own backend (optional)
 
@@ -86,7 +84,7 @@ The live API already serves the website. Do this only to run everything on your 
 
 ## 4. Deploy
 
-- **Website (GitHub Pages):** build in `frontend` (`npm run build` or `npm run build:classroom`), copy `dist/index.html` to `dist/404.html` (so links like `/movie/…` work), add an empty `dist/.nojekyll`, and push the `dist` folder to the `gh-pages` branch.
+- **Website (GitHub Pages):** build in `frontend` (`npm run build`), copy `dist/index.html` to `dist/404.html` (so links like `/movie/…` work), add an empty `dist/.nojekyll`, and push the `dist` folder to the `gh-pages` branch.
 - **API (alwaysdata):** upload `backend/lib`, `backend/scripts` and `backend/sql` to the home folder and `backend/public` to `~/www`. Create `~/config.php` on the server (it's never committed), import the data, and add the website's address to `allowed_origins`.
 - **Firebase:** add the website's domain under Authentication → Settings → Authorized domains.
 
@@ -109,7 +107,7 @@ The live API already serves the website. Do this only to run everything on your 
 
 **Watchlist and Ratings.** Movies you saved, liked or rejected, newest first.
 
-**Profile.** Change your name, turn on Hide 18+ (hides R, NC-17 and TV-MA movies everywhere), sign out, or delete your account and all its data.
+**Profile.** Change your name, sign out, or delete your account and all its data.
 
 ## 6. API reference
 
@@ -143,7 +141,7 @@ MySQL: movies, users, ratings, watchlist, and the model's output (item_neighbors
 ```
 
 - **The model runs offline.** Its output is a lookup table of the top 50 similar movies for each movie. A recommendation is one SQL query plus a weighted sum, where recent likes count more.
-- **Frontend design:** pages use the `AuthService` and `MovieApi` interfaces, never Firebase or `fetch` directly. `createServices.js` picks the real classes (and the classroom decorator) and passes them through React context. Logic sits in hooks (`useApiQuery`, `useItemActions`, `usePersistentState`); components get data through props. All colors and sizes live in `tokens.css`.
+- **Frontend design:** pages use the `AuthService` and `MovieApi` interfaces, never Firebase or `fetch` directly. `createServices.js` picks the real classes (and the family-friendly filter) and passes them through React context. Logic sits in hooks (`useApiQuery`, `useItemActions`, `usePersistentState`); components get data through props. All colors and sizes live in `tokens.css`.
 - **Backend design:** Adapter (`CatalogProvider` → `OmdbProvider`), Decorator (`CachedCatalog`), Strategy (`Recommender` → `NeighborRecommender`, `PopularityRecommender`), and a small router with one controller per area.
 
 More detail, including the model and its offline test results: [system-design.md](system-design.md).

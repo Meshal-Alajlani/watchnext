@@ -3,7 +3,7 @@
 
 Reads JSON lines {"id", "url"} on stdin and writes JSON lines {"id", "url", "safe", "flags"} on stdout.
 It never touches the database; the PHP scripts around it do (see check_posters.sh).
-The result is used by the website's classroom version, which hides movies whose poster is blocked.
+The website uses the result to show only family-friendly movies.
 """
 import json
 import os

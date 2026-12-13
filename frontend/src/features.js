@@ -1,8 +1,6 @@
-import { config } from './config.js';
-
-// Parts of the site that differ between the normal and the classroom version.
+// Optional parts of the site.
 export const features = Object.freeze({
-  // The Hide 18+ switch and every mention of it. Not shown in the classroom version,
-  // where 18+ movies never appear in the first place.
-  matureSetting: !config.classroom,
+  // The Hide 18+ switch is not needed: every movie on the site is already family-friendly
+  // (see services/api/FamilyFriendlyMovieApi.js).
+  matureSetting: false,
 });

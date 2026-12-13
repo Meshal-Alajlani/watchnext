@@ -3,7 +3,7 @@ import { Icon } from '../ui/Icon.jsx';
 import styles from './Poster.module.css';
 
 /**
- * A movie poster. Without an image (no poster, a failed load, or the classroom version),
+ * A movie poster. Without an image (no poster, or a failed load),
  * it shows a designed title card instead: a gradient whose color comes from the title,
  * so each movie keeps the same color everywhere. Built from spans so it can sit inside buttons and links.
  */

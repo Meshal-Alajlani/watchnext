@@ -1,6 +1,6 @@
 import { config } from '../config.js';
 import { firebaseConfig } from '../firebaseConfig.js';
-import { ClassroomMovieApi } from './api/ClassroomMovieApi.js';
+import { FamilyFriendlyMovieApi } from './api/FamilyFriendlyMovieApi.js';
 import { HttpClient } from './api/HttpClient.js';
 import { RestMovieApi } from './api/RestMovieApi.js';
 import { FirebaseAuthService } from './auth/FirebaseAuthService.js';
@@ -14,8 +14,7 @@ import { FirebaseAuthService } from './auth/FirebaseAuthService.js';
 export function createServices() {
   const auth = new FirebaseAuthService(firebaseConfig);
   const http = new HttpClient(config.apiUrl, (forceRefresh) => auth.getToken(forceRefresh));
-  const restApi = new RestMovieApi(http);
-  // The classroom version wraps the same API with a filter; nothing else in the app changes.
-  const api = config.classroom ? new ClassroomMovieApi(restApi) : restApi;
+  // Every answer goes through the family-friendly filter (Decorator); nothing else in the app changes.
+  const api = new FamilyFriendlyMovieApi(new RestMovieApi(http));
   return Object.freeze({ auth, api });
 }

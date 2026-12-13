@@ -18,7 +18,7 @@ Deciding what to watch takes longer than watching. Popularity lists and chatbots
 - **Our own trained model.** An EASE recommender, trained in Google Colab on MovieLens 32M (about 200,000 users). It beat item-kNN and popularity on an offline test (hit rate at 10: 0.540 against 0.458 and 0.324).
 - **Rules people expect:** "Continue the series" (the next film in a franchise) and "More from <director>", built from Wikidata.
 - **It never repeats itself:** movies you rated or saved never come back as suggestions.
-- **Family mode and a classroom version:** Hide 18+, and a version with an automatic poster check for presenting.
+- **Family-friendly:** only family age ratings, and every poster, genre and plot passes an automatic check.
 
 ## Screenshots
 
@@ -40,7 +40,7 @@ Deciding what to watch takes longer than watching. Popularity lists and chatbots
 | Registration and login | Email and password, or Google (Firebase Authentication) |
 | Safe password handling | Passwords go only to Firebase, which stores salted scrypt hashes. Our server never receives a password |
 | Session after refresh | Firebase keeps the session; the PHP API checks the signed ID token on every request |
-| User profile page | `/profile`: name, email, Hide 18+, sign out, delete account |
+| User profile page | `/profile`: name, email, sign out, delete account |
 | Protected routes | `/watchlist`, `/ratings`, `/picks`, `/start` and `/profile` redirect to sign-in and return afterwards; private links are hidden when signed out |
 | External API | OMDb (posters, plots, ratings), called by our PHP API and cached in MySQL. Firebase is a second external service |
 | Loading, errors, feedback | Skeleton loaders, error messages with "Try again", and toast messages for every like, dislike and watchlist change |
@@ -87,8 +87,6 @@ Other commands (in `frontend`):
 | Command | What it does |
 |---|---|
 | `npm run build` | Builds the site into `frontend/dist` |
-| `npm run dev:classroom` | Runs the classroom version |
-| `npm run build:classroom` | Builds the classroom version |
 | `npm run lint` | Checks the code with ESLint |
 
 To run your own API too (PHP 8.4 and MySQL or MariaDB), see [docs/documentation.md](docs/documentation.md#3-run-your-own-backend-optional).
@@ -101,7 +99,7 @@ To run your own API too (PHP 8.4 and MySQL or MariaDB), see [docs/documentation.
 4. On any movie, tap **👍 Like**, **👎 Not for me** or **🔖 Watchlist**. Rated and saved movies leave your suggestions.
 5. **Search** any title, then sort or filter by decade.
 6. **See all picks** shows every recommendation, best match first.
-7. **Profile** lets you change your name, turn on Hide 18+, sign out or delete your account.
+7. **Profile** lets you change your name, sign out or delete your account.
 
 ## Technologies
 
@@ -113,7 +111,7 @@ To run your own API too (PHP 8.4 and MySQL or MariaDB), see [docs/documentation.
 | Model | EASE (Embarrassingly Shallow Autoencoder) in Python, NumPy and SciPy, trained in Google Colab |
 | Hosting | GitHub Pages (website), alwaysdata (API and database) |
 
-Design patterns: Adapter (movie data providers), Decorator (MySQL cache, classroom filter), Strategy (recommenders), dependency injection through React context, and interfaces for sign-in and data (`AuthService`, `MovieApi`).
+Design patterns: Adapter (movie data providers), Decorator (MySQL cache, family-friendly filter), Strategy (recommenders), dependency injection through React context, and interfaces for sign-in and data (`AuthService`, `MovieApi`).
 
 ## Team and contributions
 

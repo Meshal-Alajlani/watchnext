@@ -123,8 +123,8 @@ final class CachedCatalog implements CatalogProvider
              ON DUPLICATE KEY UPDATE
                 year = COALESCE(year, VALUES(year)), genres = COALESCE(genres, VALUES(genres)),
                 director = COALESCE(director, VALUES(director)), age_rating = VALUES(age_rating),
-                classroom_safe = IF(poster_url <=> VALUES(poster_url), classroom_safe, NULL),
-                classroom_flags = IF(poster_url <=> VALUES(poster_url), classroom_flags, NULL),
+                family_safe = IF(poster_url <=> VALUES(poster_url), family_safe, NULL),
+                family_flags = IF(poster_url <=> VALUES(poster_url), family_flags, NULL),
                 poster_url = VALUES(poster_url), plot = VALUES(plot), runtime = VALUES(runtime),
                 imdb_rating = VALUES(imdb_rating), actors = VALUES(actors), omdb_json = VALUES(omdb_json),
                 details_fetched_at = NOW()'

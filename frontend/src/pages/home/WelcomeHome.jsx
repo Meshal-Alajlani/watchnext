@@ -35,7 +35,7 @@ export function WelcomeHome() {
   return (
     <>
       <section className={styles.welcome}>
-        {/* Posters, or title cards when there are no poster images (the classroom version). */}
+        {/* Posters, or title cards when a poster image is missing. */}
         <div className={styles.mosaic} aria-hidden="true">
           {items.map((item) => (
             <Poster key={item.id} src={item.poster} title={item.title} />

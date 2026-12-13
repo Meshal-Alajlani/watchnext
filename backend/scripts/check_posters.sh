@@ -1,5 +1,5 @@
 #!/bin/sh
-# The classroom check (run on the server; safe to run daily):
+# The family-friendly check (run on the server; safe to run daily):
 #   1. posters that haven't been checked yet go through NudeNet (check_posters.py),
 #   2. then the genre and plot rules run (content_rules.php).
 #     sh ~/scripts/check_posters.sh
