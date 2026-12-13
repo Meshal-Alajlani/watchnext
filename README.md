@@ -20,6 +20,19 @@ Deciding what to watch takes longer than watching. Popularity lists and chatbots
 - **It never repeats itself:** movies you rated or saved never come back as suggestions.
 - **Family mode and a classroom version:** Hide 18+, and a version with an automatic poster check for presenting.
 
+## Screenshots
+
+| Home | Search with sort and decade filters |
+|---|---|
+| ![WatchNext home page with the "Find what to watch next" welcome](docs/screenshots/home.jpg) | ![Search results for "star", with sort and decade filters](docs/screenshots/search.jpg) |
+| **Movie page** (data from the OMDb API) | **Form validation** on sign-up |
+| ![Movie page for Inception with poster, rating, plot and Like, Not for me and Watchlist buttons](docs/screenshots/movie.jpg) | ![Sign-up form showing an error message under each empty field](docs/screenshots/sign-up-validation.jpg) |
+
+<p align="center">
+  <img src="docs/screenshots/phone.jpg" width="300" alt="The Inception movie page on a phone, with the tab bar at the bottom"><br>
+  <em>On a phone: the same pages, with an iOS-style tab bar</em>
+</p>
+
 ## Features (grading checklist)
 
 | Requirement | Where it is |
@@ -36,6 +49,26 @@ Deciding what to watch takes longer than watching. Popularity lists and chatbots
 | Data kept after refresh | Ratings, watchlist and profile in MySQL (backend); search filters in localStorage (no sensitive data) |
 | One complete task | Search for a movie, filter by decade, open it, add it to the watchlist, refresh: it's still in your watchlist and your picks update |
 | Responsive and accessible | Phone and desktop layouts (iOS-style tab bar on phones), labels on all controls, image alt text, full keyboard use, skip link |
+
+### Course rubric (cpit405.gitlab.io/project)
+
+Paths are inside `frontend/src`.
+
+| Rubric item | Where it is |
+|---|---|
+| 1. HTML | Semantic tags (`header`, `nav`, `main`, `footer`, `article`, `section`) and a skip link: `components/layout/Layout.jsx` |
+| 2. CSS | Responsive CSS Modules for every component, colors and sizes from `styles/tokens.css` |
+| 3. Interactivity and form validation | `pages/LoginPage.jsx` (name, email, password) and `pages/ProfilePage.jsx` (name) |
+| 4. User events | Click outside or press Escape to close the account menu (`components/layout/UserMenu.jsx`); arrow keys move the top-picks carousel (`pages/home/HomeHero.jsx`) |
+| 5. React components | Reusable components in `components/`: `MovieCard`, `MovieGrid`, `MovieRow`, `Button`, `StateMessage` and more |
+| 6. Props | `MovieGrid` passes `item` and `showBecause` to `MovieCard`; `RateButtons` gets its state and click handlers as props |
+| 7. State management | `useState` inside components; React Context for the user, likes and watchlist, profile and toasts (`context/`) |
+| 8. Routing and navigation | React Router in `App.jsx`, with `RequireAuth` guarding private pages |
+| 9. API fetching | `services/api/HttpClient.js` (fetch with readable errors) and `hooks/useApiQuery.js` (loading, error, retry) |
+| 10. Key features | Authentication, protected routes and the OMDb API, all on the live demo |
+| 11. Deployment | GitHub Pages: https://meshal-alajlani.github.io/watchnext/ |
+| 12. Documentation | This README with screenshots, plus [docs/documentation.md](docs/documentation.md) |
+| 13. Accessibility | Alt text on every poster, labels on every field, keyboard use and a skip link |
 
 ## Run it on your computer
 
