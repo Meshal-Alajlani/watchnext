@@ -35,21 +35,66 @@ Deciding what to watch takes longer than watching. Popularity lists and chatbots
 
 ## Features
 
-| Feature | How it works |
+Each part below lists the code that does it. Paths are inside `frontend/src` unless they start with `backend/`.
+
+### Functionality
+
+**Authentication**
+
+| What | Code |
 |---|---|
-| Registration and login | Email and password, or Google (Firebase Authentication) |
-| Safe password handling | Passwords go only to Firebase, which stores salted scrypt hashes. Our server never receives a password |
-| Session after refresh | Firebase keeps the session; the PHP API checks the signed ID token on every request |
-| User profile page | `/profile`: name, email, sign out, delete account |
-| Protected routes | `/watchlist`, `/ratings`, `/picks`, `/start` and `/profile` redirect to sign-in and return afterwards; private links are hidden when signed out |
-| External API | OMDb (posters, plots, ratings), called by our PHP API and cached in MySQL. Firebase is a second external service |
-| Loading, errors, feedback | Skeleton loaders, error messages with "Try again", and toast messages for every like, dislike and watchlist change |
-| Form validation | Sign-in and registration (email format, password length, name) and the profile name |
-| Search and filtering | Search with sort (best match, newest, oldest) and decade filters; genre filters on the "pick movies" page; liked and disliked tabs |
-| Data kept after refresh | Ratings, watchlist and profile in MySQL (backend); search filters in localStorage (no sensitive data) |
-| One complete task | Search for a movie, filter by decade, open it, add it to the watchlist, refresh: it's still in your watchlist and your picks update |
-| Responsive and accessible | Phone and desktop layouts (iOS-style tab bar on phones), labels on all controls, image alt text, full keyboard use, skip link |
-| Organized code | Separate folders for components, pages, context, hooks, services and styles (in `frontend/src`), reusable components, and an error boundary so one broken page doesn't crash the app |
+| Registration and login with email and password, or Google, plus "Forgot password" | `pages/LoginPage.jsx`, `services/auth/FirebaseAuthService.js` |
+| Safe password handling: passwords go only to Firebase, which stores salted hashes. Our server never receives a password, and nothing sensitive goes in localStorage | `services/auth/FirebaseAuthService.js` |
+| A session that lasts across page refreshes: Firebase restores it, and our API checks the signed ID token (RS256) on every request | `context/auth/AuthProvider.jsx`, `backend/lib/Auth/FirebaseAuth.php` |
+| User profile page: name, email, sign out, delete account | `pages/ProfilePage.jsx` |
+
+**Protected routes**
+
+| What | Code |
+|---|---|
+| `/start`, `/picks`, `/watchlist`, `/ratings` and `/profile` send signed-out visitors to sign-in, then back to the page they asked for | `components/auth/RequireAuth.jsx`, `App.jsx` |
+| Private links show only when you are signed in | `components/layout/NavBar.jsx`, `components/layout/TabBar.jsx` |
+
+**External API**
+
+| What | Code |
+|---|---|
+| OMDb (posters, plots, cast, ratings). Our PHP API calls it, so the key stays secret, and caches each movie in MySQL | `backend/lib/Catalog/OmdbProvider.php`, `backend/lib/Catalog/CachedCatalog.php` |
+| `fetch()` in one class, with readable error messages | `services/api/HttpClient.js` |
+| Loading state (skeletons), a clear error message with "Try again", and data shown in readable pages | `hooks/useApiQuery.js`, `pages/movie/MoviePage.jsx`, `components/ui/StateMessage.jsx` |
+
+**Extra features**
+
+| What | Code |
+|---|---|
+| Form validation on sign-up, sign-in and the profile name, with the message under each field | `pages/LoginPage.jsx`, `pages/ProfilePage.jsx` |
+| Search with sort (best match, newest, oldest) and decade filters; genre filters on the "pick movies" page | `pages/SearchPage.jsx`, `domain/searchFilters.js`, `pages/OnboardingPage.jsx` |
+| Data kept after refresh: likes and the watchlist in MySQL (backend); search filters in localStorage | `context/library/LibraryProvider.jsx`, `hooks/usePersistentState.js` |
+| One complete task: search for a movie, filter by decade, open it, add it to the watchlist, refresh: it's still there | All of the above |
+
+### User interface
+
+| What | Code |
+|---|---|
+| One consistent design: all colors, sizes and fonts come from one file | `styles/tokens.css` |
+| Phone and desktop layouts, with an iOS-style tab bar on phones | `components/layout/TabBar.jsx`, `components/layout/Layout.jsx` |
+| Feedback for every action: skeletons while loading, a toast after every like, dislike and watchlist change, error messages | `context/toast/ToastProvider.jsx`, `context/library/LibraryProvider.jsx` |
+| Labels on every field, alt text on every poster, full keyboard use and a skip link | `components/layout/Layout.jsx`, `components/movie/MovieCard.jsx`, `pages/LoginPage.jsx` |
+
+### Code quality
+
+| What | Code |
+|---|---|
+| Separate folders for components, pages, hooks, context, services, helpers and styles, with reusable components (`MovieCard`, `MovieGrid`, `Button`, `StateMessage`…) | `components/`, `pages/`, `hooks/`, `context/`, `services/`, `domain/`, `styles/` |
+| React hooks and Context, React Router, `fetch()`, CSS Modules | `context/`, `App.jsx`, `services/api/HttpClient.js`, `*.module.css` |
+| Errors are handled and don't crash the app: an error boundary around every page | `components/ui/ErrorBoundary.jsx` |
+
+### Innovation
+
+| What | Code |
+|---|---|
+| Our own recommendation model (EASE), trained on 32 million MovieLens ratings. Your picks come from the movies you liked, with recent likes counting more | `backend/lib/Recommend/NeighborRecommender.php` |
+| Home page rows that explain themselves: "Because you liked …", "Continue the series", "More from <director>" | `backend/lib/Recommend/HomeFeed.php` |
 
 ## Run it on your computer
 
@@ -96,11 +141,21 @@ Design patterns: Adapter (movie data providers), Decorator (MySQL cache, family-
 
 ## Team and contributions
 
-| Member | Student ID | Part they present |
-|---|---|---|
-| Hashim Bajaber | 2336321 | Sign-up, login and onboarding |
-| Meshal Alajlani | 2335521 | Home page, recommendation model and movie page |
-| Yassir Alsaedi | 2337496 | Search and filters, protected routes, responsive design |
+| Member | Student ID | Role | What they did |
+|---|---|---|---|
+| Hashim Bajaber | 2336321 | Accounts | Sign-up, login, form validation and the "What do you like?" onboarding |
+| Meshal Alajlani | 2335521 | Model and movie data | The recommendation model, the PHP API with OMDb, the home page and the movie page |
+| Yassir Alsaedi | 2337496 | Search and layout | Search and filters, protected routes, the profile page and the phone layout |
+
+Timeline:
+
+| When | Milestone |
+|---|---|
+| Week 10 | Proposal: idea, team roles, technologies and APIs, wireframes |
+| November | Model trained in Google Colab |
+| 15–16 November | Website, PHP API and database live (GitHub Pages and alwaysdata) |
+| 8 December | Profile page, search filters, error boundary, family-friendly filter, documentation |
+| 11 December | Final submission |
 
 ## AI assistance
 
