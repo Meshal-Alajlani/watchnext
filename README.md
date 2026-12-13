@@ -5,7 +5,7 @@
 CPIT-405 Web Development project, King Abdulaziz University (Fall 2026). Theme: entertainment.
 
 - **Live demo:** https://meshal-alajlani.github.io/watchnext/
-- **Video demo:** _add the link here_
+- **Presentation slides:** [docs/WatchNext-grading-criteria-slides.pdf](docs/WatchNext-grading-criteria-slides.pdf)
 - **Full documentation:** [docs/documentation.md](docs/documentation.md) (installation, user guide, API, architecture)
 - **System design:** [docs/system-design.md](docs/system-design.md)
 
