@@ -5,7 +5,7 @@
 CPIT-405 Web Development project, King Abdulaziz University (Fall 2026). Theme: entertainment.
 
 - **Live demo:** https://meshal-alajlani.github.io/watchnext/
-- **Presentation slides:** [docs/WatchNext-grading-criteria-slides.pdf](docs/WatchNext-grading-criteria-slides.pdf)
+- **Presentation slides:** [docs/presentation.pdf](docs/presentation.pdf)
 - **Full documentation:** [docs/documentation.md](docs/documentation.md) (installation, user guide, API, architecture)
 - **System design:** [docs/system-design.md](docs/system-design.md)
 
@@ -33,9 +33,9 @@ Deciding what to watch takes longer than watching. Popularity lists and chatbots
   <em>On a phone: the same pages, with an iOS-style tab bar</em>
 </p>
 
-## Features (grading checklist)
+## Features
 
-| Requirement | Where it is |
+| Feature | How it works |
 |---|---|
 | Registration and login | Email and password, or Google (Firebase Authentication) |
 | Safe password handling | Passwords go only to Firebase, which stores salted scrypt hashes. Our server never receives a password |
@@ -49,26 +49,7 @@ Deciding what to watch takes longer than watching. Popularity lists and chatbots
 | Data kept after refresh | Ratings, watchlist and profile in MySQL (backend); search filters in localStorage (no sensitive data) |
 | One complete task | Search for a movie, filter by decade, open it, add it to the watchlist, refresh: it's still in your watchlist and your picks update |
 | Responsive and accessible | Phone and desktop layouts (iOS-style tab bar on phones), labels on all controls, image alt text, full keyboard use, skip link |
-
-### Course rubric (cpit405.gitlab.io/project)
-
-Paths are inside `frontend/src`.
-
-| Rubric item | Where it is |
-|---|---|
-| 1. HTML | Semantic tags (`header`, `nav`, `main`, `footer`, `article`, `section`) and a skip link: `components/layout/Layout.jsx` |
-| 2. CSS | Responsive CSS Modules for every component, colors and sizes from `styles/tokens.css` |
-| 3. Interactivity and form validation | `pages/LoginPage.jsx` (name, email, password) and `pages/ProfilePage.jsx` (name) |
-| 4. User events | Click outside or press Escape to close the account menu (`components/layout/UserMenu.jsx`); arrow keys move the top-picks carousel (`pages/home/HomeHero.jsx`) |
-| 5. React components | Reusable components in `components/`: `MovieCard`, `MovieGrid`, `MovieRow`, `Button`, `StateMessage` and more |
-| 6. Props | `MovieGrid` passes `item` and `showBecause` to `MovieCard`; `RateButtons` gets its state and click handlers as props |
-| 7. State management | `useState` inside components; React Context for the user, likes and watchlist, profile and toasts (`context/`) |
-| 8. Routing and navigation | React Router in `App.jsx`, with `RequireAuth` guarding private pages |
-| 9. API fetching | `services/api/HttpClient.js` (fetch with readable errors) and `hooks/useApiQuery.js` (loading, error, retry) |
-| 10. Key features | Authentication, protected routes and the OMDb API, all on the live demo |
-| 11. Deployment | GitHub Pages: https://meshal-alajlani.github.io/watchnext/ |
-| 12. Documentation | This README with screenshots, plus [docs/documentation.md](docs/documentation.md) |
-| 13. Accessibility | Alt text on every poster, labels on every field, keyboard use and a skip link |
+| Organized code | Separate folders for components, pages, context, hooks, services and styles (in `frontend/src`), reusable components, and an error boundary so one broken page doesn't crash the app |
 
 ## Run it on your computer
 
@@ -123,7 +104,7 @@ Design patterns: Adapter (movie data providers), Decorator (MySQL cache, family-
 
 ## AI assistance
 
-Following the course policy, we disclose that we used Claude (Anthropic) through Claude Code, between November and December 2026, for brainstorming, code generation, debugging, testing and documentation. We reviewed, ran and tested all the code, and each member can explain their part.
+Following the course policy, we disclose that we used Claude (Anthropic) through Claude Code, between November and December 2026, for brainstorming, code generation, debugging, testing and documentation. We reviewed, ran and tested all the code, and each member can explain their part. The exact prompts are saved in our Claude Code session history, and we can share them on request.
 
 ## Data credits
 
