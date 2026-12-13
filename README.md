@@ -141,25 +141,15 @@ Design patterns: Adapter (movie data providers), Decorator (MySQL cache, family-
 
 ## Team and contributions
 
-| Member | Student ID | Role | What they did |
-|---|---|---|---|
-| Hashim Bajaber | 2336321 | Accounts | Sign-up, login, form validation and the "What do you like?" onboarding |
-| Meshal Alajlani | 2335521 | Model and movie data | The recommendation model, the PHP API with OMDb, the home page and the movie page |
-| Yassir Alsaedi | 2337496 | Search and layout | Search and filters, protected routes, the profile page and the phone layout |
-
-Timeline:
-
-| When | Milestone |
-|---|---|
-| Week 10 | Proposal: idea, team roles, technologies and APIs, wireframes |
-| November | Model trained in Google Colab |
-| 15–16 November | Website, PHP API and database live (GitHub Pages and alwaysdata) |
-| 8 December | Profile page, search filters, error boundary, family-friendly filter, documentation |
-| 11 December | Final submission |
+| Member | Student ID | Part they present |
+|---|---|---|
+| Hashim Bajaber | 2336321 | Sign-up, login and onboarding |
+| Meshal Alajlani | 2335521 | Home page, recommendation model and movie page |
+| Yassir Alsaedi | 2337496 | Search and filters, protected routes, responsive design |
 
 ## AI assistance
 
-Following the course policy, we disclose that we used Claude (Anthropic) through Claude Code, between November and December 2026, for brainstorming, code generation, debugging, testing and documentation. We reviewed, ran and tested all the code, and each member can explain their part. The exact prompts are saved in our Claude Code session history, and we can share them on request.
+Following the course policy, we disclose that we used Claude (Anthropic) through Claude Code, between November and December 2026, for brainstorming, code generation, debugging, testing and documentation. We reviewed, ran and tested all the code, and each member can explain their part.
 
 ## Data credits
 
