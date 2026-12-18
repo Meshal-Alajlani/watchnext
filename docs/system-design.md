@@ -61,7 +61,7 @@
 - "Continue the series": next film in a series the user started.
 - "More from <director>": other films by the same director.
 - "Popular": for new users with no likes.
-- Movies already rated (liked or disliked) are never recommended. Only family-friendly movies are shown: family age ratings, with a poster, genre and plot check.
+- Movies already rated (liked or disliked) are never recommended. With Hide 18+ on, movies rated R, NC-17 and TV-MA are left out everywhere.
 
 ## 7. Database (MySQL, built and loaded)
 - `users`: Firebase user id, display name, hide_mature setting.
@@ -89,7 +89,6 @@ A script pre-fills the cache for the most popular movies, within the 1,000 calls
 ## 9. Design patterns (for easy future changes)
 - Adapter: one `CatalogProvider` interface with `details()` and `search()`. `OmdbProvider` today. A `TmdbProvider` or `TvmazeProvider` would be one new class with no changes elsewhere.
 - Decorator (backend): `CachedCatalog` wraps any provider and stores answers in MySQL.
-- Decorator (frontend): `FamilyFriendlyMovieApi` wraps `RestMovieApi` and filters every answer, so only family-friendly movies appear.
 - Strategy: `Recommender` interface (`NeighborRecommender` for the model and the rules, `PopularityRecommender`).
 - Program to an interface: React pages use `AuthService` and `MovieApi`, never Firebase or `fetch` directly. `createServices.js` is the one composition root, and the services reach pages through React context (dependency injection).
 - One shared item shape in React, so movies and TV shows use the same components.
@@ -97,7 +96,7 @@ A script pre-fills the cache for the most popular movies, within the 1,000 calls
 ## 10. Status (December 2026)
 - Done: data pipeline and EASE model in Colab, PHP REST API with MySQL on alwaysdata (https://watchnext.alwaysdata.net), Firebase Authentication (email and Google), React frontend on GitHub Pages (https://meshal-alajlani.github.io/watchnext/).
 - Features: personal home rows and a top-picks carousel, "See all picks", search with sort and decade filters (kept in localStorage), movie pages with series, director and model rows, likes, dislikes and watchlist, a profile page.
-- Family-friendly filter (`FamilyFriendlyMovieApi`): only family age ratings, and movies whose poster, genre and plot pass the server's content check (`backend/scripts/check_posters.sh`).
+- Hide 18+ setting on the profile page, saved in MySQL: hides movies rated R, NC-17 and TV-MA everywhere.
 
 ## 11. Decision: which movie metadata API? (chose OMDb)
 

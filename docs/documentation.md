@@ -31,7 +31,7 @@ Installation, user guide, API reference and architecture for WatchNext, the CPIT
 | `backend/public/` | The API's entry point (`index.php`) and `.htaccess` |
 | `backend/lib/` | PHP classes: router, controllers, catalog (OMDb plus cache), recommenders, Firebase token check |
 | `backend/sql/schema.sql` | Database tables |
-| `backend/scripts/` | Command-line tools: data import, OMDb cache prefill, family-friendly content check |
+| `backend/scripts/` | Command-line tools: data import, OMDb cache prefill |
 | `colab/` | The Google Colab notebook that trains the model |
 | `docs/` | This documentation, the system design and the presentation script |
 
@@ -57,7 +57,7 @@ Then open **http://localhost:5173**.
 | `npm run build` | Production build into `frontend/dist` (served from `/watchnext/`) |
 | `npm run lint` | ESLint |
 
-**Family-friendly movies.** Every answer from the API passes through one decorator, `FamilyFriendlyMovieApi.js`. It keeps only movies with a family age rating (G, PG, PG-13 and the TV equivalents) that passed the server's content check of the poster, genre and plot (`backend/scripts/check_posters.sh`).
+**Hide 18+.** One switch on the profile page hides movies rated R, NC-17 and TV-MA from the home page, movie pages, genres and search. The setting is saved in MySQL (`users.hide_mature`), so it follows the user to every device.
 
 ## 3. Run your own backend (optional)
 
@@ -141,7 +141,7 @@ MySQL: movies, users, ratings, watchlist, and the model's output (item_neighbors
 ```
 
 - **The model runs offline.** Its output is a lookup table of the top 50 similar movies for each movie. A recommendation is one SQL query plus a weighted sum, where recent likes count more.
-- **Frontend design:** pages use the `AuthService` and `MovieApi` interfaces, never Firebase or `fetch` directly. `createServices.js` picks the real classes (and the family-friendly filter) and passes them through React context. Logic sits in hooks (`useApiQuery`, `useItemActions`, `usePersistentState`); components get data through props. All colors and sizes live in `tokens.css`.
+- **Frontend design:** pages use the `AuthService` and `MovieApi` interfaces, never Firebase or `fetch` directly. `createServices.js` picks the real classes and passes them through React context. Logic sits in hooks (`useApiQuery`, `useItemActions`, `usePersistentState`); components get data through props. All colors and sizes live in `tokens.css`.
 - **Backend design:** Adapter (`CatalogProvider` → `OmdbProvider`), Decorator (`CachedCatalog`), Strategy (`Recommender` → `NeighborRecommender`, `PopularityRecommender`), and a small router with one controller per area.
 
 More detail, including the model and its offline test results: [system-design.md](system-design.md).

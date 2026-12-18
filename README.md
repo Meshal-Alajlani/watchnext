@@ -18,7 +18,7 @@ Deciding what to watch takes longer than watching. Popularity lists and chatbots
 - **Our own trained model.** An EASE recommender, trained in Google Colab on MovieLens 32M (about 200,000 users). It beat item-kNN and popularity on an offline test (hit rate at 10: 0.540 against 0.458 and 0.324).
 - **Rules people expect:** "Continue the series" (the next film in a franchise) and "More from <director>", built from Wikidata.
 - **It never repeats itself:** movies you rated or saved never come back as suggestions.
-- **Family-friendly:** only family age ratings, and every poster, genre and plot passes an automatic check.
+- **Hide 18+ with one switch:** movies rated R, NC-17 and TV-MA disappear from every page.
 
 ## Screenshots
 
@@ -137,7 +137,7 @@ To run your own API too (PHP 8.4 and MySQL or MariaDB), see [docs/documentation.
 | Model | EASE (Embarrassingly Shallow Autoencoder) in Python, NumPy and SciPy, trained in Google Colab |
 | Hosting | GitHub Pages (website), alwaysdata (API and database) |
 
-Design patterns: Adapter (movie data providers), Decorator (MySQL cache, family-friendly filter), Strategy (recommenders), dependency injection through React context, and interfaces for sign-in and data (`AuthService`, `MovieApi`).
+Design patterns: Adapter (movie data providers), Decorator (MySQL cache), Strategy (recommenders), dependency injection through React context, and interfaces for sign-in and data (`AuthService`, `MovieApi`).
 
 ## Team and contributions
 

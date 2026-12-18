@@ -31,8 +31,6 @@ CREATE TABLE IF NOT EXISTS items (
 
     age_rating          VARCHAR(20)  NULL,           -- OMDb "Rated": PG-13, R, TV-MA ...
     poster_url          VARCHAR(500) NULL,
-    family_safe         TINYINT NULL,           -- family-friendly check (poster, genre, plot): 1 = passed, 0 = blocked, NULL = not checked yet
-    family_flags        VARCHAR(255) NULL,      -- why it was blocked, for review
     plot                TEXT         NULL,
     runtime             VARCHAR(20)  NULL,
     imdb_rating         DECIMAL(3,1) NULL,
