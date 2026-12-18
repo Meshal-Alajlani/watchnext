@@ -49,6 +49,9 @@ export class FirebaseAuthService {
   }
 
   async getToken(forceRefresh = false) {
+    // Right after a page load, Firebase needs a moment to restore the sign-in. Wait for it, so the
+    // first requests carry the token and come back with the user's likes and watchlist.
+    await this.#auth.authStateReady();
     const user = this.#auth.currentUser;
     return user ? user.getIdToken(forceRefresh) : null;
   }
