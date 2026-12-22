@@ -32,7 +32,9 @@ export function Layout() {
           <p>
             Movie details from <a href="https://www.omdbapi.com/">OMDb</a>. Recommendations learned from{' '}
             <a href="https://grouplens.org/datasets/movielens/">MovieLens</a> ratings. Series and directors from{' '}
-            <a href="https://www.wikidata.org/">Wikidata</a>.
+            <a href="https://www.wikidata.org/">Wikidata</a>. Anime picks learned from the{' '}
+            <a href="https://www.kaggle.com/datasets/ramazanturann/user-animelist-dataset">User Animelist Dataset</a> by
+            Ramazan Turan, matched to IMDb with <a href="https://github.com/Fribb/anime-lists">anime-lists</a>.
           </p>
         </div>
       </footer>

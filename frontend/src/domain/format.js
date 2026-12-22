@@ -1,8 +1,8 @@
 // Small text helpers shared by several components.
 
-/** "2008 · PG-13" */
+/** "2008 · PG-13", "2013 · Series · TV-MA" */
 export function summaryLine(item) {
-  return [item.year, item.ageRating].filter(Boolean).join(' · ');
+  return [item.year, item.kind === 'tv' && 'Series', item.ageRating].filter(Boolean).join(' · ');
 }
 
 /** The best name to greet someone with. */

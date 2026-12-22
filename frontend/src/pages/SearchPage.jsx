@@ -39,7 +39,7 @@ export function SearchPage() {
       </div>
 
       {!ready && (
-        <StateMessage icon="search" title="Search for a movie" message="Type at least 2 letters of a movie title." />
+        <StateMessage icon="search" title="Search for a movie or anime" message="Type at least 2 letters of the title." />
       )}
 
       {ready && (

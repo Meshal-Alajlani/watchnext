@@ -1,6 +1,8 @@
 import { Navigate, Route, Routes } from 'react-router';
 import { RequireAuth } from './components/auth/RequireAuth.jsx';
 import { Layout } from './components/layout/Layout.jsx';
+import { SECTIONS } from './domain/sections.js';
+import { AnimePage } from './pages/AnimePage.jsx';
 import { HomePage } from './pages/home/HomePage.jsx';
 import { LoginPage } from './pages/LoginPage.jsx';
 import { MoviePage } from './pages/movie/MoviePage.jsx';
@@ -18,12 +20,16 @@ export function App() {
     <Routes>
       <Route element={<Layout />}>
         <Route index element={<HomePage />} />
+        <Route path="anime" element={<AnimePage />} />
         <Route path="search" element={<SearchPage />} />
         <Route path="movie/:id" element={<MoviePage />} />
         <Route path="login" element={<LoginPage />} />
         <Route element={<RequireAuth />}>
-          <Route path="start" element={<OnboardingPage />} />
-          <Route path="picks" element={<PicksPage />} />
+          {/* The keys give each section its own page state (chosen genre, pages loaded). */}
+          <Route path="start" element={<OnboardingPage key="movies" section={SECTIONS.movies} />} />
+          <Route path="picks" element={<PicksPage key="movies" section={SECTIONS.movies} />} />
+          <Route path="anime/start" element={<OnboardingPage key="anime" section={SECTIONS.anime} />} />
+          <Route path="anime/picks" element={<PicksPage key="anime" section={SECTIONS.anime} />} />
           <Route path="watchlist" element={<WatchlistPage />} />
           <Route path="ratings" element={<RatingsPage />} />
           <Route path="profile" element={<ProfilePage />} />

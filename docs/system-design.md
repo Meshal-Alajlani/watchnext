@@ -44,9 +44,10 @@
 | Wikidata | Director, film series, sequel order, list of new films | CC0 (public domain) |
 | Wikipedia categories | What a new film is about | CC BY-SA |
 | Wikipedia clickstream | Which films readers open together | CC0 (public domain) |
+| User Animelist Dataset (Ramazan Turan, Kaggle) | Training the anime model, titles and scores | CC BY-NC 4.0 |
+| anime-lists (Fribb) | Matching MyAnimeList ids to IMDb ids | Public GitHub project, credited |
 | OMDb API (current choice) | Poster, plot, age rating (PG-13, R), runtime, director, writer, actors, IMDb rating | Free key, 1,000 requests a day |
 | IMDb Parents Guide | Link only (no data copied) | Link |
-| TVmaze (later) | TV shows | Free, with attribution |
 
 ## 5. Machine learning model
 - Collaborative filtering on implicit feedback: a rating of 3.5 or more counts as "liked".
@@ -65,6 +66,14 @@
 - With new films added, a hidden like of a real user was in the top 10 21.7% of the time, against 24.3% for the model alone (267 likes). Nobody had liked a new film yet, so in this test a new film can only take an old one's place. `TRUST` in `build_similar.php` sets how strongly new films are shown.
 - To turn it off, remove `new_films` from `similar_methods` in `config.php`.
 
+### The anime model
+- The same algorithm (EASE), trained on its own data: about 187,000 people and 3,364 series and films. A score of 7 or more counts as "liked" (it beat "8 or more" and "the person's own average or more" on the validation set). Lambda is 1,000. Notebook: `colab/Anime_Model.ipynb`.
+- MyAnimeList lists every season separately. Seasons are joined into one title through their IMDb id, so Attack on Titan is one show with 92 episodes and not 8 entries.
+- Offline test, 10 picks per person, sequels not counted: hit rate 78.0% for EASE, 67.8% for item-kNN and 57.9% for the most popular anime. EASE beats popularity by 20.1 points (95% interval 18.8 to 21.3).
+- Output: 50 neighbours per title (168,200 rows, method `anime_ease`) and 3,696 links between parts of the same story (`anime_series`).
+- The data ends in September 2025, so anime newer than that is missing.
+- To take the whole section out: `php scripts/import_anime.php --remove`. The movie side is not affected.
+
 ## 6. Recommendation rows on the home page
 - "Picked for you": weighted sum of neighbour scores over all liked movies (shown at 5 or more likes).
 - "New releases for you": recent films from the `new_films` links, best match first (`NewReleaseRecommender` keeps only the recent films of another recommender). In the first half of a year it includes last year's films.
@@ -73,6 +82,8 @@
 - "Continue the series": next film in a series the user started.
 - "More from <director>": other films by the same director.
 - "Popular": for new users with no likes.
+- Rows on the anime page: "More from the stories you love", "Picked for you", "Because you liked X", "Anime films for you", "Newer anime for you", "Short series for you" (2 to 13 episodes), "Hidden gems for you" and "Popular with anime fans".
+- Each page is a `Section`: which likes count, which titles belong to it, its genres, its `RowRule` objects and the order of the rows. `HomeFeed` builds any section, and `Sections` is the one place that defines them.
 - Movies already rated (liked or disliked) are never recommended. With Hide 18+ on, movies rated R, NC-17 and TV-MA are left out everywhere.
 
 ## 7. Database (MySQL, built and loaded)
@@ -80,18 +91,19 @@
 - `items`: IMDb id, kind (movie or tv), title, year, genres, director, series, popularity, plus cached metadata (age_rating, poster_url, plot, runtime, imdb_rating, actors, full JSON, fetched time).
 - `ratings`: user, item, liked (1 or 0), rated_at.
 - `watchlist`: user, item, added_at.
-- `item_neighbors`: item, neighbour, method (ease, new_films, next_in_series, same_director), score.
+- `item_neighbors`: item, neighbour, method (ease, new_films, next_in_series, same_director, anime_ease, anime_series), score.
+- `anime`: one row per anime title: format, other title, episodes, genres, score, popularity and rank. A film can be in both sections, like Spirited Away.
 
 ## 8. REST API (built, PHP 8.4, no framework)
 Open to everyone (signed-in users also get their thumbs and watchlist state on each movie):
 - `GET /search?q=` searches the local catalog first, then OMDb search.
-- `GET /popular?genre=&limit=&offset=` returns the most rated movies (used for "pick movies you like").
-- `GET /items/{imdbId}` returns details plus related rows: earlier and next in series, same director, more like this (model).
+- `GET /popular?section=&genre=&limit=&offset=` returns the most rated movies (used for "pick movies you like").
+- `GET /items/{imdbId}` returns details plus related rows: earlier and next in series, same director, more like this (model). Anime also get the same story and similar anime.
 
 Sign-in required (Firebase ID token in `Authorization: Bearer`, verified in PHP against Google's public keys):
 - `GET /me`, `PATCH /me` (`hideMature`, `displayName`), `DELETE /me`.
-- `GET /me/recommendations` returns the home page rows.
-- `GET /me/picks?offset=&limit=` returns all of the model's picks, best match first ("See all picks").
+- `GET /me/recommendations?section=` returns the rows of the home page (`movies`, the default) or the anime page (`anime`).
+- `GET /me/picks?section=&offset=&limit=` returns all of the model's picks, best match first ("See all picks").
 - `GET /me/ratings`, `PUT /me/ratings/{id}` with `{"liked": true|false}`, `DELETE /me/ratings/{id}`.
 - `GET /me/watchlist`, `PUT /me/watchlist/{id}`, `DELETE /me/watchlist/{id}`.
 
@@ -102,7 +114,9 @@ A script pre-fills the cache for the most popular movies, within the 1,000 calls
 - Adapter: one `CatalogProvider` interface with `details()` and `search()`. `OmdbProvider` today. A `TmdbProvider` or `TvmazeProvider` would be one new class with no changes elsewhere.
 - Decorator (backend): `CachedCatalog` wraps any provider and stores answers in MySQL.
 - Decorator (recommendations): `NewReleaseRecommender` wraps any `Recommender` and keeps only recent films.
-- Strategy: `Recommender` interface (`NeighborRecommender` for the model and the rules, `PopularityRecommender`), and `SimilaritySource` (`CategorySource`, `ClickSource`) for finding films similar to new ones.
+- Decorator (recommendations): `AnimeFilter` wraps any `Recommender` and keeps one kind of anime, such as films or short series.
+- Factory: `Sections` builds the movie and the anime section. A new section is one new method there and one entry in `domain/sections.js`.
+- Strategy: `RowRule` (`PersonalRow`, `BecauseRows`, `DirectorRows`, `PopularRow`), the `Recommender` interface (`NeighborRecommender` for the model and the rules, `PopularityRecommender`), and `SimilaritySource` (`CategorySource`, `ClickSource`) for finding films similar to new ones.
 - Program to an interface: React pages use `AuthService` and `MovieApi`, never Firebase or `fetch` directly. `createServices.js` is the one composition root, and the services reach pages through React context (dependency injection).
 - One shared item shape in React, so movies and TV shows use the same components.
 

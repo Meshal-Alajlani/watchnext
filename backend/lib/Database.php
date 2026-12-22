@@ -35,4 +35,13 @@ final class Database
         }
         return $pdo;
     }
+
+    /** Creates the tables that don't exist yet; existing tables and data stay as they are. Used by the import scripts. */
+    public static function createTables(PDO $db): void
+    {
+        $schema = preg_replace('/--[^\n]*/', '', file_get_contents(__DIR__ . '/../sql/schema.sql'));
+        foreach (array_filter(array_map('trim', explode(';', $schema))) as $statement) {
+            $db->exec($statement);
+        }
+    }
 }

@@ -23,8 +23,8 @@ export function SearchField({ initialQuery = '', variant = 'nav', autoFocus = fa
         className={styles.input}
         value={query}
         onChange={(event) => setQuery(event.target.value)}
-        placeholder="Search movies"
-        aria-label="Search movies"
+        placeholder="Movies and anime"
+        aria-label="Search movies and anime"
         maxLength={MAX_QUERY_LENGTH}
         enterKeyHint="search"
         autoFocus={autoFocus}

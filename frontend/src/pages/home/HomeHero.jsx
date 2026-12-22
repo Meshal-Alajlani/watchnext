@@ -11,8 +11,9 @@ import styles from './Home.module.css';
 /**
  * The big "Top picks for you" card: one pick at a time, with previous/next buttons and dots
  * (like the Apple TV app). Rating a pick removes it from `items`, so the next one slides in.
+ * moreTo: the page with all the picks.
  */
-export function HomeHero({ items }) {
+export function HomeHero({ items, moreTo }) {
   const [index, setIndex] = useState(0);
   const count = items.length;
   const position = Math.min(index, count - 1); // stays valid when a rated pick leaves the list
@@ -76,7 +77,7 @@ export function HomeHero({ items }) {
                   </button>
                 </>
               )}
-              <Button variant="secondary" size="sm" to="/picks">
+              <Button variant="secondary" size="sm" to={moreTo}>
                 See all
               </Button>
             </div>

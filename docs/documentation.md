@@ -31,8 +31,8 @@ Installation, user guide, API reference and architecture for WatchNext, the CPIT
 | `backend/public/` | The API's entry point (`index.php`) and `.htaccess` |
 | `backend/lib/` | PHP classes: router, controllers, catalog (OMDb plus cache), recommenders, Firebase token check |
 | `backend/sql/schema.sql` | Database tables |
-| `backend/scripts/` | Command-line tools: data import, OMDb cache prefill |
-| `colab/` | The Google Colab notebook that trains the model |
+| `backend/scripts/` | Command-line tools: data import, anime import, OMDb cache prefill |
+| `colab/` | The Google Colab notebooks that train the movie model and the anime model |
 | `docs/` | This documentation, the system design and the presentation script |
 
 ## 2. Run the website
@@ -85,7 +85,12 @@ The live API already serves the website. Do this only to run everything on your 
    php backend/scripts/build_similar.php --since=2019
    ```
    Then set `'similar_methods' => ['ease', 'new_films']` in `config.php`. Run the script again once a month, without `--since`. To go back to the model alone, set `['ease']`.
-7. In `frontend/.env`, set `VITE_API_URL` to your API's address.
+7. Optional: add the anime section. Run `colab/Anime_Model.ipynb`, which makes `anime_items.csv` and `anime_neighbors.csv`, then load them:
+   ```bash
+   php backend/scripts/import_anime.php --data=<folder with the two CSV files>
+   ```
+   `--remove` takes the section out again. Without it the site works, and the Anime page is empty.
+8. In `frontend/.env`, set `VITE_API_URL` to your API's address.
 
 ## 4. Deploy
 
@@ -104,6 +109,8 @@ The live API already serves the website. Do this only to run everything on your 
 - **Top picks** is a carousel of your 5 best matches: use ‹ ›, the dots or the arrow keys. **See all** opens every pick.
 - Rows: **Picked for you**, **New releases for you** (this year's films, sorted by your taste), **Continue the series**, **Because you liked …**, **More from <director>**, **Popular with everyone**. Hover over a poster (or tap on phones) to rate it or save it.
 
+**Anime page.** Works like the home page, for anime series and films, with its own picks. Like at least 5 anime there to unlock them: liking movies doesn't change your anime picks, and the other way round. With Hide 18+ on, anime rated TV-MA are hidden here too.
+
 **Movie page.** Plot, rating, runtime, genres, director, writers and cast, plus links to IMDb and its Parents Guide. Below: earlier and next films in the series, more from the director, and "More like this" from the model.
 
 **Like, Not for me, Watchlist.** Each button shows a confirmation message and updates everywhere at once. Rated and saved movies are never suggested again. Undo by pressing the same button again.
@@ -121,13 +128,15 @@ Base URL: `https://watchnext.alwaysdata.net`. Answers are JSON. Errors look like
 | Method and path | What it returns |
 |---|---|
 | `GET /search?q=` | Movies matching a title (2 to 100 characters) |
-| `GET /popular?genre=&limit=&offset=` | Most-rated movies, optionally by genre |
-| `GET /items/{imdbId}` | Movie details plus related rows (series, director, model) |
+| `GET /popular?section=&genre=&limit=&offset=` | Most-rated movies or anime, optionally by genre |
+| `GET /items/{imdbId}` | Movie details plus related rows (series, director, model, anime) |
 | `GET /me` · `PATCH /me` · `DELETE /me` | Profile (`displayName`, `hideMature`, counts); update; delete account data |
-| `GET /me/recommendations` | The home page rows |
-| `GET /me/picks?offset=&limit=` | All model picks, best match first |
+| `GET /me/recommendations?section=` | The rows of the home page or the anime page |
+| `GET /me/picks?section=&offset=&limit=` | All model picks, best match first |
 | `GET /me/ratings?liked=1` · `PUT /me/ratings/{id}` · `DELETE /me/ratings/{id}` | Ratings; like (`{"liked": true}`) or dislike; clear |
 | `GET /me/watchlist` · `PUT /me/watchlist/{id}` · `DELETE /me/watchlist/{id}` | Watchlist; add; remove |
+
+`section` is `movies` (used when it's left out) or `anime`.
 
 Each movie card has: `id`, `title`, `year`, `poster`, `ageRating`, `mature`, `myRating` (`like`, `dislike` or `null`), `inWatchlist`, and `because` on recommendations.
 
@@ -143,6 +152,7 @@ PHP REST API (alwaysdata) ──► OMDb (posters, plots), each movie fetched on
 MySQL: movies, users, ratings, watchlist, and the model's output (item_neighbors)
    ▲
    ├── built offline in Google Colab: EASE model on MovieLens 32M, series and director rules from Wikidata
+   ├── built offline: the anime model, from MyAnimeList users' ratings (Anime_Model.ipynb, import_anime.php)
    └── once a month on the server: links for films newer than the model, from Wikipedia (build_similar.php)
 ```
 

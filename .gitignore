@@ -9,6 +9,10 @@ backend/config.server.php
 item_neighbors.csv
 items_seed.csv
 
+# The trained anime model (colab/Anime_Model.ipynb makes these)
+anime_items.csv
+anime_neighbors.csv
+
 # Wikipedia data that build_similar.php downloads and reuses
 backend/cache/
 

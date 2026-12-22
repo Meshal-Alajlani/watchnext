@@ -12,24 +12,26 @@ try {
     $db = Database::connect();
     $catalog = new CachedCatalog($db, new OmdbProvider((string) ($config['omdb_key'] ?? '')));
     $auth = new Auth($db, $config);
-    $similar = $config['similar_methods'] ?? ['ease'];   // which lists of similar movies to recommend from
-    $items = new ItemsController($db, $catalog, $auth, $similar);
-    $me = new UserController($db, $catalog, $auth, $similar, (float) ($config['recent_decay'] ?? 0.9));
+    // The movie and anime sections; the config says which lists of similar movies to recommend from.
+    $sections = new Sections($db, $config['similar_methods'] ?? ['ease'], (float) ($config['recent_decay'] ?? 0.9));
+    $items = new ItemsController($db, $catalog, $auth, $sections);
+    $me = new UserController($db, $catalog, $auth, $sections);
 
     $router = new Router();
     $router->add('GET', '/', fn() => ['name' => 'WatchNext API', 'status' => 'ok']);
 
     // Anyone can use these. When signed in, each movie also shows your thumbs and watchlist state.
+    // Routes marked (section) also take ?section=anime; without it they answer about movies.
     $router->add('GET', '/search', fn() => $items->search());                  // ?q=inception
-    $router->add('GET', '/popular', fn() => $items->popular());                // ?genre=Comedy&limit=20&offset=0
+    $router->add('GET', '/popular', fn() => $items->popular());                // ?genre=Comedy&limit=20&offset=0 (section)
     $router->add('GET', '/items/{id}', fn(string $id) => $items->item($id));   // details + related rows
 
     // These need sign-in.
     $router->add('GET', '/me', fn() => $me->me());
     $router->add('PATCH', '/me', fn() => $me->updateMe());                     // {"hideMature": true}
     $router->add('DELETE', '/me', fn() => $me->deleteMe());
-    $router->add('GET', '/me/recommendations', fn() => $me->recommendations());
-    $router->add('GET', '/me/picks', fn() => $me->picks());                    // ?offset=0&limit=24
+    $router->add('GET', '/me/recommendations', fn() => $me->recommendations()); // (section)
+    $router->add('GET', '/me/picks', fn() => $me->picks());                    // ?offset=0&limit=24 (section)
     $router->add('GET', '/me/ratings', fn() => $me->ratings());                // ?liked=1 for likes only
     $router->add('PUT', '/me/ratings/{id}', fn(string $id) => $me->rate($id)); // {"liked": true}
     $router->add('DELETE', '/me/ratings/{id}', fn(string $id) => $me->unrate($id));

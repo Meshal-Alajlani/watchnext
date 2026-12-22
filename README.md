@@ -16,6 +16,7 @@ Deciding what to watch takes longer than watching. Popularity lists and chatbots
 ## What makes it different
 
 - **Our own trained model.** An EASE recommender, trained in Google Colab on MovieLens 32M (about 200,000 users). It beat item-kNN and popularity on an offline test (hit rate at 10: 0.540 against 0.458 and 0.324).
+- **A separate anime section.** Series and films, with their own model trained on ratings from about 187,000 anime fans. In an offline test, a hidden favorite was among 10 picks for 78% of people, against 58% when showing the most popular anime. Movie likes and anime likes never mix.
 - **Rules people expect:** "Continue the series" (the next film in a franchise) and "More from <director>", built from Wikidata.
 - **It never repeats itself:** movies you rated or saved never come back as suggestions.
 - **Hide 18+ with one switch:** movies rated R, NC-17 and TV-MA disappear from every page.
@@ -52,7 +53,7 @@ Each part below lists the code that does it. Paths are inside `frontend/src` unl
 
 | What | Code |
 |---|---|
-| `/start`, `/picks`, `/watchlist`, `/ratings` and `/profile` send signed-out visitors to sign-in, then back to the page they asked for | `components/auth/RequireAuth.jsx`, `App.jsx` |
+| `/start`, `/picks`, `/anime/start`, `/anime/picks`, `/watchlist`, `/ratings` and `/profile` send signed-out visitors to sign-in, then back to the page they asked for | `components/auth/RequireAuth.jsx`, `App.jsx` |
 | Private links show only when you are signed in | `components/layout/NavBar.jsx`, `components/layout/TabBar.jsx` |
 
 **External API**
@@ -95,7 +96,8 @@ Each part below lists the code that does it. Paths are inside `frontend/src` unl
 |---|---|
 | Our own recommendation model (EASE), trained on 32 million MovieLens ratings. Your picks come from the movies you liked, with recent likes counting more | `backend/lib/Recommend/NeighborRecommender.php` |
 | New films are recommended without retraining the model, through Wikipedia categories and reader clicks | `backend/lib/Similar/`, `backend/scripts/build_similar.php` |
-| Home page rows that explain themselves: "New releases for you", "Because you liked …", "Continue the series", "More from <director>" | `backend/lib/Recommend/HomeFeed.php` |
+| Rows that explain themselves: "New releases for you", "Because you liked …", "Continue the series", "More from <director>" | `backend/lib/Feed/` |
+| An anime section with its own model and rows. A section is only a list of settings and row rules, so another one can be added without touching the pages | `backend/lib/Feed/Sections.php`, `domain/sections.js`, `pages/AnimePage.jsx`, `colab/Anime_Model.ipynb` |
 
 ## Run it on your computer
 
@@ -124,9 +126,10 @@ To run your own API too (PHP 8.4 and MySQL or MariaDB), see [docs/documentation.
 2. **Pick movies you like**: tap at least 5 on the "What do you like?" page. Filter by genre to find yours faster.
 3. **Home** fills with rows made for you: a top-picks carousel, "Picked for you", "Continue the series", "Because you liked …", "More from <director>".
 4. On any movie, tap **👍 Like**, **👎 Not for me** or **🔖 Watchlist**. Rated and saved movies leave your suggestions.
-5. **Search** any title, then sort or filter by decade.
-6. **See all picks** shows every recommendation, best match first.
-7. **Profile** lets you change your name, sign out or delete your account.
+5. **Anime** works the same way: like at least 5 anime there, and the page fills with series and films for you.
+6. **Search** any title (Japanese names work too, like "Shingeki no Kyojin"), then sort or filter by decade.
+7. **See all picks** shows every recommendation, best match first.
+8. **Profile** lets you change your name, sign out or delete your account.
 
 ## Technologies
 
@@ -155,5 +158,7 @@ Following the course policy, we disclose that we used Claude (Anthropic) through
 ## Data credits
 
 - [MovieLens 32M](https://grouplens.org/datasets/movielens/), GroupLens Research, University of Minnesota. Used to train the model; the data itself isn't included, as its license doesn't allow sharing it.
+- [User Animelist Dataset](https://www.kaggle.com/datasets/ramazanturann/user-animelist-dataset) by Ramazan Turan (CC BY-NC 4.0): anime ratings from MyAnimeList users, used to train the anime model. The data itself isn't included.
+- [anime-lists](https://github.com/Fribb/anime-lists) by Fribb: matches MyAnimeList ids to IMDb ids.
 - [Wikidata](https://www.wikidata.org/) (CC0): film series and directors.
 - [OMDb API](https://www.omdbapi.com/): posters, plots and ratings.

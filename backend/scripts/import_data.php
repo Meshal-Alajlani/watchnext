@@ -15,7 +15,7 @@ if (PHP_SAPI !== 'cli') {               // this file must never be run from a br
     http_response_code(403);
     exit("Run this from the command line.\n");
 }
-require __DIR__ . '/../lib/Database.php';
+require __DIR__ . '/../lib/bootstrap.php';
 
 const BATCH = 1000;                     // rows per INSERT statement
 
@@ -48,10 +48,7 @@ try {
     echo "Connected to {$config['db_name']} on {$config['db_host']}\n";
 
     // 2. Tables. CREATE TABLE IF NOT EXISTS, so existing tables and data stay as they are.
-    $schema = preg_replace('/--[^\n]*/', '', file_get_contents(__DIR__ . '/../sql/schema.sql'));
-    foreach (array_filter(array_map('trim', explode(';', $schema))) as $statement) {
-        $db->exec($statement);
-    }
+    Database::createTables($db);
     echo "Tables ready\n";
 
     $db->beginTransaction();
@@ -60,7 +57,7 @@ try {
     $db->exec('UPDATE items SET in_model = 0');
     $items = 0;
     $rows = [];
-    foreach (read_csv($seedFile, ['imdb_id', 'title', 'year', 'genres', 'director', 'series', 'popularity']) as $r) {
+    foreach (CsvFile::rows($seedFile, ['imdb_id', 'title', 'year', 'genres', 'director', 'series', 'popularity']) as $r) {
         $rows[] = [
             $r['imdb_id'],
             clean_title($r['title']),
@@ -83,7 +80,7 @@ try {
     $db->exec("DELETE FROM item_neighbors WHERE method IN ('ease', 'next_in_series', 'same_director')");
     $neighbors = 0;
     $rows = [];
-    foreach (read_csv($neighborFile, ['imdb_id', 'neighbor_imdb_id', 'score', 'method']) as $r) {
+    foreach (CsvFile::rows($neighborFile, ['imdb_id', 'neighbor_imdb_id', 'score', 'method']) as $r) {
         $rows[] = [$r['imdb_id'], $r['neighbor_imdb_id'], $r['method'], (float) $r['score']];
         if (count($rows) === BATCH) {
             $neighbors += insert_neighbors($db, $rows);
@@ -106,29 +103,6 @@ try {
     fail($e->getMessage());
 }
 
-
-// Reads a CSV file row by row as [column => value], after checking it has the expected columns.
-function read_csv(string $file, array $expected): Generator
-{
-    $handle = fopen($file, 'rb');
-    $header = fgetcsv($handle, null, ',', '"', '');
-    $header[0] = preg_replace('/^\xEF\xBB\xBF/', '', $header[0]);   // ignore a UTF-8 BOM if present
-    if ($missing = array_diff($expected, $header)) {
-        throw new RuntimeException(basename($file) . ' is missing columns: ' . implode(', ', $missing));
-    }
-    $line = 1;
-    while (($values = fgetcsv($handle, null, ',', '"', '')) !== false) {
-        $line++;
-        if ($values === [null]) {
-            continue;                    // blank line
-        }
-        if (count($values) !== count($header)) {
-            throw new RuntimeException(basename($file) . " line $line has " . count($values) . ' values, expected ' . count($header));
-        }
-        yield array_combine($header, $values);
-    }
-    fclose($handle);
-}
 
 function insert_items(PDO $db, array $rows): int
 {

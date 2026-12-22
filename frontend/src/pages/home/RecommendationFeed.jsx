@@ -1,0 +1,70 @@
+import { MovieRow } from '../../components/movie/MovieRow.jsx';
+import { ErrorMessage } from '../../components/ui/StateMessage.jsx';
+import { useWithoutKnown } from '../../context/library/useWithoutKnown.js';
+import { useProfile } from '../../context/profile/ProfileContext.js';
+import { PICKS_UNLOCK_AT, ROW_BADGES } from '../../domain/recommendations.js';
+import { likesIn } from '../../domain/sections.js';
+import { useApiQuery } from '../../hooks/useApiQuery.js';
+import styles from './Home.module.css';
+import { HomeHero } from './HomeHero.jsx';
+import { StartCard } from './StartCard.jsx';
+
+const HERO_PICKS = 5; // how many top picks the hero card cycles through
+
+/** The signed-in user's picks in one section: the invitation to rate, the top picks and the rows. */
+export function RecommendationFeed({ user, section }) {
+  const { profile } = useProfile();
+  const feed = useApiQuery((api, signal) => api.homeFeed({ section: section.key }, { signal }), [user.id, section.key]);
+  const withoutKnown = useWithoutKnown();
+  const likes = likesIn(section, profile);
+  // Movies rated or saved on this page leave the rows (and the top picks) right away.
+  const rows = (feed.data?.rows ?? []).map((row) => ({ ...row, items: withoutKnown(row.items) }));
+  const picks = pickTopItems(rows, HERO_PICKS);
+  const pickIds = new Set(picks.map((item) => item.id));
+
+  return (
+    <>
+      {profile && likes < PICKS_UNLOCK_AT && <StartCard section={section} likes={likes} target={PICKS_UNLOCK_AT} />}
+
+      {feed.loading && <FeedSkeleton />}
+      {feed.error && (
+        <div className="container">
+          <ErrorMessage error={feed.error} onRetry={feed.reload} />
+        </div>
+      )}
+      {feed.data && (
+        <>
+          {picks.length > 0 && <HomeHero items={picks} moreTo={section.paths.picks} />}
+          {rows.map((row) => (
+            <MovieRow
+              key={row.key}
+              title={row.title}
+              badge={ROW_BADGES[row.source]}
+              items={row.items.filter((item) => !pickIds.has(item.id))}
+              showBecause
+              moreTo={row.key === 'picked' ? section.paths.picks : null}
+            />
+          ))}
+        </>
+      )}
+    </>
+  );
+}
+
+function FeedSkeleton() {
+  return (
+    <>
+      <div className="container">
+        <div className={styles.heroSkeleton} />
+      </div>
+      <MovieRow title="Loading your picks" loading />
+    </>
+  );
+}
+
+// The hero shows the best model picks: the top of "Picked for you" when there is one.
+function pickTopItems(rows, count) {
+  const filled = rows.filter((r) => r.items.length > 0);
+  const row = filled.find((r) => r.key === 'picked') ?? filled.find((r) => r.source === 'model') ?? filled[0];
+  return row ? row.items.slice(0, count) : [];
+}

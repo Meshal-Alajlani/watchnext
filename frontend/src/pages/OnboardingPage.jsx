@@ -7,6 +7,7 @@ import { useItemActions } from '../context/library/useItemActions.js';
 import { useProfile } from '../context/profile/ProfileContext.js';
 import { summaryLine } from '../domain/format.js';
 import { PICKS_UNLOCK_AT } from '../domain/recommendations.js';
+import { likesIn, pluralOf } from '../domain/sections.js';
 import { useApiQuery } from '../hooks/useApiQuery.js';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
 import styles from './Onboarding.module.css';
@@ -14,13 +15,13 @@ import page from './Page.module.css';
 
 const PAGE_SIZE = 40; // the API's maximum per request
 
-/** "What do you like?": new users tap popular movies they enjoyed. */
-export function OnboardingPage() {
-  useDocumentTitle('Pick movies you like');
+/** "What do you like?": new users tap popular movies or anime they enjoyed. */
+export function OnboardingPage({ section }) {
+  useDocumentTitle(`Pick ${pluralOf(section)} you like`);
   const [genre, setGenre] = useState(null);
   const [pageCount, setPageCount] = useState(1);
   const { profile } = useProfile();
-  const likes = profile?.likes ?? 0;
+  const likes = likesIn(section, profile);
   const unlocked = likes >= PICKS_UNLOCK_AT;
   const progress = Math.min(likes / PICKS_UNLOCK_AT, 1);
 
@@ -34,18 +35,18 @@ export function OnboardingPage() {
       <header className={page.header}>
         <h1 className={page.title}>What do you like?</h1>
         <p className={page.subtitle}>
-          Tap movies you enjoyed. Like at least {PICKS_UNLOCK_AT}, and your home page fills with picks made for you.
+          Tap {pluralOf(section)} you enjoyed. Like at least {PICKS_UNLOCK_AT}, and {section.unlocks}.
         </p>
       </header>
 
       <div className={styles.filters}>
-        <GenreChips value={genre} onChange={chooseGenre} />
+        <GenreChips genres={section.genres} value={genre} onChange={chooseGenre} />
       </div>
 
       {/* Each page loads itself, so "Show more" simply adds another one. */}
       <div className={styles.grid}>
         {Array.from({ length: pageCount }, (_, i) => (
-          <PickPage key={`${genre ?? 'all'}-${i}`} genre={genre} offset={i * PAGE_SIZE} />
+          <PickPage key={`${genre ?? 'all'}-${i}`} section={section} genre={genre} offset={i * PAGE_SIZE} />
         ))}
       </div>
 
@@ -64,12 +65,12 @@ export function OnboardingPage() {
             aria-valuemin={0}
             aria-valuemax={PICKS_UNLOCK_AT}
             aria-valuenow={Math.min(likes, PICKS_UNLOCK_AT)}
-            aria-label="Movies liked"
+            aria-label="Liked so far"
           >
             <div className={styles.barFill} style={{ width: `${progress * 100}%` }} />
           </div>
         </div>
-        <Button variant={unlocked ? 'primary' : 'secondary'} to="/">
+        <Button variant={unlocked ? 'primary' : 'secondary'} to={section.paths.home}>
           {unlocked ? 'See my picks' : 'Skip for now'}
         </Button>
       </div>
@@ -77,8 +78,11 @@ export function OnboardingPage() {
   );
 }
 
-function PickPage({ genre, offset }) {
-  const query = useApiQuery((api, signal) => api.popular({ genre, limit: PAGE_SIZE, offset }, { signal }), [genre, offset]);
+function PickPage({ section, genre, offset }) {
+  const query = useApiQuery(
+    (api, signal) => api.popular({ section: section.key, genre, limit: PAGE_SIZE, offset }, { signal }),
+    [section.key, genre, offset],
+  );
 
   if (query.loading) {
     return Array.from({ length: 12 }, (_, i) => <div key={i} className={styles.skeleton} />);

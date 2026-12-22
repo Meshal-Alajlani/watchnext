@@ -24,7 +24,7 @@ final class OmdbProvider implements CatalogProvider
         $found = [];
         $failed = false;
         foreach (HttpClient::getMany($urls) as $id => $response) {
-            $data = json_decode($response['body'], true);
+            $data = self::decode($response['body']);
             if (!is_array($data)) {
                 $failed = true;                       // no answer or not JSON: try again another time
             } elseif (($data['Response'] ?? '') === 'True') {
@@ -45,7 +45,7 @@ final class OmdbProvider implements CatalogProvider
     {
         $this->requireKey();
         $response = HttpClient::get(self::URL . '?' . http_build_query(['s' => $query, 'type' => 'movie', 'apikey' => $this->apiKey]));
-        $data = json_decode($response['body'], true);
+        $data = self::decode($response['body']);
         if (!is_array($data)) {
             throw new CatalogUnavailable('OMDb is not answering');
         }
@@ -98,6 +98,19 @@ final class OmdbProvider implements CatalogProvider
     private static function meansNotFound(string $error): bool
     {
         return stripos($error, 'not found') !== false || stripos($error, 'incorrect imdb id') !== false;
+    }
+
+    // OMDb's answer as an array, or null when it is not JSON. Some of its texts hold HTML codes ("Jun&apos;ya Enoki").
+    private static function decode(string $body): ?array
+    {
+        $data = json_decode($body, true);
+        if (!is_array($data)) {
+            return null;
+        }
+        array_walk_recursive($data, static function (mixed &$v): void {
+            $v = is_string($v) ? html_entity_decode($v, ENT_QUOTES | ENT_HTML5, 'UTF-8') : $v;
+        });
+        return $data;
     }
 
     // OMDb writes "N/A" for missing values.

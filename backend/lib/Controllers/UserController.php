@@ -6,14 +6,8 @@ final class UserController extends Controller
 {
     private const MAX_PICKS = 200;   // how deep "See all picks" can page
 
-    /** @param list<string> $similarMethods  the item_neighbors methods the picks come from */
-    public function __construct(
-        PDO $db,
-        CachedCatalog $catalog,
-        Auth $auth,
-        private array $similarMethods,
-        private float $recentDecay,
-    ) {
+    public function __construct(PDO $db, CachedCatalog $catalog, Auth $auth, private Sections $sections)
+    {
         parent::__construct($db, $catalog, $auth);
     }
 
@@ -54,11 +48,11 @@ final class UserController extends Controller
         return ['deleted' => true];
     }
 
-    // GET /me/recommendations  -> the home page rows
+    // GET /me/recommendations?section=anime  -> the rows of the home page, or of the anime page
     public function recommendations(): array
     {
         $user = $this->auth->requireUser();
-        $feed = (new HomeFeed($this->db, $this->catalog, $this->similarMethods, $this->recentDecay))->build($user);
+        $feed = (new HomeFeed($this->db, $this->catalog))->build($user, $this->section());
         $rows = [];
         foreach ($feed['rows'] as $row) {
             $cards = $this->cards(array_column($row['items'], 'item'));
@@ -70,7 +64,7 @@ final class UserController extends Controller
         return ['likes' => $feed['likes'], 'rows' => $rows];
     }
 
-    // GET /me/picks?offset=0&limit=24  -> all of the model's picks for you, best match first ("See all picks")
+    // GET /me/picks?section=anime&offset=0&limit=24  -> all of the model's picks for you, best match first ("See all picks")
     // Skips movies already rated or in the watchlist, and 18+ movies when Hide 18+ is on.
     public function picks(): array
     {
@@ -78,18 +72,13 @@ final class UserController extends Controller
         $limit = min(24, max(1, (int) ($_GET['limit'] ?? 24)));
         $offset = min(self::MAX_PICKS, max(0, (int) ($_GET['offset'] ?? 0)));
 
-        $likes = $this->db->prepare(
-            "SELECT r.item_id, COALESCE(JSON_VALUE(i.omdb_json, '$.Title'), i.title) FROM ratings r JOIN items i ON i.id = r.item_id
-             WHERE r.user_id = ? AND r.liked = 1 ORDER BY r.rated_at DESC, r.item_id LIMIT 200"
-        );
-        $likes->execute([$user['id']]);
-        $liked = $likes->fetchAll(PDO::FETCH_KEY_PAIR);   // id => title, newest like first
-        if (!$liked) {
+        $section = $this->section();
+        $taste = Taste::of($this->db, (int) $user['id'], $section);
+        if ($taste->count() === 0) {
             return ['results' => [], 'nextOffset' => null];
         }
 
-        $ranked = (new NeighborRecommender($this->db, $this->similarMethods, $this->recentDecay))
-            ->recommend(array_map('strval', array_keys($liked)), $this->knownIds(), min($offset + $limit, self::MAX_PICKS));
+        $ranked = $section->picks->recommend($taste->recentLikes(), $this->knownIds(), min($offset + $limit, self::MAX_PICKS));
         $page = array_slice($ranked, $offset, $limit, true);
         $rows = $this->catalog->details(array_keys($page));
         if ((bool) $user['hide_mature']) {
@@ -99,8 +88,7 @@ final class UserController extends Controller
 
         $cards = [];
         foreach ($this->cards($rows) as $card) {
-            $because = $page[$card['id']]['because'] ?? null;
-            $cards[] = $card + ['because' => isset($liked[$because]) ? ['id' => $because, 'title' => $liked[$because]] : null];
+            $cards[] = $card + ['because' => $taste->because($page[$card['id']]['because'] ?? null)];
         }
         $more = count($page) === $limit && $offset + $limit < self::MAX_PICKS;
         return ['results' => $cards, 'nextOffset' => $more ? $offset + $limit : null];
@@ -193,6 +181,23 @@ final class UserController extends Controller
         }
     }
 
+    private function section(): Section
+    {
+        return $this->sections->get((string) ($_GET['section'] ?? Sections::MOVIES));
+    }
+
+    /** @return array<string, int>  how many likes count in each section */
+    private function sectionLikes(int $userId): array
+    {
+        $sections = $this->sections->all();
+        $sums = array_map(static fn(Section $s): string => "COALESCE(SUM($s->countsWhen), 0) AS $s->key", $sections);
+        $stmt = $this->db->prepare(
+            'SELECT ' . implode(', ', $sums) . ' FROM ratings r JOIN items i ON i.id = r.item_id WHERE r.user_id = ? AND r.liked = 1'
+        );
+        $stmt->execute([$userId]);
+        return array_map('intval', $stmt->fetch());
+    }
+
     private function meFor(array $user): array
     {
         $counts = $this->db->prepare(
@@ -208,6 +213,7 @@ final class UserController extends Controller
             'likes' => (int) $c['likes'],
             'dislikes' => (int) $c['dislikes'],
             'watchlist' => (int) $c['watchlist'],
+            'sectionLikes' => $this->sectionLikes((int) $user['id']),
         ];
     }
 }

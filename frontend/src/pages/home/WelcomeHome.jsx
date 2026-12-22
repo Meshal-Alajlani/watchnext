@@ -1,7 +1,9 @@
+import { GenreRow } from '../../components/movie/GenreRow.jsx';
 import { MovieRow } from '../../components/movie/MovieRow.jsx';
 import { Poster } from '../../components/movie/Poster.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { Icon } from '../../components/ui/Icon.jsx';
+import { SECTIONS } from '../../domain/sections.js';
 import { useApiQuery } from '../../hooks/useApiQuery.js';
 import styles from './Home.module.css';
 
@@ -77,14 +79,9 @@ export function WelcomeHome() {
       <div id="popular">
         <MovieRow title="Popular right now" items={items} loading={popular.loading} />
         {SHOWCASE.map((row) => (
-          <GenreRow key={row.genre} genre={row.genre} title={row.title} />
+          <GenreRow key={row.genre} section={SECTIONS.movies} {...row} />
         ))}
       </div>
     </>
   );
-}
-
-function GenreRow({ genre, title }) {
-  const query = useApiQuery((api, signal) => api.popular({ genre, limit: 20 }, { signal }), [genre]);
-  return <MovieRow title={title} items={query.data?.items} loading={query.loading} />;
 }

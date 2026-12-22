@@ -1,7 +1,7 @@
 /**
  * The movie data contract the app depends on. RestMovieApi implements it against the
  * WatchNext PHP API; a fake with the same methods can stand in for tests or offline work.
- * The same shapes are used for movies and (later) TV shows.
+ * The same shapes are used for movies and for anime series.
  *
  * @typedef {object} MovieSummary  The short form used by cards and rows.
  * @property {string} id             IMDb id, for example "tt0468569".
@@ -19,12 +19,14 @@
  *   genres: string[], plot: string|null, runtime: string|null, released: string|null,
  *   directors: string[], writers: string[], actors: string[], language: string|null,
  *   country: string|null, awards: string|null, imdbRating: number|null, series: string[],
- *   imdbUrl: string|null, parentsGuideUrl: string|null
+ *   imdbUrl: string|null, parentsGuideUrl: string|null,
+ *   anime: {format: string, episodes: number|null, otherTitle: string|null}|null
  * }} MovieDetails
  *
  * @typedef {object} MoviePage
  * @property {MovieDetails} item
- * @property {{earlier: MovieSummary[], next: MovieSummary[], sameDirector: MovieSummary[], moreLikeThis: MovieSummary[]}} related
+ * @property {{earlier: MovieSummary[], next: MovieSummary[], sameDirector: MovieSummary[], moreLikeThis: MovieSummary[],
+ *   sameStory: MovieSummary[], moreAnime: MovieSummary[]}} related  sameStory and moreAnime are filled for anime.
  *
  * @typedef {object} Profile
  * @property {string|null} displayName
@@ -32,24 +34,27 @@
  * @property {number} likes
  * @property {number} dislikes
  * @property {number} watchlist
+ * @property {{movies: number, anime: number}} sectionLikes  How many likes count in each section.
+ *
+ * @typedef {'movies'|'anime'} SectionKey  Leave it out for movies.
  *
  * @typedef {object} FeedRow
  * @property {string} key
  * @property {string} title
- * @property {'model'|'new'|'rule'|'popularity'} source
+ * @property {'model'|'new'|'filter'|'rule'|'popularity'} source
  * @property {MovieSummary[]} items
  *
  * @typedef {{signal?: AbortSignal}} RequestOptions
  *
  * @typedef {object} MovieApi
  * @property {(query: string, options?: RequestOptions) => Promise<MovieSummary[]>} search
- * @property {(filter?: {genre?: string|null, limit?: number, offset?: number}, options?: RequestOptions) => Promise<{genres: string[], items: MovieSummary[]}>} popular
+ * @property {(filter?: {section?: SectionKey, genre?: string|null, limit?: number, offset?: number}, options?: RequestOptions) => Promise<{genres: string[], items: MovieSummary[]}>} popular
  * @property {(id: string, options?: RequestOptions) => Promise<MoviePage>} movie
  * @property {(options?: RequestOptions) => Promise<Profile>} profile
  * @property {(changes: {displayName?: string, hideMature?: boolean}) => Promise<Profile>} updateProfile
  * @property {() => Promise<void>} deleteProfile
- * @property {(options?: RequestOptions) => Promise<{likes: number, rows: FeedRow[]}>} homeFeed
- * @property {(page?: {offset?: number, limit?: number}, options?: RequestOptions) => Promise<{items: MovieSummary[], nextOffset: number|null}>} picks
+ * @property {(page?: {section?: SectionKey}, options?: RequestOptions) => Promise<{likes: number, rows: FeedRow[]}>} homeFeed
+ * @property {(page?: {section?: SectionKey, offset?: number, limit?: number}, options?: RequestOptions) => Promise<{items: MovieSummary[], nextOffset: number|null}>} picks
  *   All of the model's picks, best match first, one page at a time.
  * @property {(filter?: {liked?: boolean}, options?: RequestOptions) => Promise<MovieSummary[]>} ratings
  * @property {(id: string, liked: boolean) => Promise<void>} rate

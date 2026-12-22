@@ -22,7 +22,12 @@ final class FilmList
      */
     public function load(int $newSince): array
     {
-        $ours = array_fill_keys($this->db->query("SELECT id FROM items WHERE kind = 'movie'")->fetchAll(PDO::FETCH_COLUMN), true);
+        $ours = array_fill_keys($this->db->query(
+            // Films that only came with the anime import stay out: they have their own model and their own page.
+            "SELECT i.id FROM items i LEFT JOIN anime a ON a.item_id = i.id
+             WHERE i.kind = 'movie' AND (a.item_id IS NULL OR i.in_model = 1
+                OR EXISTS (SELECT 1 FROM item_neighbors n WHERE n.item_id = i.id AND n.method = 'new_films'))"
+        )->fetchAll(PDO::FETCH_COLUMN), true);
         $new = [];
         for ($year = $newSince; $year <= (int) date('Y'); $year++) {
             $new += array_fill_keys($this->releasedIn($year), true);

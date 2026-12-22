@@ -17,6 +17,19 @@
   color: var(--color-text-secondary);
 }
 
+/* A page title above full-width rows. */
+.intro {
+  padding-top: 36px;
+}
+
+.link {
+  color: var(--color-accent-text);
+}
+
+.link:hover {
+  text-decoration: underline;
+}
+
 .toolbar {
   display: flex;
   flex-wrap: wrap;

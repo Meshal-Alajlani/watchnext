@@ -16,8 +16,8 @@ export class RestMovieApi {
     return data.results;
   }
 
-  async popular({ genre = null, limit = 20, offset = 0 } = {}, { signal } = {}) {
-    const data = await this.#http.get('popular', { query: { genre, limit, offset }, signal });
+  async popular({ section, genre = null, limit = 20, offset = 0 } = {}, { signal } = {}) {
+    const data = await this.#http.get('popular', { query: { section, genre, limit, offset }, signal });
     return { genres: data.genres, items: data.results };
   }
 
@@ -37,12 +37,12 @@ export class RestMovieApi {
     await this.#http.delete('me');
   }
 
-  homeFeed({ signal } = {}) {
-    return this.#http.get('me/recommendations', { signal });
+  homeFeed({ section } = {}, { signal } = {}) {
+    return this.#http.get('me/recommendations', { query: { section }, signal });
   }
 
-  async picks({ offset = 0, limit = 24 } = {}, { signal } = {}) {
-    const data = await this.#http.get('me/picks', { query: { offset, limit }, signal });
+  async picks({ section, offset = 0, limit = 24 } = {}, { signal } = {}) {
+    const data = await this.#http.get('me/picks', { query: { section, offset, limit }, signal });
     return { items: data.results, nextOffset: data.nextOffset };
   }
 

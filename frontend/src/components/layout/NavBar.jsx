@@ -28,6 +28,9 @@ export function NavBar() {
           <NavLink to="/" end className={linkClass}>
             Home
           </NavLink>
+          <NavLink to="/anime" className={linkClass}>
+            Anime
+          </NavLink>
           {user && (
             <NavLink to="/watchlist" className={linkClass}>
               Watchlist

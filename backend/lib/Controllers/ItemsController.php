@@ -4,11 +4,7 @@ declare(strict_types=1);
 // Search, popular movies and the movie page. Open to everyone; signed-in users also get their own state.
 final class ItemsController extends Controller
 {
-    private const GENRES = ['Action', 'Adventure', 'Animation', 'Children', 'Comedy', 'Crime', 'Documentary', 'Drama',
-        'Fantasy', 'Film-Noir', 'Horror', 'Musical', 'Mystery', 'Romance', 'Sci-Fi', 'Thriller', 'War', 'Western'];
-
-    /** @param list<string> $similarMethods  the item_neighbors methods behind "More like this" */
-    public function __construct(PDO $db, CachedCatalog $catalog, Auth $auth, private array $similarMethods)
+    public function __construct(PDO $db, CachedCatalog $catalog, Auth $auth, private Sections $sections)
     {
         parent::__construct($db, $catalog, $auth);
     }
@@ -23,16 +19,17 @@ final class ItemsController extends Controller
         return ['query' => $query, 'results' => $this->cards($this->catalog->search($query))];
     }
 
-    // GET /popular?genre=Comedy&limit=20&offset=0  (most rated movies first; used by the "pick movies you like" page)
+    // GET /popular?section=anime&genre=Comedy&limit=20&offset=0  (most liked first; used by the "what do you like" page)
     public function popular(): array
     {
+        $section = $this->sections->get((string) ($_GET['section'] ?? Sections::MOVIES));
         $genre = $_GET['genre'] ?? null;
-        if ($genre !== null && !in_array($genre, self::GENRES, true)) {
-            throw new ApiError(400, 'Unknown genre. Use one of: ' . implode(', ', self::GENRES));
+        if ($genre !== null && !in_array($genre, $section->genres, true)) {
+            throw new ApiError(400, 'Unknown genre. Use one of: ' . implode(', ', $section->genres));
         }
         $limit = min(40, max(1, (int) ($_GET['limit'] ?? 20)));
         $offset = max(0, (int) ($_GET['offset'] ?? 0));
-        $sql = 'SELECT id FROM items WHERE in_model = 1' . ($genre ? ' AND genres LIKE ?' : '')
+        $sql = "SELECT id FROM ($section->catalog) c" . ($genre ? ' WHERE genres LIKE ?' : '')
             . " ORDER BY popularity DESC LIMIT $limit OFFSET $offset";
         $stmt = $this->db->prepare($sql);
         $stmt->execute($genre ? ["%$genre%"] : []);
@@ -40,7 +37,7 @@ final class ItemsController extends Controller
         if ($this->hideMature()) {
             $rows = $this->withoutMature($rows);
         }
-        return ['genre' => $genre, 'genres' => self::GENRES, 'offset' => $offset, 'results' => $this->cards($rows)];
+        return ['genre' => $genre, 'genres' => $section->genres, 'offset' => $offset, 'results' => $this->cards($rows)];
     }
 
     // GET /items/tt0468569  -> the movie, plus the rows on its page
@@ -58,7 +55,9 @@ final class ItemsController extends Controller
             'earlier' => $earlier->fetchAll(PDO::FETCH_COLUMN),                // films before this one, closest first
             'next' => $this->neighbors(['next_in_series'], $id, 5),              // films after it, very next first
             'sameDirector' => $this->neighbors(['same_director'], $id, 8, $known),
-            'moreLikeThis' => $this->neighbors($this->similarMethods, $id, 8, $known),
+            'moreLikeThis' => $this->neighbors($this->sections->movieMethods, $id, 8, $known),
+            'sameStory' => $this->neighbors(['anime_series'], $id, 20),          // an anime's other series and films
+            'moreAnime' => $this->neighbors(['anime_ease'], $id, 12, $known),
         ];
         $rows = $this->catalog->details([$id, ...array_merge(...array_values($related))]);
         $row = $rows[$id] ?? null;
@@ -79,8 +78,22 @@ final class ItemsController extends Controller
             }
             $out[$name] = $this->cards($hide ? $this->withoutMature($list) : $list);
         }
+        usort($out['sameStory'], static fn(array $a, array $b): int => ($a['year'] ?? 9999) <=> ($b['year'] ?? 9999));   // watch order
         $item = ItemPresenter::details($row) + ($this->userState([$id])[$id] ?? ['myRating' => null, 'inWatchlist' => false]);
-        return ['item' => $item, 'related' => $out];
+        return ['item' => $item + ['anime' => $this->animeFacts($id)], 'related' => $out];
+    }
+
+    /** What we know about an anime that OMDb doesn't. Null for everything else. */
+    private function animeFacts(string $id): ?array
+    {
+        $stmt = $this->db->prepare('SELECT format, episodes, other_title FROM anime WHERE item_id = ?');
+        $stmt->execute([$id]);
+        $row = $stmt->fetch();
+        return $row === false ? null : [
+            'format' => $row['format'],
+            'episodes' => $row['episodes'] === null ? null : (int) $row['episodes'],
+            'otherTitle' => $row['other_title'],
+        ];
     }
 
     private function neighbors(array $methods, string $id, int $limit, array $exclude = []): array

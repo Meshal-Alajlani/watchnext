@@ -68,16 +68,29 @@ final class CachedCatalog implements CatalogProvider
         return $this->details([$id])[$id] ?? null;
     }
 
-    // Our own catalog first (the movies the model knows). If that finds few, OMDb's search fills the rest.
+    // Our own catalog first: the movies and anime the models know, by any of their titles, so "Shingeki no Kyojin"
+    // finds Attack on Titan. The closest titles come first, then the most popular. Movies and anime take turns,
+    // so neither pushes the other out. If that finds few, OMDb's search fills the rest.
     public function search(string $query, int $limit = 12): array
     {
         $query = trim($query);
         $escaped = addcslashes($query, '%_\\');
         $stmt = $this->db->prepare(
-            'SELECT id FROM items WHERE title LIKE ?
-             ORDER BY (title = ?) DESC, (title LIKE ?) DESC, in_model DESC, popularity DESC LIMIT ' . $limit
+            'SELECT found.id FROM (
+                 SELECT i.id, i.year, i.in_model = 0 AND a.item_id IS NOT NULL AS is_anime,
+                        i.in_model = 0 AND a.item_id IS NULL AS is_unknown,
+                        IF(i.in_model = 1, i.popularity, COALESCE(a.popularity, i.popularity)) AS popularity,
+                        CASE WHEN i.title = ? OR a.other_title = ? THEN 1
+                             WHEN i.title LIKE ? OR a.other_title LIKE ? THEN 2 ELSE 3 END AS closeness
+                 FROM items i LEFT JOIN anime a ON a.item_id = i.id
+                 WHERE i.title LIKE ? OR a.other_title LIKE ?
+             ) found
+             ORDER BY closeness, is_unknown,
+                      ROW_NUMBER() OVER (PARTITION BY closeness, is_unknown, is_anime ORDER BY popularity DESC, year DESC, id),
+                      is_anime
+             LIMIT ' . $limit
         );
-        $stmt->execute(["%$escaped%", $query, "$escaped%"]);
+        $stmt->execute([$query, $query, "$escaped%", "$escaped%", "%$escaped%", "%$escaped%"]);
         $ids = $stmt->fetchAll(PDO::FETCH_COLUMN);
 
         if (count($ids) < $limit && mb_strlen($query) >= 3 && !$this->providerUnavailable) {

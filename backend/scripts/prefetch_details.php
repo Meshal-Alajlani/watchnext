@@ -1,9 +1,9 @@
 <?php
 // Fills the OMDb cache ahead of time, so pages load fast and spend no API calls: this year's movies first
-// (for the "New releases for you" row), then the most popular ones.
+// (for the "New releases for you" row), then the most popular movies and anime, taking turns.
 // The free OMDb key allows 1,000 calls a day, so run it once a day until it says everything is cached:
 //     C:\xampp\php\php.exe backend\scripts\prefetch_details.php --limit=800
-// (800 leaves some calls for using the site the same day.)
+// (800 leaves some calls for using the site the same day.) Add --only=anime to load anime only.
 
 declare(strict_types=1);
 
@@ -13,18 +13,25 @@ if (PHP_SAPI !== 'cli') {
 }
 require __DIR__ . '/../lib/bootstrap.php';
 
-$limit = max(1, (int) (getopt('', ['limit:'])['limit'] ?? 800));
+$options = getopt('', ['limit:', 'only:']);
+$limit = max(1, (int) ($options['limit'] ?? 800));
+$onlyAnime = ($options['only'] ?? '') === 'anime';
 $config = Database::config();
 $db = Database::connect();
 $catalog = new CachedCatalog($db, new OmdbProvider((string) ($config['omdb_key'] ?? '')), $limit);
 
 $stmt = $db->prepare(
-    'SELECT id FROM items WHERE details_fetched_at IS NULL
-     ORDER BY year = YEAR(CURDATE()) DESC, popularity DESC, year DESC LIMIT ' . $limit
+    'SELECT waiting.id FROM (
+         SELECT i.id, i.year, a.item_id IS NOT NULL AS is_anime, COALESCE(a.popularity, i.popularity) AS popularity
+         FROM items i LEFT JOIN anime a ON a.item_id = i.id WHERE i.details_fetched_at IS NULL
+     ) waiting' . ($onlyAnime ? ' WHERE is_anime' : '') . '
+     ORDER BY year = YEAR(CURDATE()) DESC,
+              ROW_NUMBER() OVER (PARTITION BY is_anime ORDER BY popularity DESC, year DESC), is_anime
+     LIMIT ' . $limit
 );
 $stmt->execute();
 $ids = $stmt->fetchAll(PDO::FETCH_COLUMN);
-echo count($ids) . " movies to fetch\n";
+echo count($ids) . " titles to fetch\n";
 
 $done = 0;
 foreach (array_chunk($ids, 20) as $batch) {
@@ -37,4 +44,4 @@ foreach (array_chunk($ids, 20) as $batch) {
     }
 }
 $left = (int) $db->query('SELECT COUNT(*) FROM items WHERE details_fetched_at IS NULL')->fetchColumn();
-echo "\nMovies still without details: $left" . ($left === 0 ? " - everything is cached.\n" : "\n");
+echo "\nTitles still without details: $left" . ($left === 0 ? " - everything is cached.\n" : "\n");

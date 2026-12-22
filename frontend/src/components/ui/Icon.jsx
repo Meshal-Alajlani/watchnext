@@ -67,6 +67,12 @@ const PATHS = {
       <path d="M7 2.5v19M17 2.5v19M2.5 12h19M2.5 7H7M2.5 17H7M17 17h4.5M17 7h4.5" />
     </>
   ),
+  tv: (
+    <>
+      <rect x="2" y="7" width="20" height="14" rx="2.5" />
+      <path d="m7 2 5 5 5-5" />
+    </>
+  ),
   externalLink: (
     <>
       <path d="M15 3h6v6" />

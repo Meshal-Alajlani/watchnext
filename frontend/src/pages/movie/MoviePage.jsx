@@ -66,6 +66,9 @@ export function MoviePage() {
         <MovieRow title={`More from ${item.directors[0]}`} items={withoutKnown(related.sameDirector)} />
       )}
       <MovieRow title="More like this" badge={MODEL_BADGE} items={withoutKnown(related.moreLikeThis)} />
+      {/* Filled for anime only. The story row shows the watch order, so rated ones stay. */}
+      <MovieRow title="More from this story" items={related.sameStory} />
+      <MovieRow title="Anime like this" badge={MODEL_BADGE} items={withoutKnown(related.moreAnime)} />
     </article>
   );
 }
@@ -129,7 +132,10 @@ function MovieHeader({ item }) {
 }
 
 function factsOf(item) {
+  const { anime } = item;
   return [
+    anime?.otherTitle && anime.otherTitle !== item.title && { label: 'Also called', value: anime.otherTitle },
+    anime?.episodes > 1 && { label: 'Episodes', value: String(anime.episodes) },
     item.directors.length > 0 && {
       label: item.directors.length > 1 ? 'Directors' : 'Director',
       value: item.directors.join(', '),

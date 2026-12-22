@@ -43,6 +43,22 @@ CREATE TABLE IF NOT EXISTS items (
     KEY idx_items_popularity (popularity)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- What makes an item an anime, from the anime model's anime_items.csv (scripts/import_anime.php). All seasons of a
+-- show are one item. A film can be both a movie and an anime (Spirited Away), so this is a table of its own.
+CREATE TABLE IF NOT EXISTS anime (
+    item_id          VARCHAR(32)  NOT NULL,
+    format           ENUM('TV', 'MOVIE', 'OVA', 'ONA', 'SPECIAL') NOT NULL,
+    other_title      VARCHAR(255) NULL,              -- usually the Japanese name, so search finds both
+    episodes         SMALLINT UNSIGNED NULL,         -- all seasons together
+    genres           VARCHAR(255) NULL,              -- pipe separated
+    score            DECIMAL(4,2) NULL,              -- average score out of 10
+    popularity       INT UNSIGNED NOT NULL,          -- likes in the anime ratings
+    popularity_rank  SMALLINT UNSIGNED NOT NULL,     -- 1 = the most liked
+    PRIMARY KEY (item_id),
+    KEY idx_anime_popularity (popularity),
+    CONSTRAINT fk_anime_item FOREIGN KEY (item_id) REFERENCES items (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- Thumbs up (liked = 1) or thumbs down (liked = 0). One answer per person per item; changing it updates rated_at.
 -- rated_at lets the recommender count recent likes more.
 CREATE TABLE IF NOT EXISTS ratings (
@@ -74,6 +90,8 @@ CREATE TABLE IF NOT EXISTS watchlist (
 --   same_director   rule from Wikidata: other films by the same director, scored by popularity
 --   new_films       films the model has never seen, linked to all the others by Wikipedia categories and reader
 --                   clicks, with scores on the model's scale (scripts/build_similar.php)
+--   anime_ease      the anime model (same method, trained on anime ratings), top 50 neighbours per anime
+--   anime_series    other series and films of the same story, scored by popularity
 -- A new model or rule later is just a new method value; no table change needed.
 CREATE TABLE IF NOT EXISTS item_neighbors (
     item_id      VARCHAR(32) NOT NULL,
