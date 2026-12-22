@@ -1,97 +1,88 @@
 .row {
-  margin-top: 36px;
+  margin-top: 44px;
 }
 
 .header {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 12px;
+  gap: 14px;
+  min-height: 32px;
+  margin-bottom: 4px;
 }
 
 .title {
-  font-size: var(--text-lg);
-  letter-spacing: -0.02em;
-}
-
-.badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: 24px;
-  padding: 0 10px;
-  border-radius: var(--radius-pill);
-  background: var(--color-accent-soft);
-  color: var(--color-accent-text);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-semibold);
+  font-size: var(--text-row);
 }
 
 .more {
-  margin-left: auto;
-  color: var(--color-accent-text);
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+  color: var(--color-text-secondary);
   font-size: var(--text-sm);
   font-weight: var(--weight-semibold);
+  transition: color var(--duration-fast) var(--ease-out);
+}
+
+.more svg {
+  transition: transform var(--duration) var(--ease-out);
 }
 
 .more:hover {
-  color: var(--color-accent-hover);
+  color: var(--color-text);
 }
 
-.arrows {
+.more:hover svg {
+  transform: translateX(3px);
+}
+
+/* Small marks that show how long the row is and where you are in it. */
+.pages {
   display: flex;
-  gap: 8px;
+  gap: 4px;
   margin-left: auto;
 }
 
-.more + .arrows {
-  margin-left: 8px;
-}
-
-.arrow {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: var(--color-fill);
-  transition: background-color var(--duration-fast) var(--ease-out);
-}
-
-.arrow:hover {
+.page {
+  width: 16px;
+  height: 3px;
+  border-radius: var(--radius-pill);
   background: var(--color-fill-strong);
+  transition: background-color var(--duration) var(--ease-out);
 }
 
-@media (hover: none) {
-  .arrows {
-    display: none;
-  }
+.current {
+  background: var(--color-text);
 }
 
-/* On computers, the arrows only appear while the pointer is over the row (or it has keyboard focus). */
-@media (hover: hover) {
-  .arrows {
-    opacity: 0;
-    transition: opacity var(--duration-fast) var(--ease-out);
-  }
-
-  .row:hover .arrows,
-  .row:focus-within .arrows {
-    opacity: 1;
-  }
+/* As wide as the page. Its side margins are where the next cards fade out and where the arrows sit. */
+.stage {
+  --across: var(--row-columns);
+  --cell: calc((100cqw - 2 * var(--gutter) - (var(--across) - 1) * var(--grid-gap)) / var(--across));
+  --picture: calc(var(--cell) * 1.5); /* a poster's height */
+  position: relative;
+  max-width: var(--page-max);
+  margin-inline: auto;
+  container-type: inline-size;
 }
 
-/* The row lines up with the page content but scrolls edge to edge. */
+.wide {
+  --across: var(--wide-columns);
+  --picture: var(--wide-height);
+}
+
 .scroller {
-  --row-inset: max(var(--gutter), calc((100vw - var(--page-max)) / 2 + var(--gutter)));
   display: flex;
-  gap: 16px;
-  padding: 8px var(--row-inset) 14px;
+  column-gap: var(--grid-gap);
+  padding: 12px var(--gutter) 18px;
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scroll-snap-type: x proximity;
-  scroll-padding-inline: var(--row-inset);
+  scroll-padding-inline: var(--gutter);
   scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--gutter) calc(100% - var(--gutter)), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 var(--gutter) calc(100% - var(--gutter)), transparent);
 }
 
 .scroller::-webkit-scrollbar {
@@ -99,15 +90,90 @@
 }
 
 .cell {
-  flex: 0 0 var(--poster-width);
+  flex: 0 0 var(--cell);
   min-width: 0; /* long titles are cut with "…" instead of widening the card */
   scroll-snap-align: start;
 }
 
+/* Two or three wide cards share the whole width; one alone takes half of it. */
+.wide .cell {
+  flex-grow: 1;
+  max-width: max(var(--cell), calc(50cqw - var(--gutter)));
+}
+
 .skeleton {
-  flex: 0 0 var(--poster-width);
-  aspect-ratio: var(--poster-ratio);
+  height: var(--picture);
   border-radius: var(--radius-md);
   background: var(--color-skeleton);
   animation: pulse 1.4s ease-in-out infinite;
+}
+
+/* Round glass arrows on the row's edges, halfway up the posters. */
+.arrow {
+  position: absolute;
+  top: calc(12px + var(--picture) / 2);
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin: -26px;
+  border: 1px solid var(--glass-border);
+  border-radius: 50%;
+  background: var(--glass-bg-strong);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-sm);
+  opacity: 0.75;
+  transition:
+    opacity var(--duration) var(--ease-out),
+    transform var(--duration) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+
+.left {
+  left: var(--gutter);
+}
+
+.right {
+  right: var(--gutter);
+}
+
+.row:hover .arrow {
+  opacity: 1;
+}
+
+.arrow:hover {
+  background: var(--color-text);
+  color: var(--color-on-primary);
+  transform: scale(1.08);
+}
+
+.arrow:active {
+  transform: scale(0.94);
+}
+
+.row .off {
+  opacity: 0;
+  transform: scale(0.6);
+  pointer-events: none;
+}
+
+/* Fingers swipe; they don't need arrows. */
+@media (hover: none) {
+  .arrow,
+  .pages {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .row {
+    margin-top: 32px;
+  }
+
+  .pages {
+    display: none;
+  }
 }

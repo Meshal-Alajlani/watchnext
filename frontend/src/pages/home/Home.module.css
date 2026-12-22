@@ -7,6 +7,9 @@
   min-height: min(78vh, 720px);
   padding-block: 120px 56px;
   overflow: hidden;
+  /* the poster wall melts into the page below the buttons */
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 50px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 50px), transparent);
 }
 
 /* A tilted wall of posters behind the headline. */
@@ -97,7 +100,12 @@
 
 /* ---------- Personal home (signed in) ---------- */
 .greeting {
-  padding-top: 36px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px 32px;
+  padding-top: 40px;
 }
 
 .date {
@@ -111,19 +119,59 @@
   font-size: var(--text-2xl);
 }
 
-/* One equal column per widget, however many there are. */
-.widgets {
-  display: grid;
-  grid-auto-columns: minmax(0, 1fr);
-  grid-auto-flow: column;
-  gap: 14px;
-  margin-top: 22px;
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 40px;
+  padding: 0 15px;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-pill);
+  background: var(--glass-bg);
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+.stat:hover {
+  background: var(--glass-bg-hover);
+}
+
+.stat strong {
+  color: var(--color-text);
+}
+
+.like {
+  color: var(--color-like);
+}
+
+.saved {
+  color: var(--color-accent-text);
+}
+
+.dislike {
+  color: var(--color-dislike);
+}
+
+.mature {
+  color: var(--color-mature);
 }
 
 @media (max-width: 760px) {
-  .widgets {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-auto-flow: row;
+  .greeting {
+    padding-top: 24px;
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
   }
 }
 
@@ -174,17 +222,34 @@
 
 /* The top pick card */
 .heroWrap {
+  position: relative;
   margin-top: 28px;
+}
+
+.heroGlow {
+  position: absolute;
+  inset: -90px 0;
+  z-index: -1;
+  background-position: center;
+  background-size: cover;
+  filter: blur(90px) saturate(1.7);
+  opacity: 0.3;
+  animation: glow-in 1.2s var(--ease-out);
+}
+
+@keyframes glow-in {
+  from {
+    opacity: 0;
+  }
 }
 
 .hero {
   position: relative;
   isolation: isolate;
   display: grid;
-  grid-template-columns: 200px 1fr;
-  align-items: center;
-  gap: 32px;
-  padding: 32px;
+  grid-template-columns: clamp(170px, 12.5vw, 270px) 1fr;
+  gap: clamp(24px, 2.6vw, 48px);
+  padding: clamp(20px, 2.2vw, 40px);
   overflow: hidden;
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-xl);
@@ -204,6 +269,7 @@
 
 .heroPoster {
   display: block;
+  align-self: center;
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-lg);
   transition: transform var(--duration) var(--ease-out);
@@ -301,7 +367,70 @@
 }
 
 .heroInfo {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
+}
+
+/* The text on the left, the posters to choose from on the right. */
+.heroMain {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 40px;
+}
+
+.heroMain > :first-child {
+  flex: 1;
+  align-self: center;
+  min-width: 0;
+}
+
+.heroChoices {
+  display: none;
+  flex: none;
+  gap: 12px;
+}
+
+.heroChoice {
+  width: clamp(64px, 5.4vw, 116px);
+  border-radius: var(--radius-sm);
+  opacity: 0.5;
+  transition:
+    opacity var(--duration) var(--ease-out),
+    transform var(--duration) var(--ease-out),
+    box-shadow var(--duration) var(--ease-out);
+}
+
+.heroChoice > * {
+  border-radius: var(--radius-sm);
+}
+
+.heroChoice:hover {
+  opacity: 1;
+}
+
+.heroChoice[aria-current='true'] {
+  box-shadow: 0 0 0 3px var(--color-text);
+  opacity: 1;
+  transform: translateY(-6px);
+}
+
+.heroSteps {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+@media (min-width: 1200px) {
+  .heroChoices {
+    display: flex;
+  }
+
+  .heroSteps {
+    display: none;
+  }
 }
 
 .heroEyebrow {
@@ -315,7 +444,7 @@
 
 .heroTitle {
   margin-top: 6px;
-  font-size: clamp(1.75rem, 3.5vw, 2.75rem);
+  font-size: clamp(1.75rem, 3.2vw, 3.25rem);
   letter-spacing: -0.03em;
 }
 
@@ -377,21 +506,61 @@
 }
 
 .heroSkeleton {
-  height: 300px;
+  height: clamp(300px, 23.1vw, 485px); /* about the hero's own height, so nothing jumps */
   margin-top: 28px;
   border-radius: var(--radius-xl);
   background: var(--color-skeleton);
   animation: pulse 1.4s ease-in-out infinite;
 }
 
+/* On phones everything is one centered column: label, poster, text, then the posters to choose from. */
 @media (max-width: 640px) {
   .hero {
     grid-template-columns: 1fr;
-    gap: 20px;
-    padding: 20px;
+    gap: 16px;
+    padding: 18px;
+  }
+
+  .heroInfo,
+  .heroMain {
+    display: contents;
+  }
+
+  .heroTop {
+    order: -1;
+  }
+
+  .heroSteps {
+    display: none;
   }
 
   .heroPoster {
-    width: 140px;
+    width: 168px;
+    margin-inline: auto;
+  }
+
+  .heroDetails {
+    text-align: center;
+  }
+
+  .heroMeta,
+  .heroActions,
+  .heroActions > :first-child {
+    justify-content: center;
+  }
+
+  .heroPlot {
+    -webkit-line-clamp: 2;
+  }
+
+  .heroChoices {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    padding-top: 8px;
+  }
+
+  .heroChoice {
+    width: 46px;
   }
 }

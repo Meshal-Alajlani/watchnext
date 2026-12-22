@@ -8,12 +8,11 @@ import { ErrorMessage, StateMessage } from '../../components/ui/StateMessage.jsx
 import { useItemActions } from '../../context/library/useItemActions.js';
 import { useWithoutKnown } from '../../context/library/useWithoutKnown.js';
 import { genreLabel } from '../../domain/genres.js';
+import { latestSeason, seasonCount, seasonNews } from '../../domain/seasons.js';
 import { mainSeriesName } from '../../domain/series.js';
 import { useApiQuery } from '../../hooks/useApiQuery.js';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
 import styles from './Movie.module.css';
-
-const MODEL_BADGE = { label: 'Recommended', icon: 'sparkles' };
 
 export function MoviePage() {
   const { id } = useParams();
@@ -65,10 +64,10 @@ export function MoviePage() {
       {item.directors.length > 0 && (
         <MovieRow title={`More from ${item.directors[0]}`} items={withoutKnown(related.sameDirector)} />
       )}
-      <MovieRow title="More like this" badge={MODEL_BADGE} items={withoutKnown(related.moreLikeThis)} />
+      <MovieRow title="More like this" items={withoutKnown(related.moreLikeThis)} />
       {/* Filled for anime only. The story row shows the watch order, so rated ones stay. */}
       <MovieRow title="More from this story" items={related.sameStory} />
-      <MovieRow title="Anime like this" badge={MODEL_BADGE} items={withoutKnown(related.moreAnime)} />
+      <MovieRow title="Anime like this" items={withoutKnown(related.moreAnime)} />
     </article>
   );
 }
@@ -80,9 +79,10 @@ function MovieHeader({ item }) {
   return (
     <header className={styles.top}>
       {item.poster && (
-        <div className={styles.backdrop} style={{ backgroundImage: `url("${item.poster}")` }} aria-hidden="true" />
+        <div className={styles.glow} aria-hidden="true">
+          <div className={styles.backdrop} style={{ backgroundImage: `url("${item.poster}")` }} />
+        </div>
       )}
-      <div className={styles.fade} aria-hidden="true" />
       <div className={`container ${styles.layout}`}>
         <Poster src={item.poster} title={item.title} alt={`${item.title} poster`} eager className={styles.poster} />
         <div className={styles.info}>
@@ -93,6 +93,7 @@ function MovieHeader({ item }) {
             {item.ageRating && (
               <span className={`${styles.age} ${item.mature ? styles.ageMature : ''}`}>{item.ageRating}</span>
             )}
+            {item.kind === 'tv' && item.seasons?.count > 0 && <span>{seasonCount(item.seasons)}</span>}
             {item.runtime && <span>{item.runtime}</span>}
             {item.imdbRating && (
               <span className={styles.rating}>
@@ -132,10 +133,15 @@ function MovieHeader({ item }) {
 }
 
 function factsOf(item) {
-  const { anime } = item;
+  const { anime, seasons } = item;
+  const episodes = seasons?.episodes || anime?.episodes;
   return [
     anime?.otherTitle && anime.otherTitle !== item.title && { label: 'Also called', value: anime.otherTitle },
-    anime?.episodes > 1 && { label: 'Episodes', value: String(anime.episodes) },
+    seasons?.count > 0
+      ? { label: 'Seasons', value: [seasonCount(seasons), episodes && `${episodes} episodes`].filter(Boolean).join(', ') }
+      : episodes > 1 && { label: 'Episodes', value: String(episodes) },
+    seasons?.count > 1 && { label: 'Latest season', value: latestSeason(seasons) },
+    seasons?.next && { label: 'Coming next', value: seasonNews(seasons) },
     item.directors.length > 0 && {
       label: item.directors.length > 1 ? 'Directors' : 'Director',
       value: item.directors.join(', '),

@@ -1,13 +1,24 @@
+import { useColumns } from '../../hooks/useColumns.js';
 import { MovieCard } from './MovieCard.jsx';
 import styles from './MovieGrid.module.css';
 
-/** A responsive grid of movie cards, used by search, watchlist, ratings and all picks. */
-export function MovieGrid({ items = [], loading = false, showBecause = false }) {
+/**
+ * A grid of movie cards on the page's own columns, used by search, watchlist, ratings and all picks.
+ * loading: placeholders instead of cards, or after them while more are on the way.
+ */
+export function MovieGrid({ items = [], loading = false, note = null }) {
+  const columns = useColumns();
+  const unfinished = (columns - (items.length % columns)) % columns;
+  const placeholders = loading ? unfinished + columns * (items.length > 0 ? 1 : 2) : 0;
+
   return (
     <div className={styles.grid}>
-      {loading
-        ? Array.from({ length: 12 }, (_, i) => <div key={i} className={styles.skeleton} />)
-        : items.map((item) => <MovieCard key={item.id} item={item} showBecause={showBecause} />)}
+      {items.map((item) => (
+        <MovieCard key={item.id} item={item} note={note} />
+      ))}
+      {Array.from({ length: placeholders }, (_, i) => (
+        <div key={`placeholder-${i}`} className={styles.skeleton} />
+      ))}
     </div>
   );
 }

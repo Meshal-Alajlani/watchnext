@@ -54,6 +54,12 @@
   transform: scale(0.92);
 }
 
+/* The same round buttons in a line of their own, on wide cards. */
+.compact {
+  display: flex;
+  gap: 8px;
+}
+
 /* Labeled pill buttons for the movie page and the hero. */
 .pills {
   display: flex;

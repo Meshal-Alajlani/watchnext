@@ -1,13 +1,8 @@
-.pages {
-  display: flex;
-  flex-direction: column;
-  gap: 28px;
-}
-
 .footer {
   display: flex;
   justify-content: center;
-  margin-top: 32px;
+  min-height: 44px;
+  margin-top: 36px;
 }
 
 .end {

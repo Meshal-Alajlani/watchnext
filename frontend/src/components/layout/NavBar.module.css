@@ -55,6 +55,17 @@
   flex: 1;
 }
 
+/* Gives way first when the bar gets narrow. */
+.search {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.brand,
+.links {
+  flex: none;
+}
+
 @media (max-width: 760px) {
   .inner {
     gap: 12px;

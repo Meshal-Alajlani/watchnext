@@ -1,5 +1,5 @@
-import { useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router';
+import { useScrollMemory } from '../../hooks/useScrollMemory.js';
 import { ErrorBoundary } from '../ui/ErrorBoundary.jsx';
 import styles from './Layout.module.css';
 import { NavBar } from './NavBar.jsx';
@@ -8,11 +8,7 @@ import { TabBar } from './TabBar.jsx';
 /** The frame around every page: navigation bar, page content, footer and the phone tab bar. */
 export function Layout() {
   const { pathname } = useLocation();
-
-  // Start each new page at the top, like a normal website.
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [pathname]);
+  useScrollMemory();
 
   return (
     <div className={styles.shell}>
@@ -34,7 +30,8 @@ export function Layout() {
             <a href="https://grouplens.org/datasets/movielens/">MovieLens</a> ratings. Series and directors from{' '}
             <a href="https://www.wikidata.org/">Wikidata</a>. Anime picks learned from the{' '}
             <a href="https://www.kaggle.com/datasets/ramazanturann/user-animelist-dataset">User Animelist Dataset</a> by
-            Ramazan Turan, matched to IMDb with <a href="https://github.com/Fribb/anime-lists">anime-lists</a>.
+            Ramazan Turan, matched to IMDb with <a href="https://github.com/Fribb/anime-lists">anime-lists</a>. Seasons from{' '}
+            <a href="https://www.tvmaze.com/">TVmaze</a>.
           </p>
         </div>
       </footer>

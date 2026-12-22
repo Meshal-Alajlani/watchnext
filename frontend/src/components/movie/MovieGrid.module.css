@@ -1,7 +1,7 @@
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 28px 18px;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  gap: 32px var(--grid-gap);
 }
 
 .skeleton {
@@ -13,7 +13,6 @@
 
 @media (max-width: 480px) {
   .grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 22px 12px;
+    row-gap: 22px;
   }
 }

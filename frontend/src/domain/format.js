@@ -1,8 +1,9 @@
 // Small text helpers shared by several components.
+import { seasonCount } from './seasons.js';
 
-/** "2008 · PG-13", "2013 · Series · TV-MA" */
+/** "2008 · PG-13", "2013 · 4 seasons · TV-MA" */
 export function summaryLine(item) {
-  return [item.year, item.kind === 'tv' && 'Series', item.ageRating].filter(Boolean).join(' · ');
+  return [item.year, item.kind === 'tv' && (seasonCount(item.seasons) ?? 'Series'), item.ageRating].filter(Boolean).join(' · ');
 }
 
 /** The best name to greet someone with. */

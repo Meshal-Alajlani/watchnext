@@ -21,7 +21,7 @@ export function WatchlistPage() {
     <div className={`container ${page.page}`}>
       <header className={page.header}>
         <h1 className={page.title}>Watchlist</h1>
-        <p className={page.subtitle}>Movies you saved for later.</p>
+        <p className={page.subtitle}>Movies and anime you saved for later.</p>
       </header>
       {query.loading && <MovieGrid loading />}
       {query.error && <ErrorMessage error={query.error} onRetry={query.reload} />}
@@ -39,7 +39,7 @@ export function WatchlistPage() {
       )}
       {items && items.length > 0 && (
         <>
-          <p className={page.count}>{countLabel(items.length, 'movie')}</p>
+          <p className={page.count}>{countLabel(items.length, 'title')}</p>
           <MovieGrid items={items} />
         </>
       )}

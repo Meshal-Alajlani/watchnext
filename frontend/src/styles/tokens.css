@@ -13,6 +13,7 @@
   --text-sm: 0.875rem;
   --text-md: 1rem;
   --text-lg: 1.25rem;
+  --text-row: clamp(1.25rem, 1.05rem + 0.6vw, 1.5rem);
   --text-xl: 1.75rem;
   --text-2xl: clamp(2rem, 4vw, 2.75rem);
   --text-hero: clamp(2.75rem, 7vw, 5rem);
@@ -64,6 +65,7 @@
   --glass-bg-hover: rgba(255, 255, 255, 0.14);
   --glass-bg-strong: rgba(28, 28, 30, 0.72);
   --glass-border: rgba(255, 255, 255, 0.12);
+  --glass-border-strong: rgba(255, 255, 255, 0.26);
   --glass-blur: blur(28px) saturate(180%);
 
   /* Shape */
@@ -90,8 +92,67 @@
   --gutter: clamp(16px, 4vw, 64px);
   --nav-height: 64px;
   --tabbar-height: 62px;
-  --poster-width: clamp(140px, 12vw, 240px);
   --poster-ratio: 2 / 3;
+
+  /*
+    The columns of the whole site. Rows, grids and cards all use them, so every edge on a page lines up.
+    A phone's rows show part of the next card, which says "swipe me".
+  */
+  --columns: 2;
+  --row-columns: 2.4;
+  --wide-columns: 1.12;
+  --wide-height: 214px; /* tall enough for a season's news on two lines */
+  --grid-gap: 12px;
+}
+
+@media (min-width: 520px) {
+  :root {
+    --columns: 3;
+    --row-columns: 3.3;
+    --wide-columns: 1.5;
+    --grid-gap: 16px;
+  }
+}
+
+@media (min-width: 760px) {
+  :root {
+    --columns: 4;
+    --row-columns: var(--columns);
+    --wide-columns: 2;
+    --wide-height: 190px;
+  }
+}
+
+@media (min-width: 960px) {
+  :root {
+    --columns: 5;
+  }
+}
+
+@media (min-width: 1200px) {
+  :root {
+    --columns: 6;
+    --wide-columns: 3;
+    --grid-gap: 18px;
+  }
+}
+
+@media (min-width: 1700px) {
+  :root {
+    --columns: 7;
+    --wide-height: 212px;
+    --grid-gap: 20px;
+  }
+}
+
+@media (min-width: 2100px) {
+  :root {
+    --page-max: 2120px;
+    --columns: 8;
+    --wide-columns: 4;
+    --wide-height: 236px;
+    --grid-gap: 22px;
+  }
 }
 
 /* Larger text on big monitors (2K and up), so the page doesn't look tiny. Text sizes use rem, so they all follow. */

@@ -2,7 +2,7 @@ import { MovieRow } from '../../components/movie/MovieRow.jsx';
 import { ErrorMessage } from '../../components/ui/StateMessage.jsx';
 import { useWithoutKnown } from '../../context/library/useWithoutKnown.js';
 import { useProfile } from '../../context/profile/ProfileContext.js';
-import { PICKS_UNLOCK_AT, ROW_BADGES } from '../../domain/recommendations.js';
+import { PICKS_UNLOCK_AT } from '../../domain/recommendations.js';
 import { likesIn } from '../../domain/sections.js';
 import { useApiQuery } from '../../hooks/useApiQuery.js';
 import styles from './Home.module.css';
@@ -17,8 +17,11 @@ export function RecommendationFeed({ user, section }) {
   const feed = useApiQuery((api, signal) => api.homeFeed({ section: section.key }, { signal }), [user.id, section.key]);
   const withoutKnown = useWithoutKnown();
   const likes = likesIn(section, profile);
-  // Movies rated or saved on this page leave the rows (and the top picks) right away.
-  const rows = (feed.data?.rows ?? []).map((row) => ({ ...row, items: withoutKnown(row.items) }));
+  // Movies rated or saved on this page leave the rows (and the top picks) right away. New seasons are about
+  // shows the user already likes, so those stay.
+  const rows = (feed.data?.rows ?? []).map((row) =>
+    row.source === 'season' ? row : { ...row, items: withoutKnown(row.items) },
+  );
   const picks = pickTopItems(rows, HERO_PICKS);
   const pickIds = new Set(picks.map((item) => item.id));
 
@@ -39,9 +42,8 @@ export function RecommendationFeed({ user, section }) {
             <MovieRow
               key={row.key}
               title={row.title}
-              badge={ROW_BADGES[row.source]}
               items={row.items.filter((item) => !pickIds.has(item.id))}
-              showBecause
+              note={row.source === 'season' ? 'season' : 'because'}
               moreTo={row.key === 'picked' ? section.paths.picks : null}
             />
           ))}
@@ -64,7 +66,7 @@ function FeedSkeleton() {
 
 // The hero shows the best model picks: the top of "Picked for you" when there is one.
 function pickTopItems(rows, count) {
-  const filled = rows.filter((r) => r.items.length > 0);
+  const filled = rows.filter((r) => r.items.length > 0 && r.source !== 'season');
   const row = filled.find((r) => r.key === 'picked') ?? filled.find((r) => r.source === 'model') ?? filled[0];
   return row ? row.items.slice(0, count) : [];
 }

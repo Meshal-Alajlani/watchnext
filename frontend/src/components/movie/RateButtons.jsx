@@ -5,7 +5,8 @@ import styles from './RateButtons.module.css';
  * Like, "not for me" and watchlist controls.
  * Purely presentational: it receives the state and callbacks as props (see useItemActions),
  * so it works with any data source and is easy to reuse.
- * variant "overlay" = round icons on a poster, "pills" = labeled buttons for large layouts.
+ * variant "overlay" = round icons on a poster, "compact" = the same icons beside a text,
+ * "pills" = labeled buttons for large layouts.
  */
 export function RateButtons({ myRating, inWatchlist, onLike, onDislike, onToggleWatchlist, title, variant = 'pills' }) {
   const liked = myRating === 'like';
@@ -36,22 +37,22 @@ export function RateButtons({ myRating, inWatchlist, onLike, onDislike, onToggle
       description: inWatchlist ? `Remove ${title} from your watchlist` : `Add ${title} to your watchlist`,
     },
   ];
-  const overlay = variant === 'overlay';
+  const iconsOnly = variant !== 'pills';
 
   return (
-    <div className={overlay ? styles.overlay : styles.pills}>
+    <div className={styles[variant]}>
       {controls.map((control) => (
         <button
           key={control.key}
           type="button"
-          className={`${overlay ? styles.round : styles.pill} ${styles[control.key]}`}
+          className={`${iconsOnly ? styles.round : styles.pill} ${styles[control.key]}`}
           aria-pressed={control.pressed}
-          aria-label={overlay ? control.description : undefined}
-          title={overlay ? control.description : undefined}
+          aria-label={iconsOnly ? control.description : undefined}
+          title={iconsOnly ? control.description : undefined}
           onClick={control.onClick}
         >
-          <Icon name={control.icon} size={overlay ? 17 : 18} filled={control.pressed} />
-          {!overlay && <span>{control.text}</span>}
+          <Icon name={control.icon} size={iconsOnly ? 17 : 18} filled={control.pressed} />
+          {!iconsOnly && <span>{control.text}</span>}
         </button>
       ))}
     </div>

@@ -9,8 +9,9 @@ import { useApiQuery } from '../../hooks/useApiQuery.js';
 import styles from './Home.module.css';
 
 /**
- * The big "Top picks for you" card: one pick at a time, with previous/next buttons and dots
- * (like the Apple TV app). Rating a pick removes it from `items`, so the next one slides in.
+ * The big "Top picks for you" card: one pick at a time, and the posters of all of them to choose from
+ * (previous/next buttons and dots where the posters don't fit). Rating a pick removes it from `items`,
+ * so the next one slides in.
  * moreTo: the page with all the picks.
  */
 export function HomeHero({ items, moreTo }) {
@@ -32,6 +33,10 @@ export function HomeHero({ items, moreTo }) {
       aria-label="Top picks for you"
       onKeyDown={count > 1 ? onKeyDown : undefined}
     >
+      {/* The pick's colors shine onto the page around the card. */}
+      {item.poster && (
+        <div key={`glow-${item.id}`} className={styles.heroGlow} style={{ backgroundImage: `url("${item.poster}")` }} aria-hidden="true" />
+      )}
       <div className={styles.hero}>
         {/* Keyed parts re-mount when the pick changes, which replays their fade-in. */}
         {item.poster && (
@@ -54,7 +59,7 @@ export function HomeHero({ items, moreTo }) {
             </p>
             <div className={styles.heroNav}>
               {count > 1 && (
-                <>
+                <div className={styles.heroSteps}>
                   <button type="button" className={styles.heroArrow} onClick={() => go(-1)} aria-label="Previous pick">
                     <Icon name="chevronLeft" size={18} />
                   </button>
@@ -75,14 +80,32 @@ export function HomeHero({ items, moreTo }) {
                   <button type="button" className={styles.heroArrow} onClick={() => go(1)} aria-label="Next pick">
                     <Icon name="chevronRight" size={18} />
                   </button>
-                </>
+                </div>
               )}
               <Button variant="secondary" size="sm" to={moreTo}>
                 See all
               </Button>
             </div>
           </div>
-          <HeroDetails key={item.id} item={item} />
+          <div className={styles.heroMain}>
+            <HeroDetails key={item.id} item={item} />
+            {count > 1 && (
+              <div className={styles.heroChoices}>
+                {items.map((pick, i) => (
+                  <button
+                    key={pick.id}
+                    type="button"
+                    className={styles.heroChoice}
+                    onClick={() => setIndex(i)}
+                    aria-label={`Show ${pick.title}`}
+                    aria-current={i === position}
+                  >
+                    <Poster src={pick.poster} title={pick.title} eager />
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </section>

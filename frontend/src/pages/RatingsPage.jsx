@@ -59,7 +59,7 @@ export function RatingsPage() {
       )}
       {items && items.length > 0 && (
         <>
-          <p className={page.count}>{countLabel(items.length, 'movie')}</p>
+          <p className={page.count}>{countLabel(items.length, 'title')}</p>
           <MovieGrid items={items} />
         </>
       )}

@@ -10,12 +10,19 @@
 }
 
 .poster img {
+  position: relative; /* above the title card */
   width: 100%;
   height: 100%;
   object-fit: cover;
+  opacity: 0;
 }
 
-/* The title card shown instead of a poster image. --hue is set per movie. */
+.poster .loaded {
+  opacity: 1;
+  transition: opacity var(--duration-slow) ease;
+}
+
+/* The title card under every poster image. --hue is set per movie. */
 .card {
   position: absolute;
   inset: 0;

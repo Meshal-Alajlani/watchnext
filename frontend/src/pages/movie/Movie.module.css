@@ -2,25 +2,25 @@
   position: relative;
   isolation: isolate;
   padding-block: 48px 36px;
-  overflow: hidden;
 }
 
-/* The poster, blurred into a soft color glow behind the page (Apple TV style). */
+/* The poster, blurred into a soft color glow that melts into the page (Apple TV style). */
+.glow {
+  position: absolute;
+  inset: 0 0 -60px;
+  z-index: -1;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, #000 40%, transparent);
+  mask-image: linear-gradient(to bottom, #000 40%, transparent);
+}
+
 .backdrop {
   position: absolute;
   inset: -80px;
-  z-index: -2;
   background-position: center 20%;
   background-size: cover;
   filter: blur(70px) saturate(1.5) brightness(0.5);
   transform: scale(1.15);
-}
-
-.fade {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(to bottom, transparent 45%, var(--color-bg) 100%);
 }
 
 .layout {

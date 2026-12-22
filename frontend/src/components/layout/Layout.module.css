@@ -1,7 +1,22 @@
 .shell {
   display: flex;
   flex-direction: column;
+  position: relative;
+  isolation: isolate;
   min-height: 100vh;
+}
+
+/* A soft light behind the top of every page, so it isn't plain black. */
+.shell::before {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: 900px;
+  background:
+    radial-gradient(50% 70% at 18% 0%, rgba(94, 92, 230, 0.2), transparent),
+    radial-gradient(45% 60% at 85% 0%, rgba(10, 132, 255, 0.14), transparent);
+  content: '';
+  pointer-events: none;
 }
 
 .main {

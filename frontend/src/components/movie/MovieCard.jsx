@@ -6,8 +6,8 @@ import styles from './MovieCard.module.css';
 import { Poster } from './Poster.jsx';
 import { RateButtons } from './RateButtons.jsx';
 
-/** A poster card with quick like, dislike and watchlist buttons. */
-export function MovieCard({ item, showBecause = false }) {
+/** A poster card with quick like, dislike and watchlist buttons. note: 'because' adds why it was picked, or null. */
+export function MovieCard({ item, note = null }) {
   const actions = useItemActions(item);
   const label = item.year ? `${item.title} (${item.year})` : item.title;
 
@@ -44,7 +44,11 @@ export function MovieCard({ item, showBecause = false }) {
           {item.title}
         </h3>
         <p className={styles.meta}>{summaryLine(item)}</p>
-        {showBecause && item.because && <p className={styles.because}>Because you liked {item.because.title}</p>}
+        {note === 'because' && item.because && (
+          <p className={styles.because} title={`Because you liked ${item.because.title}`}>
+            Because you liked {item.because.title}
+          </p>
+        )}
       </div>
     </article>
   );
