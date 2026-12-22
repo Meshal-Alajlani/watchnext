@@ -13,8 +13,13 @@ final class HomeFeed
 
     private array $shown = [];
 
-    public function __construct(private PDO $db, private CachedCatalog $catalog, private float $decay)
-    {
+    /** @param list<string> $similarMethods  the item_neighbors methods the picks come from */
+    public function __construct(
+        private PDO $db,
+        private CachedCatalog $catalog,
+        private array $similarMethods,
+        private float $decay,
+    ) {
     }
 
     /** @return array{likes: int, rows: list<array{key: string, title: string, source: string, items: list<array>}>} */
@@ -47,18 +52,18 @@ final class HomeFeed
         $plan = [];
         if ($count > 0) {
             $plan[] = ['series', 'Continue the series', 'rule',
-                new NeighborRecommender($this->db, 'next_in_series', $this->decay), $likeIds, 1];
+                new NeighborRecommender($this->db, ['next_in_series'], $this->decay), $likeIds, 1];
             if ($full) {
                 $plan[] = ['picked', 'Picked for you', 'model',
-                    new NeighborRecommender($this->db, 'ease', $this->decay), array_slice($likeIds, 0, 200), 3];
+                    new NeighborRecommender($this->db, $this->similarMethods, $this->decay), array_slice($likeIds, 0, 200), 3];
             }
             foreach (array_slice($likeIds, 0, $full ? 2 : 4) as $id) {
                 $plan[] = ["because:$id", ($full ? 'Because you liked ' : 'More like ') . $liked[$id]['title'], 'model',
-                    new NeighborRecommender($this->db, 'ease'), [$id], 3];
+                    new NeighborRecommender($this->db, $this->similarMethods), [$id], 3];
             }
             foreach ($this->favoriteDirectors($liked) as $director => $ids) {
                 $plan[] = ["director:$director", "More from $director", 'rule',
-                    new NeighborRecommender($this->db, 'same_director', $this->decay), $ids, 3];
+                    new NeighborRecommender($this->db, ['same_director'], $this->decay), $ids, 3];
             }
         }
         $plan[] = ['popular', $count > 0 ? 'Popular with everyone' : 'Popular right now', 'popularity',

@@ -12,8 +12,9 @@ try {
     $db = Database::connect();
     $catalog = new CachedCatalog($db, new OmdbProvider((string) ($config['omdb_key'] ?? '')));
     $auth = new Auth($db, $config);
-    $items = new ItemsController($db, $catalog, $auth);
-    $me = new UserController($db, $catalog, $auth, (float) ($config['recent_decay'] ?? 0.9));
+    $similar = $config['similar_methods'] ?? ['ease'];   // which lists of similar movies to recommend from
+    $items = new ItemsController($db, $catalog, $auth, $similar);
+    $me = new UserController($db, $catalog, $auth, $similar, (float) ($config['recent_decay'] ?? 0.9));
 
     $router = new Router();
     $router->add('GET', '/', fn() => ['name' => 'WatchNext API', 'status' => 'ok']);

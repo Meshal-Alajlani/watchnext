@@ -6,8 +6,14 @@ final class UserController extends Controller
 {
     private const MAX_PICKS = 200;   // how deep "See all picks" can page
 
-    public function __construct(PDO $db, CachedCatalog $catalog, Auth $auth, private float $recentDecay)
-    {
+    /** @param list<string> $similarMethods  the item_neighbors methods the picks come from */
+    public function __construct(
+        PDO $db,
+        CachedCatalog $catalog,
+        Auth $auth,
+        private array $similarMethods,
+        private float $recentDecay,
+    ) {
         parent::__construct($db, $catalog, $auth);
     }
 
@@ -52,7 +58,7 @@ final class UserController extends Controller
     public function recommendations(): array
     {
         $user = $this->auth->requireUser();
-        $feed = (new HomeFeed($this->db, $this->catalog, $this->recentDecay))->build($user);
+        $feed = (new HomeFeed($this->db, $this->catalog, $this->similarMethods, $this->recentDecay))->build($user);
         $rows = [];
         foreach ($feed['rows'] as $row) {
             $cards = $this->cards(array_column($row['items'], 'item'));
@@ -82,7 +88,7 @@ final class UserController extends Controller
             return ['results' => [], 'nextOffset' => null];
         }
 
-        $ranked = (new NeighborRecommender($this->db, 'ease', $this->recentDecay))
+        $ranked = (new NeighborRecommender($this->db, $this->similarMethods, $this->recentDecay))
             ->recommend(array_map('strval', array_keys($liked)), $this->knownIds(), min($offset + $limit, self::MAX_PICKS));
         $page = array_slice($ranked, $offset, $limit, true);
         $rows = $this->catalog->details(array_keys($page));

@@ -72,6 +72,8 @@ CREATE TABLE IF NOT EXISTS watchlist (
 --   ease            the machine learning model (EASE), top 50 neighbours per movie
 --   next_in_series  rule from Wikidata: the next films in the same series (score 1 = the very next one)
 --   same_director   rule from Wikidata: other films by the same director, scored by popularity
+--   new_films       films the model has never seen, linked to all the others by Wikipedia categories and reader
+--                   clicks, with scores on the model's scale (scripts/build_similar.php)
 -- A new model or rule later is just a new method value; no table change needed.
 CREATE TABLE IF NOT EXISTS item_neighbors (
     item_id      VARCHAR(32) NOT NULL,

@@ -17,7 +17,7 @@ $config = Database::config();
 $db = Database::connect();
 $catalog = new CachedCatalog($db, new OmdbProvider((string) ($config['omdb_key'] ?? '')), $limit);
 
-$stmt = $db->prepare('SELECT id FROM items WHERE in_model = 1 AND details_fetched_at IS NULL ORDER BY popularity DESC LIMIT ' . $limit);
+$stmt = $db->prepare('SELECT id FROM items WHERE details_fetched_at IS NULL ORDER BY popularity DESC, year DESC LIMIT ' . $limit);
 $stmt->execute();
 $ids = $stmt->fetchAll(PDO::FETCH_COLUMN);
 echo count($ids) . " movies to fetch\n";
@@ -32,5 +32,5 @@ foreach (array_chunk($ids, 20) as $batch) {
         break;
     }
 }
-$left = (int) $db->query('SELECT COUNT(*) FROM items WHERE in_model = 1 AND details_fetched_at IS NULL')->fetchColumn();
+$left = (int) $db->query('SELECT COUNT(*) FROM items WHERE details_fetched_at IS NULL')->fetchColumn();
 echo "\nMovies still without details: $left" . ($left === 0 ? " - everything is cached.\n" : "\n");

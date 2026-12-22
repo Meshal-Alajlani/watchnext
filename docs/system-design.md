@@ -41,7 +41,9 @@
 | Source | Used for | Terms |
 |---|---|---|
 | MovieLens 32M (GroupLens) | Training the model, popularity counts | Research and non-commercial use, with citation |
-| Wikidata | Director, film series, sequel order | CC0 (public domain) |
+| Wikidata | Director, film series, sequel order, list of new films | CC0 (public domain) |
+| Wikipedia categories | What a new film is about | CC BY-SA |
+| Wikipedia clickstream | Which films readers open together | CC0 (public domain) |
 | OMDb API (current choice) | Poster, plot, age rating (PG-13, R), runtime, director, writer, actors, IMDb rating | Free key, 1,000 requests a day |
 | IMDb Parents Guide | Link only (no data copied) | Link |
 | TVmaze (later) | TV shows | Free, with attribution |
@@ -53,6 +55,15 @@
 - Offline test: users split into train, validation and test groups. Each test user's ratings are split by time: the first 80% are the profile and the last 20% are hidden. Measures are hit rate, precision, recall and NDCG at 10, plus coverage, with bootstrap 95% confidence intervals.
 - Output: top 50 neighbours per movie for 4,428 movies (221,400 rows), plus 1,127 series rows and 21,534 director rows.
 - At runtime, recent likes count more: the newest like has weight 1, then each older like is multiplied by 0.9 (tuned on validation).
+
+### Films newer than the model
+- The model only knows films rated in MovieLens. `build_similar.php` adds well-known newer films (on Wikipedia in 12 or more languages) and links them without training.
+- Two sources: Wikipedia categories, where a rare shared category counts more than a common one (TF-IDF, cosine similarity), and Wikipedia's monthly clickstream, which counts how often readers go from one film's page to another's.
+- `SimilarityMixer` ranks the films similar to each film. `NewFilmLinks` then gives a new film the score the model gives its own pick at the same place, times a trust factor. So new and old films can be added up together, and the model's rows stay as they are.
+- Blending the sources into the model's own scores was tried first and dropped: it made the picks for real users worse.
+- Test: 300 films the model knows were treated as new, twice with different films. 34% of their top 10 matched the model's own neighbours (2.3% for the 10 most famous films), and 93% of them had at least one match.
+- With new films added, a hidden like of a real user was in the top 10 21.7% of the time, against 24.3% for the model alone (267 likes). Nobody had liked a new film yet, so in this test a new film can only take an old one's place. `TRUST` in `build_similar.php` sets how strongly new films are shown.
+- To turn it off, remove `new_films` from `similar_methods` in `config.php`.
 
 ## 6. Recommendation rows on the home page
 - "Picked for you": weighted sum of neighbour scores over all liked movies (shown at 5 or more likes).
@@ -68,7 +79,7 @@
 - `items`: IMDb id, kind (movie or tv), title, year, genres, director, series, popularity, plus cached metadata (age_rating, poster_url, plot, runtime, imdb_rating, actors, full JSON, fetched time).
 - `ratings`: user, item, liked (1 or 0), rated_at.
 - `watchlist`: user, item, added_at.
-- `item_neighbors`: item, neighbour, method (ease, next_in_series, same_director), score.
+- `item_neighbors`: item, neighbour, method (ease, new_films, next_in_series, same_director), score.
 
 ## 8. REST API (built, PHP 8.4, no framework)
 Open to everyone (signed-in users also get their thumbs and watchlist state on each movie):
@@ -89,7 +100,7 @@ A script pre-fills the cache for the most popular movies, within the 1,000 calls
 ## 9. Design patterns (for easy future changes)
 - Adapter: one `CatalogProvider` interface with `details()` and `search()`. `OmdbProvider` today. A `TmdbProvider` or `TvmazeProvider` would be one new class with no changes elsewhere.
 - Decorator (backend): `CachedCatalog` wraps any provider and stores answers in MySQL.
-- Strategy: `Recommender` interface (`NeighborRecommender` for the model and the rules, `PopularityRecommender`).
+- Strategy: `Recommender` interface (`NeighborRecommender` for the model and the rules, `PopularityRecommender`), and `SimilaritySource` (`CategorySource`, `ClickSource`) for finding films similar to new ones.
 - Program to an interface: React pages use `AuthService` and `MovieApi`, never Firebase or `fetch` directly. `createServices.js` is the one composition root, and the services reach pages through React context (dependency injection).
 - One shared item shape in React, so movies and TV shows use the same components.
 

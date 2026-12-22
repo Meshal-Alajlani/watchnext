@@ -5,7 +5,7 @@
 //     C:\xampp\php\php.exe backend\scripts\import_data.php
 // Optional: --data=<folder>   folder holding items_seed.csv and item_neighbors.csv (default: the project folder)
 //
-// Safe to run again after you retrain the model: it updates the movies and replaces all neighbour rows
+// Safe to run again after you retrain the model: it updates the movies and replaces the model's neighbour rows
 // in one transaction (the app sees the old rows or the new ones, never half), and it never touches
 // users, ratings or the watchlist.
 
@@ -78,8 +78,9 @@ try {
     $items += insert_items($db, $rows);
     echo "Movies: $items\n";
 
-    // 4. Neighbours. Replace them all with the new model's rows.
-    $db->exec('DELETE FROM item_neighbors');
+    // 4. Neighbours. Replace the model's and the rules' rows. The 'new_films' rows belong to
+    //    build_similar.php: run it after this script, so they fit the new model.
+    $db->exec("DELETE FROM item_neighbors WHERE method IN ('ease', 'next_in_series', 'same_director')");
     $neighbors = 0;
     $rows = [];
     foreach (read_csv($neighborFile, ['imdb_id', 'neighbor_imdb_id', 'score', 'method']) as $r) {

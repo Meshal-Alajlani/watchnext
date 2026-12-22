@@ -9,6 +9,9 @@ backend/config.server.php
 item_neighbors.csv
 items_seed.csv
 
+# Wikipedia data that build_similar.php downloads and reuses
+backend/cache/
+
 # Installers, caches and old drafts
 *.exe
 __pycache__/

@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 spl_autoload_register(static function (string $class): void {
-    foreach (['', 'Catalog/', 'Auth/', 'Recommend/', 'Controllers/'] as $folder) {
+    foreach (['', 'Catalog/', 'Auth/', 'Recommend/', 'Similar/', 'Controllers/'] as $folder) {
         $file = __DIR__ . '/' . $folder . $class . '.php';
         if (is_file($file)) {
             require $file;

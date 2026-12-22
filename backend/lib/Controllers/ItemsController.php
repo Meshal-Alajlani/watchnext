@@ -7,6 +7,12 @@ final class ItemsController extends Controller
     private const GENRES = ['Action', 'Adventure', 'Animation', 'Children', 'Comedy', 'Crime', 'Documentary', 'Drama',
         'Fantasy', 'Film-Noir', 'Horror', 'Musical', 'Mystery', 'Romance', 'Sci-Fi', 'Thriller', 'War', 'Western'];
 
+    /** @param list<string> $similarMethods  the item_neighbors methods behind "More like this" */
+    public function __construct(PDO $db, CachedCatalog $catalog, Auth $auth, private array $similarMethods)
+    {
+        parent::__construct($db, $catalog, $auth);
+    }
+
     // GET /search?q=inception
     public function search(): array
     {
@@ -50,9 +56,9 @@ final class ItemsController extends Controller
         $known = $this->knownIds();
         $related = [
             'earlier' => $earlier->fetchAll(PDO::FETCH_COLUMN),                // films before this one, closest first
-            'next' => $this->neighbors('next_in_series', $id, 5),              // films after it, very next first
-            'sameDirector' => $this->neighbors('same_director', $id, 8, $known),
-            'moreLikeThis' => $this->neighbors('ease', $id, 8, $known),        // the model
+            'next' => $this->neighbors(['next_in_series'], $id, 5),              // films after it, very next first
+            'sameDirector' => $this->neighbors(['same_director'], $id, 8, $known),
+            'moreLikeThis' => $this->neighbors($this->similarMethods, $id, 8, $known),
         ];
         $rows = $this->catalog->details([$id, ...array_merge(...array_values($related))]);
         $row = $rows[$id] ?? null;
@@ -77,8 +83,8 @@ final class ItemsController extends Controller
         return ['item' => $item, 'related' => $out];
     }
 
-    private function neighbors(string $method, string $id, int $limit, array $exclude = []): array
+    private function neighbors(array $methods, string $id, int $limit, array $exclude = []): array
     {
-        return array_keys((new NeighborRecommender($this->db, $method))->recommend([$id], $exclude, $limit));
+        return array_keys((new NeighborRecommender($this->db, $methods))->recommend([$id], $exclude, $limit));
     }
 }

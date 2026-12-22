@@ -80,7 +80,12 @@ The live API already serves the website. Do this only to run everything on your 
    ```bash
    php backend/scripts/prefetch_details.php --limit=800
    ```
-6. In `frontend/.env`, set `VITE_API_URL` to your API's address.
+6. Optional: recommend films newer than the model (needs Linux with `curl`, `gzip` and `grep`; the first run takes about an hour, because Wikipedia limits how fast it can be read):
+   ```bash
+   php backend/scripts/build_similar.php --since=2019
+   ```
+   Then set `'similar_methods' => ['ease', 'new_films']` in `config.php`. Run the script again once a month, without `--since`. To go back to the model alone, set `['ease']`.
+7. In `frontend/.env`, set `VITE_API_URL` to your API's address.
 
 ## 4. Deploy
 
@@ -137,12 +142,14 @@ PHP REST API (alwaysdata) ──► OMDb (posters, plots), each movie fetched on
    ▼
 MySQL: movies, users, ratings, watchlist, and the model's output (item_neighbors)
    ▲
-   └── built offline in Google Colab: EASE model on MovieLens 32M, series and director rules from Wikidata
+   ├── built offline in Google Colab: EASE model on MovieLens 32M, series and director rules from Wikidata
+   └── once a month on the server: links for films newer than the model, from Wikipedia (build_similar.php)
 ```
 
 - **The model runs offline.** Its output is a lookup table of the top 50 similar movies for each movie. A recommendation is one SQL query plus a weighted sum, where recent likes count more.
+- **New films need no training.** The model only knows films that were in MovieLens. Newer ones are linked to the others by their Wikipedia categories and by which film pages readers open together. The model's own scores are never changed.
 - **Frontend design:** pages use the `AuthService` and `MovieApi` interfaces, never Firebase or `fetch` directly. `createServices.js` picks the real classes and passes them through React context. Logic sits in hooks (`useApiQuery`, `useItemActions`, `usePersistentState`); components get data through props. All colors and sizes live in `tokens.css`.
-- **Backend design:** Adapter (`CatalogProvider` → `OmdbProvider`), Decorator (`CachedCatalog`), Strategy (`Recommender` → `NeighborRecommender`, `PopularityRecommender`), and a small router with one controller per area.
+- **Backend design:** Adapter (`CatalogProvider` → `OmdbProvider`), Decorator (`CachedCatalog`), Strategy (`Recommender` → `NeighborRecommender`, `PopularityRecommender`; `SimilaritySource` → `CategorySource`, `ClickSource`), and a small router with one controller per area.
 
 More detail, including the model and its offline test results: [system-design.md](system-design.md).
 

@@ -15,6 +15,11 @@ return [
     'firebase_project_id' => '',   // from the Firebase console, used to check sign-in tokens
     'recent_decay' => 0.9,         // RECENT_DECAY printed by the Colab notebook (stage 9)
 
+    // Which lists of similar movies the recommendations use, added together:
+    //   'ease'       our trained model
+    //   'new_films'  films newer than the model, from Wikipedia (first run scripts/build_similar.php)
+    'similar_methods' => ['ease'],
+
     // Websites allowed to call this API from the browser. Add your GitHub Pages address when you deploy,
     // for example 'https://yourname.github.io' (no slash at the end).
     'allowed_origins' => ['http://localhost:5173'],
