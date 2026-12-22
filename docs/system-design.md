@@ -46,7 +46,8 @@
 | Wikipedia clickstream | Which films readers open together | CC0 (public domain) |
 | User Animelist Dataset (Ramazan Turan, Kaggle) | Training the anime model, titles and scores | CC BY-NC 4.0 |
 | anime-lists (Fribb) | Matching MyAnimeList ids to IMDb ids | Public GitHub project, credited |
-| TVmaze API | Seasons and episode dates of anime series, new series, spare posters | CC BY-SA, credited with a link |
+| IMDb ratings file | The rating of every title, once a day, so ratings don't wait for OMDb's 1,000 calls a day | Free for personal use, credited |
+| TVmaze API | Seasons and episode dates of anime series, new series, spare posters and summaries | CC BY-SA, credited with a link |
 | OMDb API (current choice) | Poster, plot, age rating (PG-13, R), runtime, director, writer, actors, IMDb rating | Free key, 1,000 requests a day |
 | IMDb Parents Guide | Link only (no data copied) | Link |
 

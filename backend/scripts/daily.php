@@ -14,7 +14,9 @@ if (PHP_SAPI !== 'cli') {               // this file must never be run from a br
 const JOBS = [                          // command => days between two runs
     'build_new_anime.php' => 7,         // new anime, and which TVmaze show each one is
     'refresh_seasons.php' => 1,         // seasons and next episodes
-    'prefetch_details.php --limit=700' => 1,   // posters and age ratings; the rest of OMDb's 1,000 calls are for visitors
+    'refresh_ratings.php' => 1,         // IMDb ratings
+    'borrow_posters.php' => 7,          // posters from Wikipedia, for titles that have none
+    'prefetch_details.php --limit=700' => 1,   // everything else about a title; the rest of OMDb's 1,000 calls are for visitors
     'build_similar.php' => 30,          // new films
 ];
 

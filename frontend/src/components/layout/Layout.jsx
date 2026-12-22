@@ -31,7 +31,9 @@ export function Layout() {
             <a href="https://www.wikidata.org/">Wikidata</a>. Anime picks learned from the{' '}
             <a href="https://www.kaggle.com/datasets/ramazanturann/user-animelist-dataset">User Animelist Dataset</a> by
             Ramazan Turan, matched to IMDb with <a href="https://github.com/Fribb/anime-lists">anime-lists</a>. Seasons from{' '}
-            <a href="https://www.tvmaze.com/">TVmaze</a>.
+            <a href="https://www.tvmaze.com/">TVmaze</a>. Ratings: information courtesy of{' '}
+            <a href="https://www.imdb.com">IMDb</a>, used with permission. Some posters from{' '}
+            <a href="https://en.wikipedia.org/">Wikipedia</a>.
           </p>
         </div>
       </footer>

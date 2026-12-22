@@ -33,6 +33,8 @@ final class AnimeShows
                 'online' => $show['network'] === null,
                 'fame' => max(1, (int) $show['weight']),
                 'poster' => $show['image']['medium'] ?? null,
+                'plot' => self::plainText($show['summary']),
+                'runtime' => $show['averageRuntime'] ? $show['averageRuntime'] . ' min' : null,
             ];
             if ($imdb) {
                 $this->byImdb[$imdb] = $show['id'];
@@ -81,6 +83,13 @@ final class AnimeShows
             }
         }
         return $new;
+    }
+
+    // TVmaze writes its summaries in HTML.
+    private static function plainText(?string $html): ?string
+    {
+        $text = html_entity_decode(strip_tags(str_replace(['</p>', '<br'], [' </p>', ' <br'], (string) $html)), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        return trim(preg_replace('/\s+/u', ' ', $text)) ?: null;
     }
 
     // "SPY×FAMILY" and "Spy x Family" are the same name.

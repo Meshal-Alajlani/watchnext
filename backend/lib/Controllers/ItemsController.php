@@ -51,13 +51,14 @@ final class ItemsController extends Controller
         // Recommendations skip movies the user already rated or saved to the watchlist.
         // The series rows keep them, because they show the order of the series rather than suggestions.
         $known = $this->knownIds();
+        $sameStory = $this->neighbors(Sections::STORY_METHODS, $id, 20);
         $related = [
             'earlier' => $earlier->fetchAll(PDO::FETCH_COLUMN),                // films before this one, closest first
             'next' => $this->neighbors(['next_in_series'], $id, 5),              // films after it, very next first
             'sameDirector' => $this->neighbors(['same_director'], $id, 8, $known),
             'moreLikeThis' => $this->neighbors($this->sections->movieMethods, $id, 8, $known),
-            'sameStory' => $this->neighbors(Sections::STORY_METHODS, $id, 20),          // an anime's other series and films
-            'moreAnime' => $this->neighbors(Sections::ANIME_METHODS, $id, 12, $known),
+            'sameStory' => $sameStory,                                         // an anime's other series and films
+            'moreAnime' => $this->neighbors(Sections::ANIME_METHODS, $id, 12, $known + array_fill_keys($sameStory, true)),
         ];
         $rows = $this->catalog->details([$id, ...array_merge(...array_values($related))]);
         $row = $rows[$id] ?? null;

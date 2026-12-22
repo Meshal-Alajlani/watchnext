@@ -60,7 +60,7 @@ Each part below lists the code that does it. Paths are inside `frontend/src` unl
 
 | What | Code |
 |---|---|
-| OMDb (posters, plots, cast, ratings). Our PHP API calls it, so the key stays secret, and caches each movie in MySQL | `backend/lib/Catalog/OmdbProvider.php`, `backend/lib/Catalog/CachedCatalog.php` |
+| OMDb (posters, plots, cast, age ratings). Our PHP API calls it, so the key stays secret, and caches each movie in MySQL | `backend/lib/Catalog/OmdbProvider.php`, `backend/lib/Catalog/CachedCatalog.php` |
 | `fetch()` in one class, with readable error messages | `services/api/HttpClient.js` |
 | Loading state (skeletons), a clear error message with "Try again", and data shown in readable pages | `hooks/useApiQuery.js`, `pages/movie/MoviePage.jsx`, `components/ui/StateMessage.jsx` |
 
@@ -97,6 +97,7 @@ Each part below lists the code that does it. Paths are inside `frontend/src` unl
 | Our own recommendation model (EASE), trained on 32 million MovieLens ratings. Your picks come from the movies you liked, with recent likes counting more | `backend/lib/Recommend/NeighborRecommender.php` |
 | New films are recommended without retraining the model, through Wikipedia categories and reader clicks | `backend/lib/Similar/`, `backend/scripts/build_similar.php` |
 | Anime seasons that stay current: how many are out, and when the next season of a show you like starts | `backend/lib/Airing/`, `domain/seasons.js` |
+| IMDb ratings from IMDb's own daily file, and posters from Wikipedia, for the titles OMDb hasn't answered yet | `backend/lib/Catalog/ImdbRatings.php`, `backend/lib/Catalog/WikipediaPosters.php` |
 | The site updates itself: the first visit of each day starts the daily jobs in the background | `backend/lib/DailyJobs.php`, `backend/scripts/daily.php` |
 | Rows that explain themselves: "New releases for you", "Because you liked …", "Continue the series", "More from <director>" | `backend/lib/Feed/` |
 | An anime section with its own model and rows. A section is only a list of settings and row rules, so another one can be added without touching the pages | `backend/lib/Feed/Sections.php`, `domain/sections.js`, `pages/AnimePage.jsx`, `colab/Anime_Model.ipynb` |
@@ -162,7 +163,8 @@ Following the course policy, we disclose that we used Claude (Anthropic) through
 - [MovieLens 32M](https://grouplens.org/datasets/movielens/), GroupLens Research, University of Minnesota. Used to train the model; the data itself isn't included, as its license doesn't allow sharing it.
 - [User Animelist Dataset](https://www.kaggle.com/datasets/ramazanturann/user-animelist-dataset) by Ramazan Turan (CC BY-NC 4.0): anime ratings from MyAnimeList users, used to train the anime model. The data itself isn't included.
 - [anime-lists](https://github.com/Fribb/anime-lists) by Fribb: matches MyAnimeList ids to IMDb ids.
-- [TVmaze](https://www.tvmaze.com/) (CC BY-SA): anime seasons, episode dates, new series and some posters.
-- [Wikipedia](https://en.wikipedia.org/) (CC BY-SA): what new films and anime are about.
+- [TVmaze](https://www.tvmaze.com/) (CC BY-SA): anime seasons, episode dates, new series, and some posters and summaries.
+- [Wikipedia](https://en.wikipedia.org/) (CC BY-SA): what new films and anime are about, and some posters.
 - [Wikidata](https://www.wikidata.org/) (CC0): film series and directors.
-- [OMDb API](https://www.omdbapi.com/): posters, plots and ratings.
+- [IMDb](https://www.imdb.com) ratings, from the [files IMDb publishes for personal use](https://developer.imdb.com/non-commercial-datasets/). Information courtesy of IMDb (https://www.imdb.com). Used with permission.
+- [OMDb API](https://www.omdbapi.com/): posters, plots, cast and age ratings.
