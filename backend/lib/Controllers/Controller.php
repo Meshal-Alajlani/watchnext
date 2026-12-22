@@ -11,13 +11,17 @@ abstract class Controller
     ) {
     }
 
-    // Movie cards in the same order as $rows, each with the signed-in user's thumbs and watchlist state.
+    // Movie cards in the same order as $rows, each with the signed-in user's thumbs and watchlist state,
+    // and for anime series their seasons.
     protected function cards(array $rows): array
     {
         $state = $this->userState(array_column($rows, 'id'));
+        $series = array_filter($rows, static fn(array $row): bool => $row['kind'] === 'tv');
+        $seasons = (new SeasonGuide($this->db))->of(array_column($series, 'id'));
         $cards = [];
         foreach ($rows as $row) {
-            $cards[] = ItemPresenter::summary($row) + ($state[$row['id']] ?? ['myRating' => null, 'inWatchlist' => false]);
+            $cards[] = ItemPresenter::summary($row) + ($state[$row['id']] ?? ['myRating' => null, 'inWatchlist' => false])
+                + ['seasons' => $seasons[$row['id']] ?? null];
         }
         return $cards;
     }

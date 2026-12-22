@@ -9,8 +9,11 @@ final class NewFilmLinks
 {
     private const PER_KNOWN_FILM = 20;         // new films added to the list of a film the model knows
 
-    /** @param float $trust  how much a link from Wikipedia counts next to one from the model (1 = the same) */
-    public function __construct(private PDO $db, private SimilarityMixer $mixer, private float $trust)
+    /**
+     * @param float $trust   how much a link from Wikipedia counts next to one from the model (1 = the same)
+     * @param string $model  the method our trained model's rows have
+     */
+    public function __construct(private PDO $db, private SimilarityMixer $mixer, private float $trust, private string $model = 'ease')
     {
     }
 
@@ -39,8 +42,9 @@ final class NewFilmLinks
     /** @return array<string, list<float>> film => the model's scores for its neighbours, highest first */
     private function modelScores(): array
     {
-        $scores = $this->db->query("SELECT item_id, score FROM item_neighbors WHERE method = 'ease'")
-            ->fetchAll(PDO::FETCH_GROUP | PDO::FETCH_COLUMN);
+        $rows = $this->db->prepare('SELECT item_id, score FROM item_neighbors WHERE method = ?');
+        $rows->execute([$this->model]);
+        $scores = $rows->fetchAll(PDO::FETCH_GROUP | PDO::FETCH_COLUMN);
         foreach ($scores as &$list) {
             $list = array_map('floatval', $list);
             rsort($list);

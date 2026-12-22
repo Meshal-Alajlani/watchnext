@@ -6,8 +6,8 @@ declare(strict_types=1);
 // user already rated or saved never appear, and Hide 18+ is respected.
 final class HomeFeed
 {
-    private const ROW_SIZE = 10;
-    private const CANDIDATES = 60;             // how many each row asks for, to have spares
+    private const ROW_SIZE = 21;               // about three screens; the page's top card takes five of the first row
+    private const CANDIDATES = 90;             // how many each row asks for, to have spares
 
     private array $shown = [];
 

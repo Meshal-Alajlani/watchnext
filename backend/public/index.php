@@ -4,6 +4,7 @@
 declare(strict_types=1);
 
 require __DIR__ . '/../lib/bootstrap.php';
+register_shutdown_function(DailyJobs::startIfDue(...));   // after the answer: the daily update, if it's due
 
 try {
     $config = Database::config();

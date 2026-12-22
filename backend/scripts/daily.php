@@ -1,0 +1,42 @@
+<?php
+// Everything that keeps the site up to date, in one place. The first visit of each day starts it (lib/DailyJobs.php);
+// it can also be a scheduled task, or be run by hand:
+//     php scripts/daily.php
+// Each job has its own rhythm. One that fails is tried again the next day, and doesn't stop the others.
+
+declare(strict_types=1);
+
+if (PHP_SAPI !== 'cli') {               // this file must never be run from a browser
+    http_response_code(403);
+    exit("Run this from the command line.\n");
+}
+
+const JOBS = [                          // command => days between two runs
+    'build_new_anime.php' => 7,         // new anime, and which TVmaze show each one is
+    'refresh_seasons.php' => 1,         // seasons and next episodes
+    'prefetch_details.php --limit=700' => 1,   // posters and age ratings; the rest of OMDb's 1,000 calls are for visitors
+    'build_similar.php' => 30,          // new films
+];
+
+$folder = __DIR__ . '/../cache';
+if (!is_dir($folder)) {
+    mkdir($folder, 0700);
+}
+$lock = fopen("$folder/daily.lock", 'c');
+if (!flock($lock, LOCK_EX | LOCK_NB)) {
+    exit("Already running.\n");
+}
+$file = "$folder/daily.json";           // when each job last finished: {"job": Unix time}
+$finished = is_file($file) ? json_decode(file_get_contents($file), true) : [];
+foreach (JOBS as $job => $days) {
+    if (time() - ($finished[$job] ?? 0) < $days * 86400 - 6 * 3600) {
+        continue;
+    }
+    echo date('Y-m-d H:i') . " $job\n";
+    passthru(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg(__DIR__ . '/' . strtok($job, ' ')) . strstr($job, ' '), $exit);
+    if ($exit === 0) {
+        $finished[$job] = time();
+        file_put_contents($file, json_encode($finished));
+    }
+    echo $exit === 0 ? "ok\n\n" : "failed, will try again next time\n\n";
+}

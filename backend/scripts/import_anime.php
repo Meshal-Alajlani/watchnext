@@ -24,7 +24,7 @@ Database::createTables($db);
 
 if (isset($options['remove'])) {
     $db->beginTransaction();
-    $db->exec("DELETE FROM item_neighbors WHERE method IN ('anime_ease', 'anime_series')");
+    $db->exec("DELETE FROM item_neighbors WHERE method IN ('anime_ease', 'anime_series', 'new_anime', 'new_anime_series')");
     $items = $db->exec(
         "DELETE i FROM items i JOIN anime a ON a.item_id = i.id
          WHERE i.in_model = 0
@@ -32,6 +32,8 @@ if (isset($options['remove'])) {
            AND NOT EXISTS (SELECT 1 FROM watchlist w WHERE w.item_id = i.id)
            AND NOT EXISTS (SELECT 1 FROM item_neighbors n WHERE n.item_id = i.id AND n.method = 'new_films')"
     );
+    $db->exec('DELETE FROM anime_seasons');
+    $db->exec('DELETE FROM anime_airing');
     $db->exec('DELETE FROM anime');
     $db->commit();
     exit("Anime section removed ($items titles deleted).\n");
@@ -76,8 +78,8 @@ foreach ($anime as $id => $row) {
 $db->beginTransaction();
 $insert('INSERT INTO items (id, kind, title, year, genres)', $items,
     'ON DUPLICATE KEY UPDATE year = IF(in_model = 1, year, COALESCE(VALUES(year), year))');
-$db->exec('DELETE FROM anime');
-$insert('INSERT INTO anime (item_id, format, other_title, episodes, genres, score, popularity, popularity_rank)', $facts);
+$db->exec('DELETE FROM anime WHERE popularity > 0');      // the ones build_new_anime.php added stay
+$insert('REPLACE INTO anime (item_id, format, other_title, episodes, genres, score, popularity, popularity_rank)', $facts);
 $db->commit();
 echo count($anime) . " series and films\n";
 

@@ -46,6 +46,7 @@
 | Wikipedia clickstream | Which films readers open together | CC0 (public domain) |
 | User Animelist Dataset (Ramazan Turan, Kaggle) | Training the anime model, titles and scores | CC BY-NC 4.0 |
 | anime-lists (Fribb) | Matching MyAnimeList ids to IMDb ids | Public GitHub project, credited |
+| TVmaze API | Seasons and episode dates of anime series, new series, spare posters | CC BY-SA, credited with a link |
 | OMDb API (current choice) | Poster, plot, age rating (PG-13, R), runtime, director, writer, actors, IMDb rating | Free key, 1,000 requests a day |
 | IMDb Parents Guide | Link only (no data copied) | Link |
 
@@ -71,7 +72,7 @@
 - MyAnimeList lists every season separately. Seasons are joined into one title through their IMDb id, so Attack on Titan is one show with 92 episodes and not 8 entries.
 - Offline test, 10 picks per person, sequels not counted: hit rate 78.0% for EASE, 67.8% for item-kNN and 57.9% for the most popular anime. EASE beats popularity by 20.1 points (95% interval 18.8 to 21.3).
 - Output: 50 neighbours per title (168,200 rows, method `anime_ease`) and 3,696 links between parts of the same story (`anime_series`).
-- The data ends in September 2025, so anime newer than that is missing.
+- The data ends in September 2025. `build_new_anime.php` adds newer series and films and links them by their Wikipedia categories. In a test on 300 known anime, 19% of its top 10 were also in the model's own list, against 11% for simply the most popular anime. So these picks are rougher than the model's, and they have their own row.
 - To take the whole section out: `php scripts/import_anime.php --remove`. The movie side is not affected.
 
 ## 6. Recommendation rows on the home page
@@ -82,7 +83,7 @@
 - "Continue the series": next film in a series the user started.
 - "More from <director>": other films by the same director.
 - "Popular": for new users with no likes.
-- Rows on the anime page: "More from the stories you love", "Picked for you", "Because you liked X", "Anime films for you", "Newer anime for you", "Short series for you" (2 to 13 episodes), "Hidden gems for you" and "Popular with anime fans".
+- Rows on the anime page: "More from the stories you love", "Picked for you", "Because you liked X", "Anime films for you", "New anime for you" (this year's), "Short series for you" (2 to 13 episodes), "Hidden gems for you" and "Popular with anime fans". "New seasons of anime you like" is different from all other rows: it shows the liked shows themselves (`NewSeasonRecommender`).
 - Each page is a `Section`: which likes count, which titles belong to it, its genres, its `RowRule` objects and the order of the rows. `HomeFeed` builds any section, and `Sections` is the one place that defines them.
 - Movies already rated (liked or disliked) are never recommended. With Hide 18+ on, movies rated R, NC-17 and TV-MA are left out everywhere.
 
@@ -91,7 +92,9 @@
 - `items`: IMDb id, kind (movie or tv), title, year, genres, director, series, popularity, plus cached metadata (age_rating, poster_url, plot, runtime, imdb_rating, actors, full JSON, fetched time).
 - `ratings`: user, item, liked (1 or 0), rated_at.
 - `watchlist`: user, item, added_at.
-- `item_neighbors`: item, neighbour, method (ease, new_films, next_in_series, same_director, anime_ease, anime_series), score.
+- `item_neighbors`: item, neighbour, method (ease, new_films, next_in_series, same_director, anime_ease, anime_series, new_anime, new_anime_series), score.
+- `anime_airing`: which TVmaze show an anime series is, whether it has ended, its next episode, and when we last read it.
+- `anime_seasons`: every season of those series with its first and last day. Seasons announced without a date have none.
 - `anime`: one row per anime title: format, other title, episodes, genres, score, popularity and rank. A film can be in both sections, like Spirited Away.
 
 ## 8. REST API (built, PHP 8.4, no framework)
@@ -122,6 +125,7 @@ A script pre-fills the cache for the most popular movies, within the 1,000 calls
 
 ## 10. Status (December 2026)
 - Done: data pipeline and EASE model in Colab, PHP REST API with MySQL on alwaysdata (https://watchnext.alwaysdata.net), Firebase Authentication (email and Google), React frontend on GitHub Pages (https://meshal-alajlani.github.io/watchnext/).
+- Layout: `--columns` in `tokens.css` is the only place that decides how many posters fit. Rows, grids and wide cards all use it, so every page has the same left and right edges. A row with too few movies to fill the page uses wide cards (`WideCard`).
 - Features: personal home rows and a top-picks carousel, "See all picks", search with sort and decade filters (kept in localStorage), movie pages with series, director and model rows, likes, dislikes and watchlist, a profile page.
 - Hide 18+ setting on the profile page, saved in MySQL: hides movies rated R, NC-17 and TV-MA everywhere.
 

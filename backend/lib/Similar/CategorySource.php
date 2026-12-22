@@ -14,7 +14,8 @@ final class CategorySource implements SimilaritySource
         . '|controvers|pandemic|postponed|suspended|language|films set in (the )?\d|censored|motion capture'
         . '|StageCraft|filmed|^\d{4} films$|^\d{4}$/i';
 
-    public function __construct(private WikipediaCategories $categories)
+    /** @param string $alsoNoise  more categories to leave out, as a regular expression */
+    public function __construct(private WikipediaCategories $categories, private string $alsoNoise = '/^$/')
     {
     }
 
@@ -71,7 +72,7 @@ final class CategorySource implements SimilaritySource
         foreach ($films as $id => $film) {
             $list = [];
             foreach ($all[$film['page']] ?? [] as $category) {
-                if (!preg_match(self::NOISE, $category)) {
+                if (!preg_match(self::NOISE, $category) && !preg_match($this->alsoNoise, $category)) {
                     // "2026 horror thriller films" and "2019 horror thriller films" are the same subject.
                     $list[preg_replace(['/^\d{4}s? /', '/^(American|British) /'], '', $category)] = true;
                 }

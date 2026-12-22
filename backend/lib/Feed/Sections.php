@@ -7,6 +7,8 @@ final class Sections
 {
     public const MOVIES = 'movies';
     public const ANIME = 'anime';
+    public const ANIME_METHODS = ['anime_ease', 'new_anime'];   // the model, and anime newer than the model
+    public const STORY_METHODS = ['anime_series', 'new_anime_series'];
 
     private const MOVIE_GENRES = ['Action', 'Adventure', 'Animation', 'Children', 'Comedy', 'Crime', 'Documentary', 'Drama',
         'Fantasy', 'Film-Noir', 'Horror', 'Musical', 'Mystery', 'Romance', 'Sci-Fi', 'Thriller', 'War', 'Western'];
@@ -74,10 +76,9 @@ final class Sections
 
     private function anime(): Section
     {
-        $picks = $this->neighbors(['anime_ease']);
+        $picks = $this->neighbors(self::ANIME_METHODS);
         $only = fn(string $condition): Recommender => new AnimeFilter($picks, $this->db, $condition);
         $catalog = 'SELECT item_id AS id, popularity, genres FROM anime';
-        $recent = (int) date('Y') - 2;
         return new Section(
             key: self::ANIME,
             countsWhen: self::IS_ANIME,
@@ -85,16 +86,18 @@ final class Sections
             genres: self::ANIME_GENRES,
             picks: $picks,
             rules: [
-                new PersonalRow('series', 'More from the stories you love', 'rule', $this->neighbors(['anime_series']), minimum: 1, allLikes: true),
+                new PersonalRow('seasons', 'New seasons of anime you like', 'season',
+                    new NewSeasonRecommender(new SeasonGuide($this->db)), minimum: 1, allLikes: true, showBecause: false),
+                new PersonalRow('series', 'More from the stories you love', 'rule', $this->neighbors(self::STORY_METHODS), minimum: 1, allLikes: true),
+                new PersonalRow('new', 'New anime for you', 'new', new NewReleaseRecommender($picks, $this->db)),
                 new PersonalRow('picked', 'Picked for you', 'model', $picks, needsFullTaste: true),
                 new BecauseRows($picks),
                 new PersonalRow('films', 'Anime films for you', 'filter', $only("a.format = 'MOVIE'")),
-                new PersonalRow('recent', 'Newer anime for you', 'filter', $only("i.year >= $recent")),
                 new PersonalRow('short', 'Short series for you', 'filter', $only("a.format <> 'MOVIE' AND a.episodes BETWEEN 2 AND 13")),
                 new PersonalRow('gems', 'Hidden gems for you', 'filter', $only('a.score >= 7.7 AND a.popularity_rank > 300')),
                 new PopularRow(new PopularityRecommender($this->db, $catalog), 'Popular with anime fans', 'Popular anime'),
             ],
-            display: ['picked', 'series', 'because', 'films', 'recent', 'short', 'gems', 'popular'],
+            display: ['picked', 'seasons', 'new', 'series', 'because', 'films', 'short', 'gems', 'popular'],
         );
     }
 

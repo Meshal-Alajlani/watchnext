@@ -84,18 +84,24 @@ The live API already serves the website. Do this only to run everything on your 
    ```bash
    php backend/scripts/build_similar.php --since=2019
    ```
-   Then set `'similar_methods' => ['ease', 'new_films']` in `config.php`. Run the script again once a month, without `--since`. To go back to the model alone, set `['ease']`.
+   Then set `'similar_methods' => ['ease', 'new_films']` in `config.php`. `daily.php` runs it again once a month. To go back to the model alone, set `['ease']`.
 7. Optional: add the anime section. Run `colab/Anime_Model.ipynb`, which makes `anime_items.csv` and `anime_neighbors.csv`, then load them:
    ```bash
    php backend/scripts/import_anime.php --data=<folder with the two CSV files>
    ```
    `--remove` takes the section out again. Without it the site works, and the Anime page is empty.
+   Then add anime newer than the model, and the seasons of every series (the first time takes about an hour, because Wikipedia and TVmaze limit how fast they can be read):
+   ```bash
+   php backend/scripts/build_new_anime.php
+   php backend/scripts/refresh_seasons.php
+   ```
 8. In `frontend/.env`, set `VITE_API_URL` to your API's address.
 
 ## 4. Deploy
 
 - **Website (GitHub Pages):** build in `frontend` (`npm run build`), copy `dist/index.html` to `dist/404.html` (so links like `/movie/…` work), add an empty `dist/.nojekyll`, and push the `dist` folder to the `gh-pages` branch.
 - **API (alwaysdata):** upload `backend/lib`, `backend/scripts` and `backend/sql` to the home folder and `backend/public` to `~/www`. Create `~/config.php` on the server (it's never committed), import the data, and add the website's address to `allowed_origins`.
+- **Staying up to date:** nothing to set up. The first visit of each day starts `scripts/daily.php` in the background: seasons and posters every day, new anime every week, new films every month. Its last output is in `~/cache/daily.log`.
 - **Firebase:** add the website's domain under Authentication → Settings → Authorized domains.
 
 ## 5. User guide
@@ -105,11 +111,13 @@ The live API already serves the website. Do this only to run everything on your 
 **Teach it your taste.** New accounts go to **What do you like?** Tap movies you enjoyed (filter by genre at the top). After 5 likes, **See my picks** opens your personal home page.
 
 **Home page.**
-- Widgets show your likes, watchlist and "not for me" counts. Tap one to open that list.
-- **Top picks** is a carousel of your 5 best matches: use ‹ ›, the dots or the arrow keys. **See all** opens every pick.
+- The buttons next to the greeting show your likes, watchlist and "not for me" counts. Tap one to open that list.
+- **Top picks** is a carousel of your 5 best matches: click one of the small posters (‹ › and dots on tablets), or use the arrow keys. **See all** opens every pick.
 - Rows: **Picked for you**, **New releases for you** (this year's films, sorted by your taste), **Continue the series**, **Because you liked …**, **More from <director>**, **Popular with everyone**. Hover over a poster (or tap on phones) to rate it or save it.
 
 **Anime page.** Works like the home page, for anime series and films, with its own picks. Like at least 5 anime there to unlock them: liking movies doesn't change your anime picks, and the other way round. With Hide 18+ on, anime rated TV-MA are hidden here too.
+
+**Seasons.** Anime cards show how many seasons are out. **New seasons of anime you like** lists the shows you liked that have a season coming, running now, or out in the last 12 months, with the date.
 
 **Movie page.** Plot, rating, runtime, genres, director, writers and cast, plus links to IMDb and its Parents Guide. Below: earlier and next films in the series, more from the director, and "More like this" from the model.
 
@@ -138,6 +146,8 @@ Base URL: `https://watchnext.alwaysdata.net`. Answers are JSON. Errors look like
 
 `section` is `movies` (used when it's left out) or `anime`.
 
+Anime series also have `seasons`: how many are out (`count`), `episodes`, the `latest` one and the `next` one with its date.
+
 Each movie card has: `id`, `title`, `year`, `poster`, `ageRating`, `mature`, `myRating` (`like`, `dislike` or `null`), `inWatchlist`, and `because` on recommendations.
 
 ## 7. Architecture
@@ -153,6 +163,8 @@ MySQL: movies, users, ratings, watchlist, and the model's output (item_neighbors
    ▲
    ├── built offline in Google Colab: EASE model on MovieLens 32M, series and director rules from Wikidata
    ├── built offline: the anime model, from MyAnimeList users' ratings (Anime_Model.ipynb, import_anime.php)
+   ├── every day on the server: anime seasons from TVmaze (refresh_seasons.php)
+   ├── once a week on the server: anime newer than the model, from TVmaze and Wikipedia (build_new_anime.php)
    └── once a month on the server: links for films newer than the model, from Wikipedia (build_similar.php)
 ```
 

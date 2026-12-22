@@ -13,7 +13,17 @@
  * @property {boolean} mature        True for R, NC-17, X and TV-MA.
  * @property {'like'|'dislike'|null} myRating
  * @property {boolean} inWatchlist
+ * @property {Seasons|null} seasons  Only for anime series.
  * @property {{id: string, title: string}|null} [because]  The liked movie that led to this pick.
+ *
+ * @typedef {{season: number, name: string|null, date: string|null}} Season  date is its first day, "2026-01-08".
+ *
+ * @typedef {object} Seasons
+ * @property {number|null} count  Seasons that have started. Null for endless shows, like One Piece.
+ * @property {number} episodes   Episodes aired so far.
+ * @property {Season|null} latest
+ * @property {(Season & {continues: boolean})|null} next  What's coming. No date: announced only. continues: the
+ *   season already started, and date is its next episode.
  *
  * @typedef {MovieSummary & {
  *   genres: string[], plot: string|null, runtime: string|null, released: string|null,
@@ -41,7 +51,7 @@
  * @typedef {object} FeedRow
  * @property {string} key
  * @property {string} title
- * @property {'model'|'new'|'filter'|'rule'|'popularity'} source
+ * @property {'model'|'new'|'season'|'filter'|'rule'|'popularity'} source
  * @property {MovieSummary[]} items
  *
  * @typedef {{signal?: AbortSignal}} RequestOptions

@@ -52,11 +52,35 @@ CREATE TABLE IF NOT EXISTS anime (
     episodes         SMALLINT UNSIGNED NULL,         -- all seasons together
     genres           VARCHAR(255) NULL,              -- pipe separated
     score            DECIMAL(4,2) NULL,              -- average score out of 10
-    popularity       INT UNSIGNED NOT NULL,          -- likes in the anime ratings
+    popularity       INT UNSIGNED NOT NULL,          -- likes in the anime ratings; 0 = newer than the ratings (scripts/build_new_anime.php)
     popularity_rank  SMALLINT UNSIGNED NOT NULL,     -- 1 = the most liked
     PRIMARY KEY (item_id),
     KEY idx_anime_popularity (popularity),
     CONSTRAINT fk_anime_item FOREIGN KEY (item_id) REFERENCES items (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Which TVmaze show an anime series is, and what TVmaze said when we last read it (scripts/refresh_seasons.php).
+CREATE TABLE IF NOT EXISTS anime_airing (
+    item_id              VARCHAR(32)  NOT NULL,
+    tvmaze_id            INT UNSIGNED NOT NULL,
+    ended                TINYINT(1)   NOT NULL DEFAULT 1,   -- 1 = no more seasons are planned
+    next_episode_on      DATE         NULL,
+    next_episode_season  SMALLINT UNSIGNED NULL,
+    read_at              INT UNSIGNED NOT NULL DEFAULT 0,   -- the show's "last changed" time on TVmaze; 0 = never read
+    PRIMARY KEY (item_id),
+    CONSTRAINT fk_airing_item FOREIGN KEY (item_id) REFERENCES items (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Every season of those series, past and announced.
+CREATE TABLE IF NOT EXISTS anime_seasons (
+    item_id    VARCHAR(32)  NOT NULL,
+    number     SMALLINT UNSIGNED NOT NULL,
+    name       VARCHAR(255) NULL,                    -- e.g. The Final Season
+    starts_on  DATE         NULL,                    -- NULL = announced without a date
+    ends_on    DATE         NULL,
+    episodes   SMALLINT UNSIGNED NOT NULL DEFAULT 0, -- aired so far
+    PRIMARY KEY (item_id, number),
+    CONSTRAINT fk_seasons_item FOREIGN KEY (item_id) REFERENCES items (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Thumbs up (liked = 1) or thumbs down (liked = 0). One answer per person per item; changing it updates rated_at.
@@ -91,6 +115,8 @@ CREATE TABLE IF NOT EXISTS watchlist (
 --   new_films       films the model has never seen, linked to all the others by Wikipedia categories and reader
 --                   clicks, with scores on the model's scale (scripts/build_similar.php)
 --   anime_ease      the anime model (same method, trained on anime ratings), top 50 neighbours per anime
+--   new_anime       anime the anime model has never seen, linked by Wikipedia categories (scripts/build_new_anime.php)
+--   new_anime_series  the same story, for those newer anime
 --   anime_series    other series and films of the same story, scored by popularity
 -- A new model or rule later is just a new method value; no table change needed.
 CREATE TABLE IF NOT EXISTS item_neighbors (

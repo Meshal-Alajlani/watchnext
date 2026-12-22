@@ -56,8 +56,8 @@ final class ItemsController extends Controller
             'next' => $this->neighbors(['next_in_series'], $id, 5),              // films after it, very next first
             'sameDirector' => $this->neighbors(['same_director'], $id, 8, $known),
             'moreLikeThis' => $this->neighbors($this->sections->movieMethods, $id, 8, $known),
-            'sameStory' => $this->neighbors(['anime_series'], $id, 20),          // an anime's other series and films
-            'moreAnime' => $this->neighbors(['anime_ease'], $id, 12, $known),
+            'sameStory' => $this->neighbors(Sections::STORY_METHODS, $id, 20),          // an anime's other series and films
+            'moreAnime' => $this->neighbors(Sections::ANIME_METHODS, $id, 12, $known),
         ];
         $rows = $this->catalog->details([$id, ...array_merge(...array_values($related))]);
         $row = $rows[$id] ?? null;
@@ -79,7 +79,7 @@ final class ItemsController extends Controller
             $out[$name] = $this->cards($hide ? $this->withoutMature($list) : $list);
         }
         usort($out['sameStory'], static fn(array $a, array $b): int => ($a['year'] ?? 9999) <=> ($b['year'] ?? 9999));   // watch order
-        $item = ItemPresenter::details($row) + ($this->userState([$id])[$id] ?? ['myRating' => null, 'inWatchlist' => false]);
+        $item = $this->cards([$row])[0] + ItemPresenter::details($row);
         return ['item' => $item + ['anime' => $this->animeFacts($id)], 'related' => $out];
     }
 
