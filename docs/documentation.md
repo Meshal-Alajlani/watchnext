@@ -102,7 +102,7 @@ The live API already serves the website. Do this only to run everything on your 
 **Home page.**
 - Widgets show your likes, watchlist and "not for me" counts. Tap one to open that list.
 - **Top picks** is a carousel of your 5 best matches: use ‹ ›, the dots or the arrow keys. **See all** opens every pick.
-- Rows: **Picked for you**, **Continue the series**, **Because you liked …**, **More from <director>**, **Popular with everyone**. Hover over a poster (or tap on phones) to rate it or save it.
+- Rows: **Picked for you**, **New releases for you** (this year's films, sorted by your taste), **Continue the series**, **Because you liked …**, **More from <director>**, **Popular with everyone**. Hover over a poster (or tap on phones) to rate it or save it.
 
 **Movie page.** Plot, rating, runtime, genres, director, writers and cast, plus links to IMDb and its Parents Guide. Below: earlier and next films in the series, more from the director, and "More like this" from the model.
 

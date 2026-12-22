@@ -67,6 +67,7 @@
 
 ## 6. Recommendation rows on the home page
 - "Picked for you": weighted sum of neighbour scores over all liked movies (shown at 5 or more likes).
+- "New releases for you": recent films from the `new_films` links, best match first (`NewReleaseRecommender` keeps only the recent films of another recommender). In the first half of a year it includes last year's films.
 - "More like X": neighbours of one liked movie (used when the user has 1 to 4 likes).
 - "Because you liked X": neighbours of a recent like.
 - "Continue the series": next film in a series the user started.
@@ -100,6 +101,7 @@ A script pre-fills the cache for the most popular movies, within the 1,000 calls
 ## 9. Design patterns (for easy future changes)
 - Adapter: one `CatalogProvider` interface with `details()` and `search()`. `OmdbProvider` today. A `TmdbProvider` or `TvmazeProvider` would be one new class with no changes elsewhere.
 - Decorator (backend): `CachedCatalog` wraps any provider and stores answers in MySQL.
+- Decorator (recommendations): `NewReleaseRecommender` wraps any `Recommender` and keeps only recent films.
 - Strategy: `Recommender` interface (`NeighborRecommender` for the model and the rules, `PopularityRecommender`), and `SimilaritySource` (`CategorySource`, `ClickSource`) for finding films similar to new ones.
 - Program to an interface: React pages use `AuthService` and `MovieApi`, never Firebase or `fetch` directly. `createServices.js` is the one composition root, and the services reach pages through React context (dependency injection).
 - One shared item shape in React, so movies and TV shows use the same components.

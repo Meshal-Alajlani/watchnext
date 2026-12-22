@@ -79,8 +79,8 @@ final class UserController extends Controller
         $offset = min(self::MAX_PICKS, max(0, (int) ($_GET['offset'] ?? 0)));
 
         $likes = $this->db->prepare(
-            'SELECT r.item_id, i.title FROM ratings r JOIN items i ON i.id = r.item_id
-             WHERE r.user_id = ? AND r.liked = 1 ORDER BY r.rated_at DESC, r.item_id LIMIT 200'
+            "SELECT r.item_id, COALESCE(JSON_VALUE(i.omdb_json, '$.Title'), i.title) FROM ratings r JOIN items i ON i.id = r.item_id
+             WHERE r.user_id = ? AND r.liked = 1 ORDER BY r.rated_at DESC, r.item_id LIMIT 200"
         );
         $likes->execute([$user['id']]);
         $liked = $likes->fetchAll(PDO::FETCH_KEY_PAIR);   // id => title, newest like first

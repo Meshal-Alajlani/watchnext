@@ -95,7 +95,7 @@ Each part below lists the code that does it. Paths are inside `frontend/src` unl
 |---|---|
 | Our own recommendation model (EASE), trained on 32 million MovieLens ratings. Your picks come from the movies you liked, with recent likes counting more | `backend/lib/Recommend/NeighborRecommender.php` |
 | New films are recommended without retraining the model, through Wikipedia categories and reader clicks | `backend/lib/Similar/`, `backend/scripts/build_similar.php` |
-| Home page rows that explain themselves: "Because you liked …", "Continue the series", "More from <director>" | `backend/lib/Recommend/HomeFeed.php` |
+| Home page rows that explain themselves: "New releases for you", "Because you liked …", "Continue the series", "More from <director>" | `backend/lib/Recommend/HomeFeed.php` |
 
 ## Run it on your computer
 

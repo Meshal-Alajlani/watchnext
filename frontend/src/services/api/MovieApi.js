@@ -36,7 +36,7 @@
  * @typedef {object} FeedRow
  * @property {string} key
  * @property {string} title
- * @property {'model'|'rule'|'popularity'} source
+ * @property {'model'|'new'|'rule'|'popularity'} source
  * @property {MovieSummary[]} items
  *
  * @typedef {{signal?: AbortSignal}} RequestOptions

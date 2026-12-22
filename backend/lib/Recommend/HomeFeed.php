@@ -2,14 +2,14 @@
 declare(strict_types=1);
 
 // Builds the home page rows for one user by mixing the recommenders:
-//   Picked for you (5+ likes) | Continue the series | Because you liked X / More like X |
+//   Picked for you (5+ likes) | New releases for you | Continue the series | Because you liked X / More like X |
 //   More from <director> | Popular
 // Each movie appears in one row only, and movies the user already rated never appear.
 final class HomeFeed
 {
     private const ROW_SIZE = 10;
     private const FULL_PICKS_AT = 5;          // from 5 likes on, show "Picked for you"; before, one "More like X" per like
-    private const DISPLAY_ORDER = ['picked', 'series', 'because', 'director', 'popular'];
+    private const DISPLAY_ORDER = ['picked', 'new', 'series', 'because', 'director', 'popular'];
 
     private array $shown = [];
 
@@ -26,8 +26,9 @@ final class HomeFeed
     public function build(array $user): array
     {
         $history = $this->db->prepare(
-            'SELECT r.item_id, r.liked, i.title, i.director FROM ratings r JOIN items i ON i.id = r.item_id
-             WHERE r.user_id = ? ORDER BY r.rated_at DESC, r.item_id'
+            "SELECT r.item_id, r.liked, i.director, COALESCE(JSON_VALUE(i.omdb_json, '$.Title'), i.title) AS title
+             FROM ratings r JOIN items i ON i.id = r.item_id
+             WHERE r.user_id = ? ORDER BY r.rated_at DESC, r.item_id"
         );
         $history->execute([$user['id']]);
         $rated = [];
@@ -51,11 +52,16 @@ final class HomeFeed
         // Rows are filled in this order, so the series row gets first pick of the movies.
         $plan = [];
         if ($count > 0) {
+            $latestLikes = array_slice($likeIds, 0, 200);
             $plan[] = ['series', 'Continue the series', 'rule',
                 new NeighborRecommender($this->db, ['next_in_series'], $this->decay), $likeIds, 1];
+            if (in_array('new_films', $this->similarMethods, true)) {
+                $plan[] = ['new', 'New releases for you', 'new',
+                    new NewReleaseRecommender(new NeighborRecommender($this->db, ['new_films'], $this->decay), $this->db), $latestLikes, 3];
+            }
             if ($full) {
                 $plan[] = ['picked', 'Picked for you', 'model',
-                    new NeighborRecommender($this->db, $this->similarMethods, $this->decay), array_slice($likeIds, 0, 200), 3];
+                    new NeighborRecommender($this->db, $this->similarMethods, $this->decay), $latestLikes, 3];
             }
             foreach (array_slice($likeIds, 0, $full ? 2 : 4) as $id) {
                 $plan[] = ["because:$id", ($full ? 'Because you liked ' : 'More like ') . $liked[$id]['title'], 'model',
@@ -97,7 +103,7 @@ final class HomeFeed
                 if (!isset($details[$id])) {
                     continue;
                 }
-                $showBecause = in_array($row['key'], ['picked', 'series'], true) && isset($liked[$because]);
+                $showBecause = in_array($row['key'], ['picked', 'new', 'series'], true) && isset($liked[$because]);
                 $items[] = [
                     'item' => $details[$id],
                     'because' => $showBecause ? ['id' => $because, 'title' => $liked[$because]['title']] : null,

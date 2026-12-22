@@ -5,6 +5,7 @@ export const PICKS_UNLOCK_AT = 5;
 // Labels shown next to row titles, by where the row came from.
 export const ROW_BADGES = {
   model: { label: 'For you', icon: 'sparkles' },
+  new: null,
   rule: null, // series and director rows explain themselves in their titles
   popularity: null,
 };
