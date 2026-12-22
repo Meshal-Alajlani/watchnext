@@ -61,6 +61,8 @@
   --across: var(--row-columns);
   --cell: calc((100cqw - 2 * var(--gutter) - (var(--across) - 1) * var(--grid-gap)) / var(--across));
   --picture: calc(var(--cell) * 1.5); /* a poster's height */
+  --arrow-top: calc(12px + var(--picture) / 2);
+  --arrow-side: var(--gutter);
   position: relative;
   max-width: var(--page-max);
   margin-inline: auto;
@@ -108,56 +110,17 @@
   animation: pulse 1.4s ease-in-out infinite;
 }
 
-/* Round glass arrows on the row's edges, halfway up the posters. */
+/* The arrows sit on the row's edges, halfway up the posters, and stay quiet until the mouse is near. */
 .arrow {
-  position: absolute;
-  top: calc(12px + var(--picture) / 2);
-  z-index: 2;
-  display: grid;
-  place-items: center;
-  width: 52px;
-  height: 52px;
-  margin: -26px;
-  border: 1px solid var(--glass-border);
-  border-radius: 50%;
-  background: var(--glass-bg-strong);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-  box-shadow: var(--shadow-sm);
   opacity: 0.75;
-  transition:
-    opacity var(--duration) var(--ease-out),
-    transform var(--duration) var(--ease-out),
-    background-color var(--duration-fast) var(--ease-out),
-    color var(--duration-fast) var(--ease-out);
-}
-
-.left {
-  left: var(--gutter);
-}
-
-.right {
-  right: var(--gutter);
 }
 
 .row:hover .arrow {
   opacity: 1;
 }
 
-.arrow:hover {
-  background: var(--color-text);
-  color: var(--color-on-primary);
-  transform: scale(1.08);
-}
-
-.arrow:active {
-  transform: scale(0.94);
-}
-
-.row .off {
+.row .arrow[aria-disabled='true'] {
   opacity: 0;
-  transform: scale(0.6);
-  pointer-events: none;
 }
 
 /* Fingers swipe; they don't need arrows. */

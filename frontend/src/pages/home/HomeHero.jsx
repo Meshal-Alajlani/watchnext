@@ -3,24 +3,29 @@ import { Link } from 'react-router';
 import { Poster } from '../../components/movie/Poster.jsx';
 import { RateButtons } from '../../components/movie/RateButtons.jsx';
 import { Button } from '../../components/ui/Button.jsx';
+import { EdgeArrow } from '../../components/ui/EdgeArrow.jsx';
 import { Icon } from '../../components/ui/Icon.jsx';
 import { useItemActions } from '../../context/library/useItemActions.js';
 import { useApiQuery } from '../../hooks/useApiQuery.js';
+import { useSwipe } from '../../hooks/useSwipe.js';
 import styles from './Home.module.css';
 
 /**
- * The big "Top picks for you" card: one pick at a time, and the posters of all of them to choose from
- * (previous/next buttons and dots where the posters don't fit). Rating a pick removes it from `items`,
- * so the next one slides in.
+ * The big "Top picks for you" card: one pick at a time. Arrows on its edges, a swipe or the arrow keys go to the
+ * next one, and the small posters (dots where they don't fit) jump to any of them. Rating a pick removes it from
+ * `items`, so the next one slides in.
  * moreTo: the page with all the picks.
  */
 export function HomeHero({ items, moreTo }) {
-  const [index, setIndex] = useState(0);
+  const [{ index, back }, setPlace] = useState({ index: 0, back: false });
   const count = items.length;
   const position = Math.min(index, count - 1); // stays valid when a rated pick leaves the list
   const item = items[position];
 
-  const go = (step) => setIndex((position + step + count) % count);
+  const show = (next) => setPlace({ index: next, back: next < position });
+  // After the last pick comes the first one again.
+  const go = (step) => count > 1 && setPlace({ index: (position + step + count) % count, back: step < 0 });
+  const swipe = useSwipe(go);
   const onKeyDown = (event) => {
     if (event.key === 'ArrowRight') go(1);
     if (event.key === 'ArrowLeft') go(-1);
@@ -31,13 +36,13 @@ export function HomeHero({ items, moreTo }) {
       className={`container ${styles.heroWrap}`}
       aria-roledescription="carousel"
       aria-label="Top picks for you"
-      onKeyDown={count > 1 ? onKeyDown : undefined}
+      onKeyDown={onKeyDown}
     >
       {/* The pick's colors shine onto the page around the card. */}
       {item.poster && (
         <div key={`glow-${item.id}`} className={styles.heroGlow} style={{ backgroundImage: `url("${item.poster}")` }} aria-hidden="true" />
       )}
-      <div className={styles.hero}>
+      <div className={`${styles.hero} ${back ? styles.heroBack : ''}`} {...swipe}>
         {/* Keyed parts re-mount when the pick changes, which replays their fade-in. */}
         {item.poster && (
           <div
@@ -53,33 +58,25 @@ export function HomeHero({ items, moreTo }) {
 
         <div className={styles.heroInfo}>
           <div className={styles.heroTop}>
-            <p className={styles.heroEyebrow}>
+            <p className={styles.heroEyebrow} aria-live="polite">
               <Icon name="sparkles" size={16} />
               {count > 1 ? `Top pick ${position + 1} of ${count}` : 'Top pick for you'}
             </p>
             <div className={styles.heroNav}>
               {count > 1 && (
-                <div className={styles.heroSteps}>
-                  <button type="button" className={styles.heroArrow} onClick={() => go(-1)} aria-label="Previous pick">
-                    <Icon name="chevronLeft" size={18} />
-                  </button>
-                  <div className={styles.dots}>
-                    {items.map((pick, i) => (
-                      <button
-                        key={pick.id}
-                        type="button"
-                        className={styles.dot}
-                        onClick={() => setIndex(i)}
-                        aria-label={`Pick ${i + 1}: ${pick.title}`}
-                        aria-current={i === position}
-                      >
-                        <span className={`${styles.dotMark} ${i === position ? styles.dotActive : ''}`} />
-                      </button>
-                    ))}
-                  </div>
-                  <button type="button" className={styles.heroArrow} onClick={() => go(1)} aria-label="Next pick">
-                    <Icon name="chevronRight" size={18} />
-                  </button>
+                <div className={styles.dots}>
+                  {items.map((pick, i) => (
+                    <button
+                      key={pick.id}
+                      type="button"
+                      className={styles.dot}
+                      onClick={() => show(i)}
+                      aria-label={`Pick ${i + 1}: ${pick.title}`}
+                      aria-current={i === position}
+                    >
+                      <span className={`${styles.dotMark} ${i === position ? styles.dotActive : ''}`} />
+                    </button>
+                  ))}
                 </div>
               )}
               <Button variant="secondary" size="sm" to={moreTo}>
@@ -96,7 +93,7 @@ export function HomeHero({ items, moreTo }) {
                     key={pick.id}
                     type="button"
                     className={styles.heroChoice}
-                    onClick={() => setIndex(i)}
+                    onClick={() => show(i)}
                     aria-label={`Show ${pick.title}`}
                     aria-current={i === position}
                   >
@@ -108,6 +105,13 @@ export function HomeHero({ items, moreTo }) {
           </div>
         </div>
       </div>
+      {/* Outside the card, because the card cuts off everything past its edges. */}
+      {count > 1 && (
+        <>
+          <EdgeArrow side="left" label="Previous pick" onClick={() => go(-1)} />
+          <EdgeArrow side="right" label="Next pick" onClick={() => go(1)} />
+        </>
+      )}
     </section>
   );
 }

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { useCarousel } from '../../hooks/useCarousel.js';
 import { useColumns } from '../../hooks/useColumns.js';
+import { EdgeArrow } from '../ui/EdgeArrow.jsx';
 import { Icon } from '../ui/Icon.jsx';
 import { MovieCard } from './MovieCard.jsx';
 import styles from './MovieRow.module.css';
@@ -57,26 +58,11 @@ export function MovieRow({ title, items = [], loading = false, note = null, more
         </div>
         {pages > 1 && (
           <>
-            <Arrow side="left" label={`Scroll ${title} left`} off={page === 0} onClick={() => go(-1)} />
-            <Arrow side="right" label={`Scroll ${title} right`} off={page === pages - 1} onClick={() => go(1)} />
+            <EdgeArrow side="left" className={styles.arrow} label={`Scroll ${title} left`} off={page === 0} onClick={() => go(-1)} />
+            <EdgeArrow side="right" className={styles.arrow} label={`Scroll ${title} right`} off={page === pages - 1} onClick={() => go(1)} />
           </>
         )}
       </div>
     </section>
-  );
-}
-
-// An arrow with nowhere to go fades out but stays in the page, so keyboard focus isn't lost.
-function Arrow({ side, label, off, onClick }) {
-  return (
-    <button
-      type="button"
-      className={`${styles.arrow} ${styles[side]} ${off ? styles.off : ''}`}
-      onClick={onClick}
-      aria-label={label}
-      aria-disabled={off}
-    >
-      <Icon name={side === 'left' ? 'chevronLeft' : 'chevronRight'} size={24} strokeWidth={2.4} />
-    </button>
   );
 }

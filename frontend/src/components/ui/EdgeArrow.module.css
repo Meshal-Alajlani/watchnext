@@ -1,0 +1,48 @@
+/* --arrow-top: where the arrow's middle is. --arrow-side: how far that is from the edge. */
+.arrow {
+  position: absolute;
+  top: var(--arrow-top, 50%);
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin: -26px;
+  border: 1px solid var(--glass-border);
+  border-radius: 50%;
+  background: var(--glass-bg-strong);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-sm);
+  transition:
+    opacity var(--duration) var(--ease-out),
+    transform var(--duration) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+
+.left {
+  left: var(--arrow-side, 0px);
+}
+
+.right {
+  right: var(--arrow-side, 0px);
+}
+
+@media (hover: hover) {
+  .arrow:hover {
+    background: var(--color-text);
+    color: var(--color-on-primary);
+    transform: scale(1.08);
+  }
+}
+
+.arrow:active {
+  transform: scale(0.94);
+}
+
+.arrow.off {
+  opacity: 0;
+  transform: scale(0.6);
+  pointer-events: none;
+}

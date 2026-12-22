@@ -218,10 +218,21 @@
   .start {
     flex-wrap: wrap;
   }
+
+  /* The text beside the icon, the button on a line of its own. */
+  .startText {
+    flex-basis: 60%;
+  }
+
+  .start > :last-child {
+    flex: 1;
+  }
 }
 
 /* The top pick card */
+/* The arrows sit on the card's edges, like the ones of the rows below it. */
 .heroWrap {
+  --arrow-side: var(--gutter);
   position: relative;
   margin-top: 28px;
 }
@@ -249,7 +260,7 @@
   display: grid;
   grid-template-columns: clamp(170px, 12.5vw, 270px) 1fr;
   gap: clamp(24px, 2.6vw, 48px);
-  padding: clamp(20px, 2.2vw, 40px);
+  padding: clamp(20px, 2.2vw, 40px) clamp(38px, 2.6vw, 48px); /* the sides leave room for the arrows */
   overflow: hidden;
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-xl);
@@ -280,7 +291,7 @@
   animation: slide-in var(--duration-slow) var(--ease-out);
 }
 
-/* Eyebrow on the left, previous / dots / next on the right. */
+/* Eyebrow on the left, dots and "See all" on the right. */
 .heroTop {
   display: flex;
   flex-wrap: wrap;
@@ -293,29 +304,6 @@
   display: flex;
   align-items: center;
   gap: 6px;
-}
-
-.heroArrow {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border: 1px solid var(--glass-border);
-  border-radius: 50%;
-  background: var(--glass-bg);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-  transition:
-    background-color var(--duration-fast) var(--ease-out),
-    transform var(--duration-fast) var(--ease-out);
-}
-
-.heroArrow:hover {
-  background: var(--glass-bg-hover);
-}
-
-.heroArrow:active {
-  transform: scale(0.92);
 }
 
 .dots {
@@ -352,8 +340,13 @@
 @keyframes slide-in {
   from {
     opacity: 0;
-    transform: translateX(14px);
+    transform: translateX(var(--slide-from, 28px));
   }
+}
+
+/* Going back, the previous pick comes in from the left. */
+.heroBack {
+  --slide-from: -28px;
 }
 
 @keyframes fade-in {
@@ -417,18 +410,12 @@
   transform: translateY(-6px);
 }
 
-.heroSteps {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
 @media (min-width: 1200px) {
   .heroChoices {
     display: flex;
   }
 
-  .heroSteps {
+  .dots {
     display: none;
   }
 }
@@ -515,6 +502,12 @@
 
 /* On phones everything is one centered column: label, poster, text, then the posters to choose from. */
 @media (max-width: 640px) {
+  /* No room beside the card, so the arrows go inside it, on both sides of the poster. */
+  .heroWrap {
+    --arrow-top: 194px;
+    --arrow-side: calc(var(--gutter) + 48px);
+  }
+
   .hero {
     grid-template-columns: 1fr;
     gap: 16px;
@@ -530,7 +523,7 @@
     order: -1;
   }
 
-  .heroSteps {
+  .dots {
     display: none;
   }
 
