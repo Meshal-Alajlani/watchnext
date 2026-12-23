@@ -7,7 +7,7 @@ export function Spinner({ label = 'Loading' }) {
 /** A spinner centered in the page area. */
 export function PageSpinner() {
   return (
-    <div className={styles.page}>
+    <div className={styles.page} aria-busy="true">
       <Spinner />
     </div>
   );

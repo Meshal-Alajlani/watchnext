@@ -1,12 +1,13 @@
-import { useLocation, useNavigate } from 'react-router';
 import { MovieGrid } from '../components/movie/MovieGrid.jsx';
 import { Button } from '../components/ui/Button.jsx';
 import { ErrorMessage, StateMessage } from '../components/ui/StateMessage.jsx';
 import { useWithoutKnown } from '../context/library/useWithoutKnown.js';
-import { pluralOf } from '../domain/sections.js';
+import { oneOf } from '../domain/sections.js';
 import { useColumns } from '../hooks/useColumns.js';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
 import { usePagedQuery } from '../hooks/usePagedQuery.js';
+import { usePlaceState } from '../hooks/usePlaceState.js';
+import { queries } from '../services/cache/queries.js';
 import page from './Page.module.css';
 import styles from './Picks.module.css';
 
@@ -14,16 +15,13 @@ const PAGE_SIZE = 24; // the API's maximum per request
 
 /** "See all": everything the model picked for the user in one section, best match first, with "Show more". */
 export function PicksPage({ section }) {
-  const title = section.key === 'anime' ? 'Anime picked for you' : 'Picked for you';
-  useDocumentTitle(title);
-  const location = useLocation();
-  const navigate = useNavigate();
+  useDocumentTitle(section.picksTitle);
   const columns = useColumns();
   const withoutKnown = useWithoutKnown();
-  const picks = usePagedQuery(
-    (api, offset, signal) => api.picks({ section: section.key, offset, limit: PAGE_SIZE }, { signal }),
-    { initialPages: location.state?.pages ?? 1 },
-  );
+  const [pagesShown, rememberPages] = usePlaceState('pages', 1); // so going back brings the whole list back
+  const picks = usePagedQuery((offset) => queries.picks({ section: section.key, offset, limit: PAGE_SIZE }), {
+    initialPages: pagesShown,
+  });
 
   // Movies rated or saved on this page leave the list right away.
   const items = withoutKnown(picks.items);
@@ -33,16 +31,15 @@ export function PicksPage({ section }) {
 
   const showMore = () => {
     picks.loadMore();
-    // Remembered with this page's place in the history, so going back brings the whole list back.
-    navigate(location, { replace: true, state: { pages: picks.pageCount + 1 } });
+    rememberPages(picks.pageCount + 1);
   };
 
   return (
     <div className={`container ${page.page}`}>
       <header className={page.header}>
-        <h1 className={page.title}>{title}</h1>
+        <h1 className={page.title}>{section.picksTitle}</h1>
         <p className={page.subtitle}>
-          Best match first. Rate or save {section.noun === 'anime' ? 'an anime' : 'a movie'} and it leaves this list.
+          Best match first. Rate or save {oneOf(section)} and it leaves this list.
         </p>
       </header>
 
@@ -50,10 +47,10 @@ export function PicksPage({ section }) {
         <StateMessage
           icon="sparkles"
           title="No picks yet"
-          message={`Like a few ${pluralOf(section)} you enjoyed, and your picks show up here.`}
+          message={`Like a few ${section.plural} you enjoyed, and your picks show up here.`}
           action={
             <Button variant="primary" to={section.paths.start}>
-              Rate {pluralOf(section)}
+              Rate {section.plural}
             </Button>
           }
         />
@@ -65,7 +62,7 @@ export function PicksPage({ section }) {
       <div className={styles.footer}>
         {!picks.ended && !picks.loading && !picks.error && <Button onClick={showMore}>Show more</Button>}
         {picks.ended && picks.items.length > PAGE_SIZE && (
-          <p className={styles.end}>That's all for now. Rate more {pluralOf(section)} to get new picks.</p>
+          <p className={styles.end}>That's all for now. Rate more {section.plural} to get new picks.</p>
         )}
       </div>
     </div>

@@ -5,6 +5,7 @@ import { Button } from '../../components/ui/Button.jsx';
 import { Icon } from '../../components/ui/Icon.jsx';
 import { SECTIONS } from '../../domain/sections.js';
 import { useApiQuery } from '../../hooks/useApiQuery.js';
+import { queries } from '../../services/cache/queries.js';
 import styles from './Home.module.css';
 
 const SHOWCASE = [
@@ -26,7 +27,7 @@ const FEATURES = [
 
 /** The home page for visitors who aren't signed in. */
 export function WelcomeHome() {
-  const popular = useApiQuery((api, signal) => api.popular({ limit: 24 }, { signal }), []);
+  const popular = useApiQuery(queries.popular({ limit: 24 }));
   const items = popular.data?.items ?? [];
 
   const scrollToPopular = () => document.getElementById('popular')?.scrollIntoView({ behavior: 'smooth' });

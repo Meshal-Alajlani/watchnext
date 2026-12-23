@@ -4,6 +4,11 @@ export const GENRES = [
   'Film-Noir', 'Horror', 'Musical', 'Mystery', 'Romance', 'Sci-Fi', 'Thriller', 'War', 'Western',
 ];
 
+export const TV_GENRES = [
+  'Action', 'Adventure', 'Animation', 'Comedy', 'Crime', 'Documentary', 'Drama', 'Fantasy', 'History', 'Horror',
+  'Medical', 'Mystery', 'Reality', 'Romance', 'Sci-Fi', 'Supernatural', 'Thriller', 'War',
+];
+
 export const ANIME_GENRES = [
   'Action', 'Adventure', 'Comedy', 'Drama', 'Fantasy', 'Horror', 'Mystery', 'Romance', 'Sci-Fi',
   'Slice of Life', 'Sports', 'Supernatural', 'Suspense',

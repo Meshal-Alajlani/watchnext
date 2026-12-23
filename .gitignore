@@ -13,7 +13,10 @@ items_seed.csv
 anime_items.csv
 anime_neighbors.csv
 
-# Wikipedia data that build_similar.php downloads and reuses
+# Who liked both a movie and a show, counted by tools/tv_viewers
+backend/data/
+
+# Wikipedia data that the build scripts download and reuse
 backend/cache/
 
 # Installers, caches and old drafts

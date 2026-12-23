@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Link } from 'react-router';
 import { useItemActions } from '../../context/library/useItemActions.js';
 import { summaryLine } from '../../domain/format.js';
@@ -8,8 +9,9 @@ import styles from './WideCard.module.css';
 
 /**
  * A poster with its text beside it, for rows too short to fill the page with posters. Takes MovieCard's props,
- * and note 'season': what is new in this show. */
-export function WideCard({ item, note = null }) {
+ * and note 'season': what is new in this show.
+ */
+export const WideCard = memo(function WideCard({ item, note = null }) {
   const actions = useItemActions(item);
   const countdown = note === 'season' ? seasonCountdown(item.seasons) : null;
 
@@ -41,4 +43,4 @@ export function WideCard({ item, note = null }) {
       </div>
     </article>
   );
-}
+});

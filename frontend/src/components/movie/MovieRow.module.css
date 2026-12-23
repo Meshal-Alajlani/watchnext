@@ -103,13 +103,6 @@
   max-width: max(var(--cell), calc(50cqw - var(--gutter)));
 }
 
-.skeleton {
-  height: var(--picture);
-  border-radius: var(--radius-md);
-  background: var(--color-skeleton);
-  animation: pulse 1.4s ease-in-out infinite;
-}
-
 /* The arrows sit on the row's edges, halfway up the posters, and stay quiet until the mouse is near. */
 .arrow {
   opacity: 0.75;

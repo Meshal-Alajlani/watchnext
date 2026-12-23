@@ -1,9 +1,14 @@
+import { _getInstance } from '@firebase/auth/internal';
 import { getApp, getApps, initializeApp } from 'firebase/app';
 import {
+  browserLocalPersistence,
+  browserPopupRedirectResolver,
+  browserSessionPersistence,
   createUserWithEmailAndPassword,
   deleteUser,
-  getAuth,
   GoogleAuthProvider,
+  indexedDBLocalPersistence,
+  initializeAuth,
   onIdTokenChanged,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
@@ -40,7 +45,11 @@ export class FirebaseAuthService {
   constructor(firebaseConfig) {
     // Reuse the app if it already exists (Vite's hot reload can run this file twice).
     const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
-    this.#auth = getAuth(app);
+    // The same as Firebase's getAuth(), but without the part that prepares Google's sign-in window. On phones, that part
+    // made every visit wait for Google before the first page could load. See prepareGoogle().
+    this.#auth = initializeAuth(app, {
+      persistence: [indexedDBLocalPersistence, browserLocalPersistence, browserSessionPersistence],
+    });
   }
 
   onUserChanged(listener) {
@@ -68,8 +77,16 @@ export class FirebaseAuthService {
     });
   }
 
+  /**
+   * Gets Google's sign-in window ready. Safari only allows a window that opens right after the tap, so the sign-in page
+   * calls this when it opens. If it fails, the tap itself tries again.
+   */
+  prepareGoogle() {
+    _getInstance(browserPopupRedirectResolver)._initialize(this.#auth).catch(() => {});
+  }
+
   signInWithGoogle() {
-    return this.#run(() => signInWithPopup(this.#auth, new GoogleAuthProvider()));
+    return this.#run(() => signInWithPopup(this.#auth, new GoogleAuthProvider(), browserPopupRedirectResolver));
   }
 
   sendPasswordReset(email) {

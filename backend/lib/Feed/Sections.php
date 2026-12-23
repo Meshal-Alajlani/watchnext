@@ -6,18 +6,23 @@ declare(strict_types=1);
 final class Sections
 {
     public const MOVIES = 'movies';
+    public const TV = 'tv';
     public const ANIME = 'anime';
+    public const TV_METHODS = ['tv_similar'];
     public const ANIME_METHODS = ['anime_ease', 'new_anime'];   // the model, and anime newer than the model
     public const STORY_METHODS = ['anime_series', 'new_anime_series'];
 
     private const MOVIE_GENRES = ['Action', 'Adventure', 'Animation', 'Children', 'Comedy', 'Crime', 'Documentary', 'Drama',
         'Fantasy', 'Film-Noir', 'Horror', 'Musical', 'Mystery', 'Romance', 'Sci-Fi', 'Thriller', 'War', 'Western'];
+    private const TV_GENRES = ['Action', 'Adventure', 'Animation', 'Comedy', 'Crime', 'Documentary', 'Drama', 'Fantasy', 'History',
+        'Horror', 'Medical', 'Mystery', 'Reality', 'Romance', 'Sci-Fi', 'Supernatural', 'Thriller', 'War'];
     private const ANIME_GENRES = ['Action', 'Adventure', 'Comedy', 'Drama', 'Fantasy', 'Horror', 'Mystery', 'Romance',
         'Sci-Fi', 'Slice of Life', 'Sports', 'Supernatural', 'Suspense'];
 
     // Which likes shape each section. A film can be in both, like Spirited Away. An anime the movie model has
-    // never seen says nothing about movies, so it doesn't count there.
+    // never seen says nothing about movies, so it doesn't count there. Neither does a TV show.
     private const IS_ANIME = 'EXISTS (SELECT 1 FROM anime a WHERE a.item_id = i.id)';
+    private const IS_SHOW = 'EXISTS (SELECT 1 FROM shows s WHERE s.item_id = i.id)';
 
     /** @var array<string, Section> */
     private array $built = [];
@@ -34,15 +39,16 @@ final class Sections
     {
         return $this->built[$key] ??= match ($key) {
             self::MOVIES => $this->movies(),
+            self::TV => $this->tv(),
             self::ANIME => $this->anime(),
-            default => throw new ApiError(400, 'Unknown section. Use movies or anime'),
+            default => throw new ApiError(400, 'Unknown section. Use movies, tv or anime'),
         };
     }
 
     /** @return list<Section> */
     public function all(): array
     {
-        return [$this->get(self::MOVIES), $this->get(self::ANIME)];
+        return array_map($this->get(...), [self::MOVIES, self::TV, self::ANIME]);
     }
 
     private function movies(): Section
@@ -65,7 +71,7 @@ final class Sections
         $methods = implode(',', array_map($this->db->quote(...), $this->movieMethods));
         return new Section(
             key: self::MOVIES,
-            countsWhen: 'NOT ' . self::IS_ANIME . " OR EXISTS (SELECT 1 FROM item_neighbors n WHERE n.item_id = i.id AND n.method IN ($methods))",
+            countsWhen: 'NOT ' . self::IS_ANIME . ' AND NOT ' . self::IS_SHOW . " OR EXISTS (SELECT 1 FROM item_neighbors n WHERE n.item_id = i.id AND n.method IN ($methods))",
             catalog: $catalog,
             genres: self::MOVIE_GENRES,
             picks: $picks,
@@ -74,10 +80,40 @@ final class Sections
         );
     }
 
+    private function tv(): Section
+    {
+        $links = new NeighborLinks($this->db, self::TV_METHODS);
+        $picks = new NeighborRecommender($links, $this->decay);
+        $only = fn(string $condition): Recommender => new FilteredRecommender($picks, $this->db,
+            'items i JOIN shows s ON s.item_id = i.id JOIN anime_airing t ON t.item_id = i.id', $condition);
+        $catalog = 'SELECT item_id AS id, popularity, genres FROM shows';
+        return new Section(
+            key: self::TV,
+            countsWhen: self::IS_SHOW,
+            helpsWhen: 'NOT ' . self::IS_ANIME,
+            catalog: $catalog,
+            genres: self::TV_GENRES,
+            picks: $picks,
+            rules: [
+                new PersonalRow('seasons', 'New seasons of shows you like', 'season',
+                    new NewSeasonRecommender(new SeasonGuide($this->db)), minimum: 1, allLikes: true, showBecause: false),
+                new PersonalRow('new', 'New shows for you', 'new', new NewReleaseRecommender($picks, $this->db)),
+                new PersonalRow('picked', 'Picked for you', 'model', $picks, needsFullTaste: true),
+                new TasteRows($links, $picks),
+                new PersonalRow('short', 'One season, complete', 'filter',
+                    $only('t.ended AND (SELECT COUNT(*) FROM anime_seasons n WHERE n.item_id = i.id) = 1')),
+                new PersonalRow('gems', 'Hidden gems for you', 'filter', $only('i.imdb_rating >= 8.2 AND s.popularity < 50000')),
+                new PopularRow(new PopularityRecommender($this->db, $catalog), 'Popular with everyone', 'Popular shows'),
+            ],
+            display: ['picked', 'seasons', 'new', 'taste', 'short', 'gems', 'popular'],
+        );
+    }
+
     private function anime(): Section
     {
         $picks = $this->neighbors(self::ANIME_METHODS);
-        $only = fn(string $condition): Recommender => new AnimeFilter($picks, $this->db, $condition);
+        $only = fn(string $condition): Recommender => new FilteredRecommender($picks, $this->db,
+            'items i JOIN anime a ON a.item_id = i.id', $condition);
         $catalog = 'SELECT item_id AS id, popularity, genres FROM anime';
         return new Section(
             key: self::ANIME,
@@ -103,6 +139,6 @@ final class Sections
 
     private function neighbors(array $methods): NeighborRecommender
     {
-        return new NeighborRecommender($this->db, $methods, $this->decay);
+        return new NeighborRecommender(new NeighborLinks($this->db, $methods), $this->decay);
     }
 }

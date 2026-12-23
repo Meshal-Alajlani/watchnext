@@ -15,7 +15,6 @@
 .dialog::backdrop {
   background: var(--color-backdrop);
   backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
 }
 
 .title {

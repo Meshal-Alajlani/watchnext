@@ -1,7 +1,7 @@
 /**
  * The movie data contract the app depends on. RestMovieApi implements it against the
  * WatchNext PHP API; a fake with the same methods can stand in for tests or offline work.
- * The same shapes are used for movies and for anime series.
+ * The same shapes are used for movies, TV shows and anime.
  *
  * @typedef {object} MovieSummary  The short form used by cards and rows.
  * @property {string} id             IMDb id, for example "tt0468569".
@@ -13,7 +13,7 @@
  * @property {boolean} mature        True for R, NC-17, X and TV-MA.
  * @property {'like'|'dislike'|null} myRating
  * @property {boolean} inWatchlist
- * @property {Seasons|null} seasons  Only for anime series.
+ * @property {Seasons|null} seasons  Only for series.
  * @property {{id: string, title: string}|null} [because]  The liked movie that led to this pick.
  *
  * @typedef {{season: number, name: string|null, date: string|null}} Season  date is its first day, "2026-01-08".
@@ -36,7 +36,8 @@
  * @typedef {object} MoviePage
  * @property {MovieDetails} item
  * @property {{earlier: MovieSummary[], next: MovieSummary[], sameDirector: MovieSummary[], moreLikeThis: MovieSummary[],
- *   sameStory: MovieSummary[], moreAnime: MovieSummary[]}} related  sameStory and moreAnime are filled for anime.
+ *   shows: MovieSummary[], sameStory: MovieSummary[], moreAnime: MovieSummary[]}} related  sameStory and moreAnime are filled
+ *   for anime; shows are the TV shows related to a movie or a show.
  *
  * @typedef {object} Profile
  * @property {string|null} displayName
@@ -44,9 +45,9 @@
  * @property {number} likes
  * @property {number} dislikes
  * @property {number} watchlist
- * @property {{movies: number, anime: number}} sectionLikes  How many likes count in each section.
+ * @property {{movies: number, tv: number, anime: number}} sectionLikes  How many likes count in each section.
  *
- * @typedef {'movies'|'anime'} SectionKey  Leave it out for movies.
+ * @typedef {'movies'|'tv'|'anime'} SectionKey  Leave it out for movies.
  *
  * @typedef {object} FeedRow
  * @property {string} key

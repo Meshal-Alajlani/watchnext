@@ -13,6 +13,7 @@ if (PHP_SAPI !== 'cli') {               // this file must never be run from a br
 
 const JOBS = [                          // command => days between two runs
     'build_new_anime.php' => 7,         // new anime, and which TVmaze show each one is
+    'build_tv.php' => 7,                // new TV shows, and what they go with
     'refresh_seasons.php' => 1,         // seasons and next episodes
     'refresh_ratings.php' => 1,         // IMDb ratings
     'borrow_posters.php' => 7,          // posters from Wikipedia, for titles that have none

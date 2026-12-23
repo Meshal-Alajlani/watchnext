@@ -95,7 +95,7 @@ export function ProfilePage() {
 
       <Group
         title="Viewing"
-        footnote="Hides movies rated R, NC-17 and TV-MA from your home page, movie pages, genres and search."
+        footnote="Hides movies, shows and anime rated R, NC-17 and TV-MA everywhere on the site."
       >
         <div className={styles.item}>
           <span className={`${styles.itemIcon} ${styles.mature}`}>

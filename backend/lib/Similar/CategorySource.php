@@ -14,8 +14,12 @@ final class CategorySource implements SimilaritySource
         . '|controvers|pandemic|postponed|suspended|language|films set in (the )?\d|censored|motion capture'
         . '|StageCraft|filmed|^\d{4} films$|^\d{4}$/i';
 
-    /** @param string $alsoNoise  more categories to leave out, as a regular expression */
-    public function __construct(private WikipediaCategories $categories, private string $alsoNoise = '/^$/')
+    /**
+     * @param string $alsoNoise  more categories to leave out, as a regular expression
+     * @param string $alsoSame   words to take out of a category, as a regular expression, so that categories
+     *                           that only differ in them count as the same subject
+     */
+    public function __construct(private WikipediaCategories $categories, private string $alsoNoise = '/^$/', private string $alsoSame = '/^$/')
     {
     }
 
@@ -28,40 +32,34 @@ final class CategorySource implements SimilaritySource
                 $filmsByTag[$tag][] = $id;
             }
         }
-        $total = count($tags);
-        $weight = [];                          // squared, because both films of a pair have the tag
-        foreach ($filmsByTag as $tag => $ids) {
-            $count = count($ids);
-            if ($count > 1 && $count < $total * self::TOO_COMMON) {
-                $weight[$tag] = log($total / $count) ** 2;
-            }
-        }
-        $length = [];
-        foreach ($tags as $id => $list) {
-            $length[$id] = sqrt(array_sum(array_intersect_key($weight, array_flip($list)))) ?: 1.0;
-        }
+        $weights = self::weights($filmsByTag, count($tags));
+        $lengths = array_map(static fn(array $list): float =>
+            sqrt(array_sum(array_intersect_key($weights, array_flip($list)))) ?: 1.0, $tags);
 
         // Only films that share a tag are ever compared, instead of every film with every other one.
         $links = [];
         foreach ($tags as $id => $list) {
             $shared = [];
-            foreach ($list as $tag) {
-                $value = $weight[$tag] ?? null;
-                if ($value !== null) {
-                    foreach ($filmsByTag[$tag] as $other) {
-                        $shared[$other] = ($shared[$other] ?? 0.0) + $value;
-                    }
+            foreach (array_filter($list, static fn(string $tag): bool => isset($weights[$tag])) as $tag) {
+                foreach ($filmsByTag[$tag] as $other) {
+                    $shared[$other] = ($shared[$other] ?? 0.0) + $weights[$tag];
                 }
             }
             unset($shared[$id]);
             foreach ($shared as $other => &$score) {
-                $score /= $length[$id] * $length[$other];
+                $score /= $lengths[$id] * $lengths[$other];
             }
             unset($score);
-            arsort($shared);
-            $links[$id] = array_slice($shared, 0, self::KEEP, true);
+            $links[$id] = ScoreList::best($shared, self::KEEP);
         }
         return $links;
+    }
+
+    /** How much each tag says; tags that say nothing are left out. Squared, because both films of a pair have the tag. */
+    private static function weights(array $filmsByTag, int $total): array
+    {
+        $useful = array_filter($filmsByTag, static fn(array $films): bool => count($films) > 1 && count($films) < $total * self::TOO_COMMON);
+        return array_map(static fn(array $films): float => log($total / count($films)) ** 2, $useful);
     }
 
     /** @return array<string, list<string>> film => the categories that describe it */
@@ -74,7 +72,7 @@ final class CategorySource implements SimilaritySource
             foreach ($all[$film['page']] ?? [] as $category) {
                 if (!preg_match(self::NOISE, $category) && !preg_match($this->alsoNoise, $category)) {
                     // "2026 horror thriller films" and "2019 horror thriller films" are the same subject.
-                    $list[preg_replace(['/^\d{4}s? /', '/^(American|British) /'], '', $category)] = true;
+                    $list[preg_replace(['/^\d{4}s? /', '/^(American|British) /', $this->alsoSame], '', $category)] = true;
                 }
             }
             if ($list) {

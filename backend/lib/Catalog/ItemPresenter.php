@@ -28,16 +28,24 @@ final class ItemPresenter
         ];
     }
 
+    // What the big top card of a page shows besides the short form.
+    public static function teaser(array $row): array
+    {
+        return [
+            'plot' => $row['plot'],
+            'runtime' => $row['runtime'],
+            'imdbRating' => $row['imdb_rating'] === null ? null : (float) $row['imdb_rating'],
+        ];
+    }
+
     // The full form, for the movie page.
     public static function details(array $row): array
     {
         $omdb = self::omdb($row);
         $id = $row['id'];
         $isImdb = str_starts_with($id, 'tt');
-        return self::summary($row) + [
+        return self::summary($row) + self::teaser($row) + [
             'genres' => self::genres($omdb['Genre'] ?? null, $row['genres']),
-            'plot' => $row['plot'],
-            'runtime' => $row['runtime'],
             'released' => self::value($omdb['Released'] ?? null),
             'directors' => self::split($row['director'], '|'),
             'writers' => self::split($omdb['Writer'] ?? null, ','),
@@ -45,7 +53,6 @@ final class ItemPresenter
             'language' => self::value($omdb['Language'] ?? null),
             'country' => self::value($omdb['Country'] ?? null),
             'awards' => self::value($omdb['Awards'] ?? null),
-            'imdbRating' => $row['imdb_rating'] === null ? null : (float) $row['imdb_rating'],
             'series' => self::split($row['series'], '|'),
             'imdbUrl' => $isImdb ? "https://www.imdb.com/title/$id/" : null,
             'parentsGuideUrl' => $isImdb ? "https://www.imdb.com/title/$id/parentalguide" : null,

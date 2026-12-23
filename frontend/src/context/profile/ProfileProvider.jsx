@@ -6,7 +6,7 @@ import { ProfileContext } from './ProfileContext.js';
 const EMPTY = { profile: null, error: null };
 
 export function ProfileProvider({ children }) {
-  const { api } = useServices();
+  const { api, cache } = useServices();
   const { user } = useAuth();
   const userId = user?.id ?? null;
   const [loaded, setLoaded] = useState({ userId: null, profile: null, error: null });
@@ -27,10 +27,11 @@ export function ProfileProvider({ children }) {
   const update = useCallback(
     async (changes) => {
       const profile = await api.updateProfile(changes);
+      if ('hideMature' in changes) cache.clear(); // every page may show other titles now
       setLoaded({ userId, profile, error: null });
       return profile;
     },
-    [api, userId],
+    [api, cache, userId],
   );
 
   // Reloads the counts in the background; the old values stay on screen meanwhile.

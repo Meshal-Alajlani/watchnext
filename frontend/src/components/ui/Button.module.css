@@ -70,8 +70,6 @@
   background: var(--glass-bg);
   border-color: var(--glass-border);
   color: var(--color-text);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
 }
 
 .secondary:hover {

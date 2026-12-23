@@ -3,9 +3,9 @@ import { createContext, useContext } from 'react';
 export const LibraryContext = createContext(null);
 
 /**
- * The user's thumbs and watchlist choices, shared by every card and page:
- * `stateOf(item)`, `setRating(item, rating, previous)`, `setInWatchlist(item, inWatchlist)`.
- * Most components should use the useItemActions hook instead.
+ * The user's thumbs and watchlist choices: `store` (a LibraryStore), `setRating(item, rating, previous)` and
+ * `setInWatchlist(item, inWatchlist)`. It stays the same object while the choices change.
+ * Components use useItemActions for one item, or useStateOf to filter a list.
  */
 export function useLibrary() {
   const library = useContext(LibraryContext);

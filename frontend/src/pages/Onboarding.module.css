@@ -42,9 +42,7 @@
   height: 30px;
   border: 1px solid var(--glass-border);
   border-radius: 50%;
-  background: var(--glass-bg-strong);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
+  background: var(--glass-bg-solid);
   transition:
     background-color var(--duration-fast) var(--ease-out),
     transform var(--duration-fast) var(--ease-out);
@@ -108,7 +106,6 @@
   border-radius: var(--radius-pill);
   background: var(--glass-bg-strong);
   backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
   box-shadow: var(--shadow-lg);
 }
 

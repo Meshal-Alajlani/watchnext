@@ -1,4 +1,4 @@
-// Texts about an anime's seasons. `seasons` is the Seasons object of the API (see MovieApi.js), or null.
+// Texts about the seasons of a show or an anime. `seasons` is the Seasons object of the API (see MovieApi.js), or null.
 
 const AIRING_DAYS = 14; // the next episode is this close: the season is running right now
 const COUNTDOWN_DAYS = 60;

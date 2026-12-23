@@ -43,11 +43,13 @@
 | MovieLens 32M (GroupLens) | Training the model, popularity counts | Research and non-commercial use, with citation |
 | Wikidata | Director, film series, sequel order, list of new films | CC0 (public domain) |
 | Wikipedia categories | What a new film is about | CC BY-SA |
+| Wikipedia articles | What a film or show is about, from the words that are used | CC BY-SA |
 | Wikipedia clickstream | Which films readers open together | CC0 (public domain) |
 | User Animelist Dataset (Ramazan Turan, Kaggle) | Training the anime model, titles and scores | CC BY-NC 4.0 |
 | anime-lists (Fribb) | Matching MyAnimeList ids to IMDb ids | Public GitHub project, credited |
 | IMDb ratings file | The rating of every title, once a day, so ratings don't wait for OMDb's 1,000 calls a day | Free for personal use, credited |
-| TVmaze API | Seasons and episode dates of anime series, new series, spare posters and summaries | CC BY-SA, credited with a link |
+| Amazon Reviews 2023 (McAuley Lab, UC San Diego) | Which shows were liked by the people who liked a movie. Only counts are kept | Public research data, credited |
+| TVmaze API | The list of TV shows, seasons and episode dates, new anime series, spare posters and summaries | CC BY-SA, credited with a link |
 | OMDb API (current choice) | Poster, plot, age rating (PG-13, R), runtime, director, writer, actors, IMDb rating | Free key, 1,000 requests a day |
 | IMDb Parents Guide | Link only (no data copied) | Link |
 
@@ -76,6 +78,20 @@
 - The data ends in September 2025. `build_new_anime.php` adds newer series and films and links them by their Wikipedia categories. In a test on 300 known anime, 19% of its top 10 were also in the model's own list, against 11% for simply the most popular anime. So these picks are rougher than the model's, and they have their own row.
 - To take the whole section out: `php scripts/import_anime.php --remove`. The movie side is not affected.
 
+### TV shows
+- MovieLens has films only, so the movie model can't recommend shows. The TV section has no model. Each movie and each show has one finished list of 40 shows (method `tv_similar`), made by `build_tv.php` once a week.
+- About 5,750 shows: on TVmaze, 3,000 or more votes on IMDb, and not an anime.
+- **Who liked both.** `tools/tv_viewers` counts in public Amazon reviews how many people liked a movie and a show, compared with how popular both are. It runs once, on a server, and leaves one file (`tv_viewers.csv`).
+- **New shows borrow.** The reviews end in September 2023. A newer show gets the viewers of the 30 known shows it is most like (`ShowLikeness`: the words of their Wikipedia articles, Wikipedia subjects, what readers open together, genres, years, language and country). The more viewers a show has of its own, the less it borrows. New films borrow in the same way from the films they are linked to.
+- **What it is about counts too.** `ArticleSource` compares the Wikipedia articles of films and shows, plus the shows' TVmaze descriptions, and a rare word they share ("profiler") says more than a common one ("detective"). A match also counts more when it is one of the few close ones a show has. That is how Mindhunter and Manhunt find each other, although nobody reviewed Mindhunter on Amazon. Tuned and checked with lists of what fans of 39 shows and 20 films would expect: about a third of those titles are now in the first 14, up from a fifth.
+- **Spin-offs.** Shows that readers of a film's Wikipedia page go on to come first: The Batman leads to The Penguin, Dune to Dune: Prophecy.
+- **Fitting.** A show of the same genres counts up to 3 times as much, and one from the same years up to 1.5 times. Without that, every list had the same few shows that everybody likes.
+- **Fair to all.** Amazon's own shows are far too common in Amazon's reviews. A show with many more likes than its IMDb votes suggest counts less.
+- The other way round is on purpose: movies you like fill the TV page at first, but shows you like never change your movie picks.
+- `ShowMatcher` puts the lists together. Each other job has its own class, with its weights as named constants: `Audience` (how big a show's audience is and how far its reviews can be trusted), `BorrowedViewers` (who borrows from whom), `ShowLikeness` (what a show is about) and `ScoreList` (adding up and sorting lists).
+- Wikipedia: `WikipediaPages` asks and `PageCache` remembers, for both `WikipediaCategories` and `WikipediaArticles`. `ArticleText` picks the useful parts of an article.
+- To take the section out: `php scripts/build_tv.php --remove`.
+
 ## 6. Recommendation rows on the home page
 - "Picked for you": weighted sum of neighbour scores over all liked movies (shown at 5 or more likes).
 - "New releases for you": recent films from the `new_films` links, best match first (`NewReleaseRecommender` keeps only the recent films of another recommender). In the first half of a year it includes last year's films.
@@ -85,6 +101,8 @@
 - "More from <director>": other films by the same director.
 - "Popular": for new users with no likes.
 - Rows on the anime page: "More from the stories you love", "Picked for you", "Because you liked X", "Anime films for you", "New anime for you" (this year's), "Short series for you" (2 to 13 episodes), "Hidden gems for you" and "Popular with anime fans". "New seasons of anime you like" is different from all other rows: it shows the liked shows themselves (`NewSeasonRecommender`).
+- Rows on the TV page: "Picked for you", up to four rows "Because you liked X and Y", new seasons of shows you like, new shows, short series, and "Popular shows". `TasteGroups` puts likes together that lead to the same shows, so each row is about one taste.
+- On the TV page your own liked shows come first, then the movies you liked. An older like counts less, so the movies fade as you like more shows (`Taste`).
 - Each page is a `Section`: which likes count, which titles belong to it, its genres, its `RowRule` objects and the order of the rows. `HomeFeed` builds any section, and `Sections` is the one place that defines them.
 - Movies already rated (liked or disliked) are never recommended. With Hide 18+ on, movies rated R, NC-17 and TV-MA are left out everywhere.
 
@@ -93,8 +111,9 @@
 - `items`: IMDb id, kind (movie or tv), title, year, genres, director, series, popularity, plus cached metadata (age_rating, poster_url, plot, runtime, imdb_rating, actors, full JSON, fetched time).
 - `ratings`: user, item, liked (1 or 0), rated_at.
 - `watchlist`: user, item, added_at.
-- `item_neighbors`: item, neighbour, method (ease, new_films, next_in_series, same_director, anime_ease, anime_series, new_anime, new_anime_series), score.
-- `anime_airing`: which TVmaze show an anime series is, whether it has ended, its next episode, and when we last read it.
+- `item_neighbors`: item, neighbour, method (ease, new_films, next_in_series, same_director, anime_ease, anime_series, new_anime, new_anime_series, tv_similar), score.
+- `shows`: one row per TV show: genres and number of IMDb votes.
+- `anime_airing`: which TVmaze show an anime series or TV show is, whether it has ended, its next episode, and when we last read it.
 - `anime_seasons`: every season of those series with its first and last day. Seasons announced without a date have none.
 - `anime`: one row per anime title: format, other title, episodes, genres, score, popularity and rank. A film can be in both sections, like Spirited Away.
 
@@ -106,7 +125,7 @@ Open to everyone (signed-in users also get their thumbs and watchlist state on e
 
 Sign-in required (Firebase ID token in `Authorization: Bearer`, verified in PHP against Google's public keys):
 - `GET /me`, `PATCH /me` (`hideMature`, `displayName`), `DELETE /me`.
-- `GET /me/recommendations?section=` returns the rows of the home page (`movies`, the default) or the anime page (`anime`).
+- `GET /me/recommendations?section=` returns the rows of the home page (`movies`, the default), the TV page (`tv`) or the anime page (`anime`).
 - `GET /me/picks?section=&offset=&limit=` returns all of the model's picks, best match first ("See all picks").
 - `GET /me/ratings`, `PUT /me/ratings/{id}` with `{"liked": true|false}`, `DELETE /me/ratings/{id}`.
 - `GET /me/watchlist`, `PUT /me/watchlist/{id}`, `DELETE /me/watchlist/{id}`.
@@ -118,11 +137,22 @@ A script pre-fills the cache for the most popular movies, within the 1,000 calls
 - Adapter: one `CatalogProvider` interface with `details()` and `search()`. `OmdbProvider` today. A `TmdbProvider` or `TvmazeProvider` would be one new class with no changes elsewhere.
 - Decorator (backend): `CachedCatalog` wraps any provider and stores answers in MySQL.
 - Decorator (recommendations): `NewReleaseRecommender` wraps any `Recommender` and keeps only recent films.
-- Decorator (recommendations): `AnimeFilter` wraps any `Recommender` and keeps one kind of anime, such as films or short series.
-- Factory: `Sections` builds the movie and the anime section. A new section is one new method there and one entry in `domain/sections.js`.
-- Strategy: `RowRule` (`PersonalRow`, `BecauseRows`, `DirectorRows`, `PopularRow`), the `Recommender` interface (`NeighborRecommender` for the model and the rules, `PopularityRecommender`), and `SimilaritySource` (`CategorySource`, `ClickSource`) for finding films similar to new ones.
+- Decorator (recommendations): `FilteredRecommender` wraps any `Recommender` and keeps one kind of title, such as anime films or short series.
+- Observer (frontend): `LibraryStore` holds likes and the watchlist, and each card listens to its own title only. A like redraws one card and not the page.
+- Factory: `Sections` builds the movie, the TV and the anime section. A new section is one new method there and one entry in `domain/sections.js`.
+- Strategy: `RowRule` (`PersonalRow`, `BecauseRows`, `TasteRows`, `DirectorRows`, `PopularRow`), the `Recommender` interface (`NeighborRecommender` for the model and the rules, `PopularityRecommender`), and `SimilaritySource` (`CategorySource`, `ClickSource`, `ArticleSource`) for what belongs together without anyone's ratings. `ShowLikeness` and `SimilarityMixer` only know the interface, so a source can be swapped.
 - Program to an interface: React pages use `AuthService` and `MovieApi`, never Firebase or `fetch` directly. `createServices.js` is the one composition root, and the services reach pages through React context (dependency injection).
 - One shared item shape in React, so movies and TV shows use the same components.
+
+### Going back and speed
+- Every question to the API has a name in `queries.js`. `QueryCache` keeps the answers under that name, so two pages that need the same thing ask once. It doesn't know about pages or React.
+- `PageMemory` remembers how each page was left: how far down, how far each row was moved, which top pick was shown. The place in the browser's history is the key, so it's right when the same page was opened twice. It's saved in the tab's storage when the tab goes to the background, because phones close tabs there.
+- Going back shows the kept answer, whatever its age, so the page is as long as it was and `usePageScroll` can return to the same spot. If the page is still too short, `returnTo` waits until it's long enough. Only real scrolling stops it, not a touch.
+- A new visit to a page uses an answer for five minutes. Rating or saving something makes the picks, the ratings and the watchlist old.
+- `DeviceMemory` keeps the last picks and who was signed in for the next visit, so the site opens with something to look at while the sign-in is checked. Signing out empties it. The server still checks every request.
+- The API sends each answer compressed and in one piece with its length (`Http::json`). In two pieces, the second one costs another trip to the visitor.
+- A title that has a poster and a plot is answered right away. OMDb is asked after the answer was sent (`CachedCatalog::fetchPostponed`), for the next visit.
+- Google's sign-in window is only prepared on the sign-in page. On phones it used to hold up the first request of every visit.
 
 ## 10. Status (December 2026)
 - Done: data pipeline and EASE model in Colab, PHP REST API with MySQL on alwaysdata (https://watchnext.alwaysdata.net), Firebase Authentication (email and Google), React frontend on GitHub Pages (https://meshal-alajlani.github.io/watchnext/).

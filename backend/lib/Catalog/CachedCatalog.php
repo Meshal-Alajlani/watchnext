@@ -7,6 +7,7 @@ final class CachedCatalog implements CatalogProvider
 {
     public bool $providerUnavailable = false;    // set when the provider failed during this request
     private int $fetched = 0;
+    private array $postponed = [];               // ids to ask the provider about after the answer was sent
 
     public function __construct(
         private PDO $db,
@@ -20,99 +21,143 @@ final class CachedCatalog implements CatalogProvider
         return (bool) preg_match('/^tt\d{7,10}$/', $id);
     }
 
-    /**
-     * Rows of the items table, keyed by id, in the order given. Unknown ids are left out.
-     * With $withDetails, items not fetched yet are fetched from the provider (in parallel) and saved first.
-     */
-    public function details(array $ids, bool $withDetails = true): array
+    // Each of these three gives rows of the items table, keyed by id, in the order given. Unknown ids are left out.
+
+    /** Only what is saved already. */
+    public function saved(array $ids): array
+    {
+        return $this->rows($ids, static fn(?array $row): bool => false);
+    }
+
+    /** Enough to show a card. A title that has its poster is ready, so most pages don't wait for the provider at all. */
+    public function cards(array $ids): array
+    {
+        return $this->rows($ids, static fn(?array $row): bool => ($row['poster_url'] ?? null) === null);
+    }
+
+    /** Everything about each title, age rating included. */
+    public function details(array $ids): array
+    {
+        return $this->rows($ids, static fn(?array $row): bool => true);
+    }
+
+    /** One title for its own page. With a poster and a plot there is enough to show, so the visitor doesn't wait for the rest. */
+    public function item(string $id): ?array
+    {
+        $row = $this->saved([$id])[$id] ?? null;
+        if (!isset($row['poster_url'], $row['plot'])) {
+            return $this->details([$id])[$id] ?? null;
+        }
+        if ($row['details_fetched_at'] === null) {
+            $this->postponed[] = $id;
+        }
+        return $row;
+    }
+
+    /** Gets what item() left out, for the next visit. Runs after the answer was sent. */
+    public function fetchPostponed(): void
+    {
+        $this->fetch($this->postponed);
+    }
+
+    /** Our own catalog first. If that finds few, OMDb's search fills the rest. */
+    public function search(string $query, int $limit = 12): array
+    {
+        $query = trim($query);
+        $ids = $this->findSaved($query, $limit);
+        if (count($ids) < $limit && mb_strlen($query) >= 3 && !$this->providerUnavailable) {
+            $ids = [...$ids, ...$this->findNew($query, $ids, $limit - count($ids))];
+        }
+        return $this->cards($ids);
+    }
+
+    // The movies, shows and anime we recommend, by any of their titles, so "Shingeki no Kyojin" finds Attack on Titan.
+    // The closest titles come first, then the most popular. The sections take turns, so none pushes the others out.
+    // The names are looked up first. The title index also holds what the matches are sorted by, so the big rows are
+    // only opened for the few that are shown.
+    /** @return list<string> ids */
+    private function findSaved(string $query, int $limit): array
+    {
+        $escaped = addcslashes($query, '%_\\');
+        $stmt = $this->db->prepare(
+            'SELECT found.id FROM (
+                 SELECT i.id, i.year,
+                        CASE WHEN i.in_model = 1 THEN 1 WHEN s.item_id IS NOT NULL THEN 2 WHEN a.item_id IS NOT NULL THEN 3 ELSE 4 END AS section,
+                        IF(i.in_model = 1, i.popularity, COALESCE(s.popularity, a.popularity, i.popularity)) AS popularity,
+                        CASE WHEN i.title = ? OR a.other_title = ? THEN 1
+                             WHEN i.title LIKE ? OR a.other_title LIKE ? THEN 2 ELSE 3 END AS closeness
+                 FROM (SELECT id, title, year, in_model, popularity FROM items WHERE title LIKE ?
+                       UNION
+                       SELECT m.id, m.title, m.year, m.in_model, m.popularity
+                       FROM anime n JOIN items m ON m.id = n.item_id WHERE n.other_title LIKE ?) i
+                 LEFT JOIN shows s ON s.item_id = i.id LEFT JOIN anime a ON a.item_id = i.id
+             ) found
+             ORDER BY closeness, section = 4,
+                      ROW_NUMBER() OVER (PARTITION BY closeness, section ORDER BY popularity DESC, year DESC, id),
+                      section
+             LIMIT ' . $limit
+        );
+        $stmt->execute([$query, $query, "$escaped%", "$escaped%", "%$escaped%", "%$escaped%"]);
+        return $stmt->fetchAll(PDO::FETCH_COLUMN);
+    }
+
+    /** Asks the provider, and saves what it finds. @param list<string> $known  ids we have already  @return list<string> ids */
+    private function findNew(string $query, array $known, int $limit): array
+    {
+        try {
+            $found = $this->provider->search($query);
+        } catch (CatalogUnavailable) {
+            $this->providerUnavailable = true;
+            return [];
+        }
+        $found = array_column($found, null, 'id');
+        $new = array_slice(array_filter(array_diff_key($found, array_flip($known)),
+            static fn(array $title): bool => self::isValidId($title['id'])), 0, $limit);
+        $insert = $this->db->prepare('INSERT IGNORE INTO items (id, kind, title, year, poster_url) VALUES (?, ?, ?, ?, ?)');
+        foreach ($new as $title) {
+            $insert->execute([$title['id'], $title['kind'], mb_substr($title['title'], 0, 255), $title['year'], $title['poster_url']]);
+        }
+        return array_keys($new);
+    }
+
+    /** @param callable(?array): bool $worthAsking  for titles the provider was never asked about: ask now, or show what we have? */
+    private function rows(array $ids, callable $worthAsking): array
     {
         $ids = array_values(array_unique(array_filter($ids, 'is_string')));
         if (!$ids) {
             return [];
         }
         $rows = $this->load($ids);
-        if ($withDetails && !$this->providerUnavailable) {
-            $missing = array_values(array_filter($ids, fn(string $id) => ($rows[$id]['details_fetched_at'] ?? null) === null));
-            $missing = array_slice($missing, 0, max(0, $this->maxFetchPerRequest - $this->fetched));
-            if ($missing) {
-                $this->fetched += count($missing);
-                try {
-                    $found = $this->provider->details($missing);
-                } catch (CatalogUnavailable) {
-                    $this->providerUnavailable = true;
-                    $found = [];
-                }
-                foreach ($found as $id => $fields) {
-                    if ($fields === null) {
-                        $this->markNotFound($id);
-                    } else {
-                        $this->save($id, $fields);
-                    }
-                }
-                if ($found) {
-                    $rows = $this->load($ids);
-                }
-            }
+        $missing = array_filter($ids, static fn(string $id): bool =>
+            ($rows[$id]['details_fetched_at'] ?? null) === null && $worthAsking($rows[$id] ?? null));
+        if ($missing && $this->fetch(array_values($missing))) {
+            $rows = $this->load($ids);
         }
-        $ordered = [];
-        foreach ($ids as $id) {
-            if (isset($rows[$id])) {
-                $ordered[$id] = $rows[$id];
-            }
-        }
-        return $ordered;
+        return array_intersect_key(array_replace(array_flip($ids), $rows), $rows);   // in the order asked for
     }
 
-    public function item(string $id): ?array
+    /** Asks the provider about these titles, all at the same time, and saves the answers. @return bool  whether anything is new */
+    private function fetch(array $ids): bool
     {
-        return $this->details([$id])[$id] ?? null;
-    }
-
-    // Our own catalog first: the movies and anime the models know, by any of their titles, so "Shingeki no Kyojin"
-    // finds Attack on Titan. The closest titles come first, then the most popular. Movies and anime take turns,
-    // so neither pushes the other out. If that finds few, OMDb's search fills the rest.
-    public function search(string $query, int $limit = 12): array
-    {
-        $query = trim($query);
-        $escaped = addcslashes($query, '%_\\');
-        $stmt = $this->db->prepare(
-            'SELECT found.id FROM (
-                 SELECT i.id, i.year, i.in_model = 0 AND a.item_id IS NOT NULL AS is_anime,
-                        i.in_model = 0 AND a.item_id IS NULL AS is_unknown,
-                        IF(i.in_model = 1, i.popularity, COALESCE(a.popularity, i.popularity)) AS popularity,
-                        CASE WHEN i.title = ? OR a.other_title = ? THEN 1
-                             WHEN i.title LIKE ? OR a.other_title LIKE ? THEN 2 ELSE 3 END AS closeness
-                 FROM items i LEFT JOIN anime a ON a.item_id = i.id
-                 WHERE i.title LIKE ? OR a.other_title LIKE ?
-             ) found
-             ORDER BY closeness, is_unknown,
-                      ROW_NUMBER() OVER (PARTITION BY closeness, is_unknown, is_anime ORDER BY popularity DESC, year DESC, id),
-                      is_anime
-             LIMIT ' . $limit
-        );
-        $stmt->execute([$query, $query, "$escaped%", "$escaped%", "%$escaped%", "%$escaped%"]);
-        $ids = $stmt->fetchAll(PDO::FETCH_COLUMN);
-
-        if (count($ids) < $limit && mb_strlen($query) >= 3 && !$this->providerUnavailable) {
-            try {
-                $more = $this->provider->search($query);
-            } catch (CatalogUnavailable) {
-                $this->providerUnavailable = true;
-                $more = [];
-            }
-            $insert = $this->db->prepare('INSERT IGNORE INTO items (id, kind, title, year, poster_url) VALUES (?, ?, ?, ?, ?)');
-            foreach ($more as $r) {
-                if (count($ids) >= $limit) {
-                    break;
-                }
-                if (!self::isValidId($r['id']) || in_array($r['id'], $ids, true)) {
-                    continue;
-                }
-                $insert->execute([$r['id'], $r['kind'], mb_substr($r['title'], 0, 255), $r['year'], $r['poster_url']]);
-                $ids[] = $r['id'];
+        $ids = array_slice($ids, 0, max(0, $this->maxFetchPerRequest - $this->fetched));
+        if (!$ids || $this->providerUnavailable) {
+            return false;
+        }
+        $this->fetched += count($ids);
+        try {
+            $found = $this->provider->details($ids);
+        } catch (CatalogUnavailable) {
+            $this->providerUnavailable = true;
+            return false;
+        }
+        foreach ($found as $id => $fields) {
+            if ($fields === null) {
+                $this->markNotFound($id);
+            } else {
+                $this->save($id, $fields);
             }
         }
-        return $this->details($ids);
+        return $found !== [];
     }
 
     private function load(array $ids): array

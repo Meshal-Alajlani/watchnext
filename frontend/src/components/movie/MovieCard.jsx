@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Link } from 'react-router';
 import { useItemActions } from '../../context/library/useItemActions.js';
 import { summaryLine } from '../../domain/format.js';
@@ -6,8 +7,11 @@ import styles from './MovieCard.module.css';
 import { Poster } from './Poster.jsx';
 import { RateButtons } from './RateButtons.jsx';
 
-/** A poster card with quick like, dislike and watchlist buttons. note: 'because' adds why it was picked, or null. */
-export function MovieCard({ item, note = null }) {
+/**
+ * A poster card with quick like, dislike and watchlist buttons. note: 'because' adds why it was picked, or null.
+ * memo: when a page redraws, cards that show the same item stay as they are.
+ */
+export const MovieCard = memo(function MovieCard({ item, note = null }) {
   const actions = useItemActions(item);
   const label = item.year ? `${item.title} (${item.year})` : item.title;
 
@@ -52,4 +56,4 @@ export function MovieCard({ item, note = null }) {
       </div>
     </article>
   );
-}
+});

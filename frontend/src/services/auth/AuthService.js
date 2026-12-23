@@ -16,6 +16,7 @@
  *   A short-lived ID token for the API, or null when signed out.
  * @property {(email: string, password: string) => Promise<void>} signIn
  * @property {(name: string, email: string, password: string) => Promise<void>} signUp
+ * @property {() => void} prepareGoogle  Call it when the sign-in page opens.
  * @property {() => Promise<void>} signInWithGoogle
  * @property {(email: string) => Promise<void>} sendPasswordReset
  * @property {() => Promise<void>} signOut

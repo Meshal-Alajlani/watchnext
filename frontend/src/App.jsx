@@ -2,7 +2,6 @@ import { Navigate, Route, Routes } from 'react-router';
 import { RequireAuth } from './components/auth/RequireAuth.jsx';
 import { Layout } from './components/layout/Layout.jsx';
 import { SECTIONS } from './domain/sections.js';
-import { AnimePage } from './pages/AnimePage.jsx';
 import { HomePage } from './pages/home/HomePage.jsx';
 import { LoginPage } from './pages/LoginPage.jsx';
 import { MoviePage } from './pages/movie/MoviePage.jsx';
@@ -12,6 +11,7 @@ import { PicksPage } from './pages/PicksPage.jsx';
 import { ProfilePage } from './pages/ProfilePage.jsx';
 import { RatingsPage } from './pages/RatingsPage.jsx';
 import { SearchPage } from './pages/SearchPage.jsx';
+import { SectionPage } from './pages/SectionPage.jsx';
 import { WatchlistPage } from './pages/WatchlistPage.jsx';
 
 /** Every page of the site and its address. Pages inside <RequireAuth> need sign-in. */
@@ -20,14 +20,17 @@ export function App() {
     <Routes>
       <Route element={<Layout />}>
         <Route index element={<HomePage />} />
-        <Route path="anime" element={<AnimePage />} />
+        {/* The keys give each section its own page state (chosen genre, pages loaded). */}
+        <Route path="tv" element={<SectionPage key="tv" section={SECTIONS.tv} />} />
+        <Route path="anime" element={<SectionPage key="anime" section={SECTIONS.anime} />} />
         <Route path="search" element={<SearchPage />} />
         <Route path="movie/:id" element={<MoviePage />} />
         <Route path="login" element={<LoginPage />} />
         <Route element={<RequireAuth />}>
-          {/* The keys give each section its own page state (chosen genre, pages loaded). */}
           <Route path="start" element={<OnboardingPage key="movies" section={SECTIONS.movies} />} />
           <Route path="picks" element={<PicksPage key="movies" section={SECTIONS.movies} />} />
+          <Route path="tv/start" element={<OnboardingPage key="tv" section={SECTIONS.tv} />} />
+          <Route path="tv/picks" element={<PicksPage key="tv" section={SECTIONS.tv} />} />
           <Route path="anime/start" element={<OnboardingPage key="anime" section={SECTIONS.anime} />} />
           <Route path="anime/picks" element={<PicksPage key="anime" section={SECTIONS.anime} />} />
           <Route path="watchlist" element={<WatchlistPage />} />

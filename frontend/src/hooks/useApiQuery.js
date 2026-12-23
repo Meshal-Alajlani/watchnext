@@ -1,43 +1,59 @@
 import { useEffect, useRef, useState } from 'react';
+import { useNavigationType } from 'react-router';
 import { useServices } from '../context/services/ServicesContext.js';
 
-/**
- * Loads data from the MovieApi and tracks loading and error state.
- *
- *   const movie = useApiQuery((api, signal) => api.movie(id, { signal }), [id]);
- *
- * `deps` decide when to load again, like useEffect. An older request is cancelled when a
- * newer one starts, so a slow answer can never overwrite fresh data.
- * Pass `{ enabled: false }` to wait, for example until a search box has enough letters.
- */
-export function useApiQuery(load, deps, { enabled = true } = {}) {
-  const { api } = useServices();
-  const loadRef = useRef(load);
-  const [version, setVersion] = useState(0);
-  const [result, setResult] = useState({ key: null, data: undefined, error: null });
-  const key = enabled ? `${JSON.stringify(deps)}#${version}` : null;
+const EMPTY = { data: undefined, error: null, old: false, lastVisit: false };
 
+/**
+ * Loads one of the `queries` and tracks loading and error state.
+ *
+ *   const movie = useApiQuery(queries.title(id));
+ *
+ * Going back shows the answer the page had, at once and complete, so the page is as long as it was. A new visit uses
+ * a kept answer only while it's fresh. What is on screen stays until the question changes, so nothing moves by itself.
+ * Only an answer from the last visit is replaced as soon as the new one is here.
+ * enabled: false waits, for example until a search box has enough letters.
+ * refreshOnReturn: after going back, quietly ask again if something changed. For lists the user adds to elsewhere.
+ */
+export function useApiQuery({ key, ask }, { enabled = true, refreshOnReturn = false } = {}) {
+  const { api, cache } = useServices();
+  const returning = useNavigationType() === 'POP';
+  const id = enabled ? JSON.stringify(key) : null;
+  const [saved, setSaved] = useState({ id: null, ...EMPTY });
+
+  let current = saved;
+  if (saved.id !== id) {
+    const kept = enabled ? cache.kept(key) : null;
+    const usable = kept && (returning || !kept.old || kept.lastVisit);
+    current = { id, ...EMPTY, ...(usable ? kept : null) };
+    setSaved(current); // during this same render, so a kept answer is there in the first picture
+  }
+
+  const latest = useRef({ key, ask });
   useEffect(() => {
-    loadRef.current = load;
+    latest.current = { key, ask };
   });
 
-  useEffect(() => {
-    if (key === null) return undefined;
-    const controller = new AbortController();
-    loadRef.current(api, controller.signal).then(
-      (data) => setResult({ key, data, error: null }),
-      (error) => {
-        if (error?.name !== 'AbortError') setResult({ key, data: undefined, error });
-      },
-    );
-    return () => controller.abort();
-  }, [api, key]);
+  const loading = enabled && current.data === undefined && !current.error;
+  const refreshing = current.lastVisit || (refreshOnReturn && current.old);
 
-  const isCurrent = result.key === key;
+  useEffect(() => {
+    if (!loading && !refreshing) return undefined;
+    let wanted = true;
+    const { key: asked, ask: question } = latest.current;
+    cache.load(asked, () => question(api)).then(
+      (data) => wanted && setSaved({ id, ...EMPTY, data }),
+      (error) => wanted && setSaved((before) => ({ ...EMPTY, id, data: before.data, error: before.data === undefined ? error : null })),
+    );
+    return () => {
+      wanted = false;
+    };
+  }, [api, cache, id, loading, refreshing]);
+
   return {
-    data: isCurrent ? result.data : undefined,
-    error: isCurrent ? result.error : null,
-    loading: enabled && !isCurrent,
-    reload: () => setVersion((v) => v + 1),
+    data: current.data,
+    error: current.error,
+    loading,
+    reload: () => setSaved({ id, ...EMPTY }),
   };
 }

@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { GenreChips } from '../components/movie/GenreChips.jsx';
 import { Poster } from '../components/movie/Poster.jsx';
 import { Button } from '../components/ui/Button.jsx';
@@ -7,19 +6,21 @@ import { useItemActions } from '../context/library/useItemActions.js';
 import { useProfile } from '../context/profile/ProfileContext.js';
 import { summaryLine } from '../domain/format.js';
 import { PICKS_UNLOCK_AT } from '../domain/recommendations.js';
-import { likesIn, pluralOf } from '../domain/sections.js';
+import { likesIn } from '../domain/sections.js';
 import { useApiQuery } from '../hooks/useApiQuery.js';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
+import { usePlaceState } from '../hooks/usePlaceState.js';
+import { queries } from '../services/cache/queries.js';
 import styles from './Onboarding.module.css';
 import page from './Page.module.css';
 
 const PAGE_SIZE = 40; // the API's maximum per request
 
-/** "What do you like?": new users tap popular movies or anime they enjoyed. */
+/** "What do you like?": new users tap popular titles they enjoyed. */
 export function OnboardingPage({ section }) {
-  useDocumentTitle(`Pick ${pluralOf(section)} you like`);
-  const [genre, setGenre] = useState(null);
-  const [pageCount, setPageCount] = useState(1);
+  useDocumentTitle(`Pick ${section.plural} you like`);
+  const [genre, setGenre] = usePlaceState('genre', null);
+  const [pageCount, setPageCount] = usePlaceState('pages', 1);
   const { profile } = useProfile();
   const likes = likesIn(section, profile);
   const unlocked = likes >= PICKS_UNLOCK_AT;
@@ -35,7 +36,7 @@ export function OnboardingPage({ section }) {
       <header className={page.header}>
         <h1 className={page.title}>What do you like?</h1>
         <p className={page.subtitle}>
-          Tap {pluralOf(section)} you enjoyed. Like at least {PICKS_UNLOCK_AT}, and {section.unlocks}.
+          Tap {section.plural} you enjoyed. Like at least {PICKS_UNLOCK_AT}, and {section.unlocks}.
         </p>
       </header>
 
@@ -51,7 +52,7 @@ export function OnboardingPage({ section }) {
       </div>
 
       <div className={styles.more}>
-        <Button onClick={() => setPageCount((count) => count + 1)}>Show more</Button>
+        <Button onClick={() => setPageCount(pageCount + 1)}>Show more</Button>
       </div>
 
       <div className={styles.dock}>
@@ -79,10 +80,7 @@ export function OnboardingPage({ section }) {
 }
 
 function PickPage({ section, genre, offset }) {
-  const query = useApiQuery(
-    (api, signal) => api.popular({ section: section.key, genre, limit: PAGE_SIZE, offset }, { signal }),
-    [section.key, genre, offset],
-  );
+  const query = useApiQuery(queries.popular({ section: section.key, genre, limit: PAGE_SIZE, offset }));
 
   if (query.loading) {
     return Array.from({ length: 12 }, (_, i) => <div key={i} className={styles.skeleton} />);

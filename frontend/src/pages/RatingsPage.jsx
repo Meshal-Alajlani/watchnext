@@ -3,11 +3,11 @@ import { MovieGrid } from '../components/movie/MovieGrid.jsx';
 import { Button } from '../components/ui/Button.jsx';
 import { SegmentedControl } from '../components/ui/SegmentedControl.jsx';
 import { ErrorMessage, StateMessage } from '../components/ui/StateMessage.jsx';
-import { useAuth } from '../context/auth/AuthContext.js';
-import { useLibrary } from '../context/library/LibraryContext.js';
+import { useStateOf } from '../context/library/useStateOf.js';
 import { countLabel } from '../domain/format.js';
 import { useApiQuery } from '../hooks/useApiQuery.js';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
+import { queries } from '../services/cache/queries.js';
 import page from './Page.module.css';
 
 const TABS = [
@@ -17,12 +17,11 @@ const TABS = [
 
 export function RatingsPage() {
   useDocumentTitle('Your ratings');
-  const { user } = useAuth();
-  const { stateOf } = useLibrary();
+  const stateOf = useStateOf();
   const [params, setParams] = useSearchParams();
   const tab = params.get('tab') === 'dislikes' ? 'dislikes' : 'likes';
   const wanted = tab === 'likes' ? 'like' : 'dislike';
-  const query = useApiQuery((api, signal) => api.ratings({ liked: tab === 'likes' }, { signal }), [user.id, tab]);
+  const query = useApiQuery(queries.ratings(tab === 'likes'), { refreshOnReturn: true });
 
   // Movies re-rated on this page move out of the list right away.
   const items = query.data?.filter((item) => stateOf(item).myRating === wanted);

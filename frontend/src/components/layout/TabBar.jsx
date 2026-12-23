@@ -8,7 +8,8 @@ export function TabBar() {
   const { user } = useAuth();
   const tabs = [
     { to: '/', label: 'Home', icon: 'home', end: true },
-    { to: '/anime', label: 'Anime', icon: 'tv' },
+    { to: '/tv', label: 'TV', icon: 'tv' },
+    { to: '/anime', label: 'Anime', icon: 'star' },
     { to: '/search', label: 'Search', icon: 'search' },
     { to: '/watchlist', label: 'Watchlist', icon: 'bookmark' },
     user ? { to: '/profile', label: 'Profile', icon: 'user' } : { to: '/login', label: 'Sign in', icon: 'user' },

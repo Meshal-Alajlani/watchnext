@@ -10,9 +10,7 @@
   margin: -26px;
   border: 1px solid var(--glass-border);
   border-radius: 50%;
-  background: var(--glass-bg-strong);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
+  background: var(--glass-bg-solid);
   box-shadow: var(--shadow-sm);
   transition:
     opacity var(--duration) var(--ease-out),

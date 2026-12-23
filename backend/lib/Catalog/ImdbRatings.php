@@ -12,21 +12,41 @@ final class ImdbRatings
     /** @param array<string, mixed> $wanted  IMDb ids as keys  @return array<string, float>  those that have a rating */
     public function of(array $wanted): array
     {
+        $found = [];
+        foreach ($this->titles($wanted) as $id => [$rating]) {
+            $found[$id] = (float) $rating;
+        }
+        return $found;
+    }
+
+    /** @param array<string, mixed> $wanted  IMDb ids as keys  @return array<string, int>  how many people voted, for titles with $atLeast votes */
+    public function votes(array $wanted, int $atLeast): array
+    {
+        $found = [];
+        foreach ($this->titles($wanted) as $id => [, $votes]) {
+            if ((int) $votes >= $atLeast) {
+                $found[$id] = (int) $votes;
+            }
+        }
+        return $found;
+    }
+
+    /** @return Generator<string, array{string, string}>  IMDb id => [rating, votes] */
+    private function titles(array $wanted): Generator
+    {
         $file = fopen('compress.zlib://' . self::FILE, 'r');   // unpacked while it is read, never saved
         if (trim((string) fgets($file)) !== self::HEADER) {
             throw new RuntimeException('The ratings file of IMDb looks different than before');
         }
-        $found = [];
         for ($lines = 0; ($line = fgets($file)) !== false; $lines++) {
-            [$id, $rating] = explode("\t", $line, 3);
+            [$id, $rating, $votes] = explode("\t", $line);
             if (array_key_exists($id, $wanted)) {
-                $found[$id] = (float) $rating;
+                yield $id => [$rating, $votes];
             }
         }
         fclose($file);
         if ($lines < self::AT_LEAST) {
             throw new RuntimeException("The ratings file of IMDb ended after $lines titles");
         }
-        return $found;
     }
 }

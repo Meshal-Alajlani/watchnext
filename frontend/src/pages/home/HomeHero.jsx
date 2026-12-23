@@ -7,7 +7,9 @@ import { EdgeArrow } from '../../components/ui/EdgeArrow.jsx';
 import { Icon } from '../../components/ui/Icon.jsx';
 import { useItemActions } from '../../context/library/useItemActions.js';
 import { useApiQuery } from '../../hooks/useApiQuery.js';
+import { usePlaceState } from '../../hooks/usePlaceState.js';
 import { useSwipe } from '../../hooks/useSwipe.js';
+import { queries } from '../../services/cache/queries.js';
 import styles from './Home.module.css';
 
 /**
@@ -17,14 +19,18 @@ import styles from './Home.module.css';
  * moreTo: the page with all the picks.
  */
 export function HomeHero({ items, moreTo }) {
-  const [{ index, back }, setPlace] = useState({ index: 0, back: false });
+  const [index, setIndex] = usePlaceState('top-pick', 0);
+  const [back, setBack] = useState(false);
   const count = items.length;
   const position = Math.min(index, count - 1); // stays valid when a rated pick leaves the list
   const item = items[position];
 
-  const show = (next) => setPlace({ index: next, back: next < position });
+  const show = (next, backwards = next < position) => {
+    setIndex(next);
+    setBack(backwards);
+  };
   // After the last pick comes the first one again.
-  const go = (step) => count > 1 && setPlace({ index: (position + step + count) % count, back: step < 0 });
+  const go = (step) => count > 1 && show((position + step + count) % count, step < 0);
   const swipe = useSwipe(go);
   const onKeyDown = (event) => {
     if (event.key === 'ArrowRight') go(1);
@@ -118,9 +124,9 @@ export function HomeHero({ items, moreTo }) {
 
 function HeroDetails({ item }) {
   const actions = useItemActions(item);
-  // The card only has the short form; load the plot and runtime separately (cached by the server).
-  const details = useApiQuery((api, signal) => api.movie(item.id, { signal }), [item.id]);
-  const full = details.data?.item;
+  // The first picks come with their plot. One that moved up after rating another doesn't, so it's asked for.
+  const details = useApiQuery(queries.title(item.id), { enabled: !item.plot });
+  const full = item.plot ? item : details.data?.item;
   const meta = [item.year, item.ageRating, full?.runtime].filter(Boolean);
 
   return (

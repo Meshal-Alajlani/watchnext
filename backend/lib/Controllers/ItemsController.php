@@ -19,7 +19,7 @@ final class ItemsController extends Controller
         return ['query' => $query, 'results' => $this->cards($this->catalog->search($query))];
     }
 
-    // GET /popular?section=anime&genre=Comedy&limit=20&offset=0  (most liked first; used by the "what do you like" page)
+    // GET /popular?section=tv&genre=Comedy&limit=20&offset=0  (most liked first; used by the "what do you like" page)
     public function popular(): array
     {
         $section = $this->sections->get((string) ($_GET['section'] ?? Sections::MOVIES));
@@ -33,10 +33,7 @@ final class ItemsController extends Controller
             . " ORDER BY popularity DESC LIMIT $limit OFFSET $offset";
         $stmt = $this->db->prepare($sql);
         $stmt->execute($genre ? ["%$genre%"] : []);
-        $rows = $this->catalog->details($stmt->fetchAll(PDO::FETCH_COLUMN));
-        if ($this->hideMature()) {
-            $rows = $this->withoutMature($rows);
-        }
+        $rows = $this->visible($stmt->fetchAll(PDO::FETCH_COLUMN));
         return ['genre' => $genre, 'genres' => $section->genres, 'offset' => $offset, 'results' => $this->cards($rows)];
     }
 
@@ -44,44 +41,44 @@ final class ItemsController extends Controller
     public function item(string $id): array
     {
         $this->requireValidId($id);
-        $earlier = $this->db->prepare(
-            "SELECT item_id FROM item_neighbors WHERE method = 'next_in_series' AND neighbor_id = ? ORDER BY score DESC LIMIT 5"
-        );
-        $earlier->execute([$id]);
-        // Recommendations skip movies the user already rated or saved to the watchlist.
-        // The series rows keep them, because they show the order of the series rather than suggestions.
-        $known = $this->knownIds();
-        $sameStory = $this->neighbors(Sections::STORY_METHODS, $id, 20);
-        $related = [
-            'earlier' => $earlier->fetchAll(PDO::FETCH_COLUMN),                // films before this one, closest first
-            'next' => $this->neighbors(['next_in_series'], $id, 5),              // films after it, very next first
-            'sameDirector' => $this->neighbors(['same_director'], $id, 8, $known),
-            'moreLikeThis' => $this->neighbors($this->sections->movieMethods, $id, 8, $known),
-            'sameStory' => $sameStory,                                         // an anime's other series and films
-            'moreAnime' => $this->neighbors(Sections::ANIME_METHODS, $id, 12, $known + array_fill_keys($sameStory, true)),
-        ];
-        $rows = $this->catalog->details([$id, ...array_merge(...array_values($related))]);
-        $row = $rows[$id] ?? null;
+        $related = $this->related($id);
+        $row = $this->catalog->item($id);
         if ($row === null) {
             throw $this->catalog->providerUnavailable
                 ? new ApiError(503, 'Movie details are not available right now. Try again later.')
                 : new ApiError(404, 'Movie not found');
         }
-
-        $hide = $this->hideMature();
-        $out = [];
-        foreach ($related as $name => $ids) {
-            $list = [];
-            foreach ($ids as $relatedId) {                 // keep each row's own ranking order
-                if (isset($rows[$relatedId])) {
-                    $list[$relatedId] = $rows[$relatedId];
-                }
-            }
-            $out[$name] = $this->cards($hide ? $this->withoutMature($list) : $list);
-        }
-        usort($out['sameStory'], static fn(array $a, array $b): int => ($a['year'] ?? 9999) <=> ($b['year'] ?? 9999));   // watch order
+        $related = $this->withCards($related);
+        usort($related['sameStory'], static fn(array $a, array $b): int => ($a['year'] ?? 9999) <=> ($b['year'] ?? 9999));   // watch order
         $item = $this->cards([$row])[0] + ItemPresenter::details($row);
-        return ['item' => $item + ['anime' => $this->animeFacts($id)], 'related' => $out];
+        return ['item' => $item + ['anime' => $this->animeFacts($id)], 'related' => $related];
+    }
+
+    /** The rows on a title's page. @return array<string, list<string>>  row => ids, best first */
+    private function related(string $id): array
+    {
+        $links = new TitleLinks($this->db, $id);
+        // Recommendations skip titles the user already rated or saved to the watchlist.
+        // The series rows keep them, because they show the order of the series rather than suggestions.
+        $known = $this->knownIds();
+        $sameStory = $links->top(Sections::STORY_METHODS, 20);
+        return [
+            'earlier' => $links->before(5),                                    // films before this one, closest first
+            'next' => $links->top(['next_in_series'], 5),                        // films after it, very next first
+            'sameDirector' => $links->top(['same_director'], 8, $known),
+            'moreLikeThis' => $links->top($this->sections->movieMethods, 8, $known),
+            'shows' => $links->top(Sections::TV_METHODS, 12, $known),          // on a movie's page too
+            'sameStory' => $sameStory,                                         // an anime's other series and films
+            'moreAnime' => $links->top(Sections::ANIME_METHODS, 12, $known + array_fill_keys($sameStory, true)),
+        ];
+    }
+
+    /** Turns the ids of every row into cards, all in one go. */
+    private function withCards(array $rows): array
+    {
+        $cards = array_column($this->cards($this->visible(array_merge(...array_values($rows)))), null, 'id');
+        return array_map(static fn(array $ids): array => array_values(array_filter(array_map(
+            static fn(string $id): ?array => $cards[$id] ?? null, $ids))), $rows);
     }
 
     /** What we know about an anime that OMDb doesn't. Null for everything else. */
@@ -95,10 +92,5 @@ final class ItemsController extends Controller
             'episodes' => $row['episodes'] === null ? null : (int) $row['episodes'],
             'otherTitle' => $row['other_title'],
         ];
-    }
-
-    private function neighbors(array $methods, string $id, int $limit, array $exclude = []): array
-    {
-        return array_keys((new NeighborRecommender($this->db, $methods))->recommend([$id], $exclude, $limit));
     }
 }

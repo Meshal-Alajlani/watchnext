@@ -15,7 +15,6 @@
   border-radius: var(--radius-pill);
   background: var(--glass-bg-strong);
   backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
   box-shadow: var(--shadow-md);
   font-size: var(--text-sm);
   font-weight: var(--weight-medium);

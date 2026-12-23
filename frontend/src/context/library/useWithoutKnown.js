@@ -1,4 +1,4 @@
-import { useLibrary } from './LibraryContext.js';
+import { useStateOf } from './useStateOf.js';
 
 /**
  * Returns a filter that keeps only movies new to the user: not rated (liked or "not for me")
@@ -6,7 +6,7 @@ import { useLibrary } from './LibraryContext.js';
  * it's rated or saved, without waiting for the server to send new picks.
  */
 export function useWithoutKnown() {
-  const { stateOf } = useLibrary();
+  const stateOf = useStateOf();
   return (items = []) =>
     items.filter((item) => {
       const state = stateOf(item);

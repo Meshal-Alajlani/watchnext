@@ -31,7 +31,8 @@ Installation, user guide, API reference and architecture for WatchNext, the CPIT
 | `backend/public/` | The API's entry point (`index.php`) and `.htaccess` |
 | `backend/lib/` | PHP classes: router, controllers, catalog (OMDb plus cache), recommenders, Firebase token check |
 | `backend/sql/schema.sql` | Database tables |
-| `backend/scripts/` | Command-line tools: data import, anime import, OMDb cache prefill |
+| `backend/scripts/` | Command-line tools: data import, anime import, TV shows, OMDb cache prefill |
+| `tools/tv_viewers/` | Counts in public Amazon reviews which TV shows go with which movies (run once) |
 | `colab/` | The Google Colab notebooks that train the movie model and the anime model |
 | `docs/` | This documentation, the system design and the presentation script |
 
@@ -95,13 +96,24 @@ The live API already serves the website. Do this only to run everything on your 
    php backend/scripts/build_new_anime.php
    php backend/scripts/refresh_seasons.php
    ```
-8. In `frontend/.env`, set `VITE_API_URL` to your API's address.
+8. Optional: add the TV section. Count once who liked what (about half an hour, on a server or in Colab), then build it:
+   ```bash
+   php tools/tv_viewers/films.php > films.csv
+   python tools/tv_viewers/run.py --films films.csv --work <empty folder>
+   ```
+   Copy `tv_viewers.csv` from that folder to `backend/data/`, and run (the first time takes about an hour):
+   ```bash
+   php backend/scripts/build_tv.php
+   php backend/scripts/refresh_seasons.php
+   ```
+   `build_tv.php --remove` takes the section out again. Without it the site works, and the TV page is empty.
+9. In `frontend/.env`, set `VITE_API_URL` to your API's address.
 
 ## 4. Deploy
 
 - **Website (GitHub Pages):** build in `frontend` (`npm run build`), copy `dist/index.html` to `dist/404.html` (so links like `/movie/…` work), add an empty `dist/.nojekyll`, and push the `dist` folder to the `gh-pages` branch.
 - **API (alwaysdata):** upload `backend/lib`, `backend/scripts` and `backend/sql` to the home folder and `backend/public` to `~/www`. Create `~/config.php` on the server (it's never committed), import the data, and add the website's address to `allowed_origins`.
-- **Staying up to date:** nothing to set up. The first visit of each day starts `scripts/daily.php` in the background: IMDb ratings, seasons and 700 titles from OMDb every day (first the ones close to what people like), new anime and posters from Wikipedia every week, new films every month. Its last output is in `~/cache/daily.log`.
+- **Staying up to date:** nothing to set up. The first visit of each day starts `scripts/daily.php` in the background: IMDb ratings, seasons and 700 titles from OMDb every day (first the ones close to what people like), new anime, new TV shows and posters every week, new films every month. Its last output is in `~/cache/daily.log`.
 - **Firebase:** add the website's domain under Authentication → Settings → Authorized domains.
 
 ## 5. User guide
@@ -117,7 +129,9 @@ The live API already serves the website. Do this only to run everything on your 
 
 **Anime page.** Works like the home page, for anime series and films, with its own picks. Like at least 5 anime there to unlock them: liking movies doesn't change your anime picks, and the other way round. With Hide 18+ on, anime rated TV-MA are hidden here too.
 
-**Seasons.** Anime cards show how many seasons are out. **New seasons of anime you like** lists the shows you liked that have a season coming, running now, or out in the last 12 months, with the date.
+**TV page.** Works from the first visit, because the movies you like say which shows you may like. Shows you like there count more than movies, and after a few of them the page is about shows. **Because you liked … and …** groups likes that lead to the same kind of shows, so crime and comedy each get their own row. Anime have their own page and never show up here.
+
+**Seasons.** Cards of series show how many seasons are out. **New seasons of shows you like** (and the same row for anime) lists the shows you liked that have a season coming, running now, or out in the last 12 months, with the date.
 
 **Movie page.** Plot, rating, runtime, genres, director, writers and cast, plus links to IMDb and its Parents Guide. Below: earlier and next films in the series, more from the director, and "More like this" from the model.
 
@@ -136,17 +150,17 @@ Base URL: `https://watchnext.alwaysdata.net`. Answers are JSON. Errors look like
 | Method and path | What it returns |
 |---|---|
 | `GET /search?q=` | Movies matching a title (2 to 100 characters) |
-| `GET /popular?section=&genre=&limit=&offset=` | Most-rated movies or anime, optionally by genre |
-| `GET /items/{imdbId}` | Movie details plus related rows (series, director, model, anime) |
+| `GET /popular?section=&genre=&limit=&offset=` | Most-rated movies, shows or anime, optionally by genre |
+| `GET /items/{imdbId}` | Details plus related rows (series, director, model, shows, anime) |
 | `GET /me` · `PATCH /me` · `DELETE /me` | Profile (`displayName`, `hideMature`, counts); update; delete account data |
-| `GET /me/recommendations?section=` | The rows of the home page or the anime page |
+| `GET /me/recommendations?section=` | The rows of the home page, the TV page or the anime page |
 | `GET /me/picks?section=&offset=&limit=` | All model picks, best match first |
 | `GET /me/ratings?liked=1` · `PUT /me/ratings/{id}` · `DELETE /me/ratings/{id}` | Ratings; like (`{"liked": true}`) or dislike; clear |
 | `GET /me/watchlist` · `PUT /me/watchlist/{id}` · `DELETE /me/watchlist/{id}` | Watchlist; add; remove |
 
-`section` is `movies` (used when it's left out) or `anime`.
+`section` is `movies` (used when it's left out), `tv` or `anime`.
 
-Anime series also have `seasons`: how many are out (`count`), `episodes`, the `latest` one and the `next` one with its date.
+Series also have `seasons`: how many are out (`count`), `episodes`, the `latest` one and the `next` one with its date.
 
 Each movie card has: `id`, `title`, `year`, `poster`, `ageRating`, `mature`, `myRating` (`like`, `dislike` or `null`), `inWatchlist`, and `because` on recommendations.
 
@@ -163,14 +177,19 @@ MySQL: movies, users, ratings, watchlist, and the model's output (item_neighbors
    ▲
    ├── built offline in Google Colab: EASE model on MovieLens 32M, series and director rules from Wikidata
    ├── built offline: the anime model, from MyAnimeList users' ratings (Anime_Model.ipynb, import_anime.php)
-   ├── every day on the server: anime seasons from TVmaze (refresh_seasons.php)
+   ├── built once: which shows go with a movie, from public Amazon reviews (tools/tv_viewers)
+   ├── every day on the server: seasons from TVmaze (refresh_seasons.php)
    ├── once a week on the server: anime newer than the model, from TVmaze and Wikipedia (build_new_anime.php)
+   ├── once a week on the server: TV shows, and their links to movies and each other (build_tv.php)
    └── once a month on the server: links for films newer than the model, from Wikipedia (build_similar.php)
 ```
 
 - **The model runs offline.** Its output is a lookup table of the top 50 similar movies for each movie. A recommendation is one SQL query plus a weighted sum, where recent likes count more.
 - **New films need no training.** The model only knows films that were in MovieLens. Newer ones are linked to the others by their Wikipedia categories and by which film pages readers open together. The model's own scores are never changed.
-- **Frontend design:** pages use the `AuthService` and `MovieApi` interfaces, never Firebase or `fetch` directly. `createServices.js` picks the real classes and passes them through React context. Logic sits in hooks (`useApiQuery`, `useItemActions`, `usePersistentState`); components get data through props. All colors and sizes live in `tokens.css`.
+- **TV shows** have no training either. What people who liked both chose is counted once. A new show borrows that from the known shows it is most like: what Wikipedia writes about both, the same readers, genres, years, language and country.
+- **A smooth page:** a like redraws only its own card (`LibraryStore`, Observer pattern), pictures load when they come near the screen, and the blur effect is used only on the bars and dialogs that float above the page.
+- **Going back:** a page returns to the exact spot, with its rows and answers as they were (`QueryCache`, `PageMemory`, `usePageScroll`). The last picks are kept on the device, so the site opens with them.
+- **Frontend design:** pages use the `AuthService` and `MovieApi` interfaces, never Firebase or `fetch` directly. `createServices.js` picks the real classes and passes them through React context. Logic sits in hooks (`useApiQuery`, `usePlaceState`, `useItemActions`, `usePersistentState`); components get data through props. All colors and sizes live in `tokens.css`.
 - **Backend design:** Adapter (`CatalogProvider` → `OmdbProvider`), Decorator (`CachedCatalog`), Strategy (`Recommender` → `NeighborRecommender`, `PopularityRecommender`; `SimilaritySource` → `CategorySource`, `ClickSource`), and a small router with one controller per area.
 
 More detail, including the model and its offline test results: [system-design.md](system-design.md).

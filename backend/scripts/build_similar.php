@@ -42,7 +42,7 @@ $categories = new WikipediaCategories($wikimedia, "$cache/categories.json");
 $clicks = new WikipediaClicks($cache);
 
 // 1. Which films.
-$list = new FilmList($db, $wikimedia);
+$list = new FilmList($db, new WikidataTitles($wikimedia));
 $films = $list->load($since);
 $say(count($films) . ' films');
 
@@ -50,13 +50,7 @@ $say(count($films) . ' films');
 $pages = array_column($films, 'page');
 $recent = array_column(array_filter($films, static fn(array $film): bool => $film['year'] >= $lastYear), 'page');
 $categories->refresh($pages, $recent, static fn(int $done, int $all) => $say("categories: $done of $all"));
-foreach (['-1 month', '-2 months'] as $ago) {    // the last month may not be published yet
-    $month = date('Y-m', strtotime("first day of $ago"));
-    if ($clicks->refresh($month, array_fill_keys(str_replace(' ', '_', $pages), true))) {
-        $say("clicks of $month ready");
-        break;
-    }
-}
+$say('clicks of ' . ($clicks->refreshLatest($pages) ?? 'no new month') . ' ready');
 
 // 3. Link the new films and save.
 $mixer = new SimilarityMixer([

@@ -1,8 +1,8 @@
 <?php
 declare(strict_types=1);
 
-// Strategy interface: one way of telling which films belong together without anyone's ratings (Wikipedia
-// categories, reader clicks). SimilarityMixer combines any number of them, so a source can be added,
+// Strategy interface: one way of telling which films or shows belong together without anyone's ratings
+// (Wikipedia categories, reader clicks). SimilarityMixer combines any number of them, so a source can be added,
 // removed or given another weight without touching the others.
 interface SimilaritySource
 {

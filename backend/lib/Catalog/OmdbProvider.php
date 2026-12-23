@@ -6,6 +6,7 @@ declare(strict_types=1);
 final class OmdbProvider implements CatalogProvider
 {
     private const URL = 'https://www.omdbapi.com/';
+    private const SHORTEST_EPISODE = 5;        // minutes
 
     public function __construct(private string $apiKey)
     {
@@ -81,7 +82,7 @@ final class OmdbProvider implements CatalogProvider
             'age_rating' => self::value($d['Rated'] ?? null),
             'poster_url' => self::value($d['Poster'] ?? null),
             'plot' => self::value($d['Plot'] ?? null),
-            'runtime' => self::value($d['Runtime'] ?? null),
+            'runtime' => self::runtime($d),
             'imdb_rating' => is_numeric($d['imdbRating'] ?? null) ? (float) $d['imdbRating'] : null,
             'actors' => self::value($d['Actors'] ?? null),
             'raw' => json_encode($d, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
@@ -117,6 +118,14 @@ final class OmdbProvider implements CatalogProvider
     private static function value(mixed $v): ?string
     {
         return ($v === null || $v === '' || $v === 'N/A') ? null : (string) $v;
+    }
+
+    // For many shows OMDb says that an episode lasts 1 or 2 minutes, which is wrong. Without an answer the length we have
+    // from TVmaze stays.
+    private static function runtime(array $d): ?string
+    {
+        $runtime = self::value($d['Runtime'] ?? null);
+        return ($d['Type'] ?? '') === 'series' && (int) $runtime < self::SHORTEST_EPISODE ? null : $runtime;
     }
 
     // "Joel Coen, Ethan Coen" -> "Joel Coen|Ethan Coen" (the same format as the model's files)

@@ -11,6 +11,7 @@ import { applySearchFilters, DECADE_OPTIONS, normalizeFilters, SORT_OPTIONS } fr
 import { useApiQuery } from '../hooks/useApiQuery.js';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
 import { usePersistentState } from '../hooks/usePersistentState.js';
+import { queries } from '../services/cache/queries.js';
 import page from './Page.module.css';
 import styles from './Search.module.css';
 
@@ -21,7 +22,7 @@ export function SearchPage() {
   const query = (params.get('q') ?? '').trim();
   const ready = query.length >= MIN_QUERY_LENGTH;
   const { profile } = useProfile();
-  const results = useApiQuery((api, signal) => api.search(query, { signal }), [query], { enabled: ready });
+  const results = useApiQuery(queries.search(query), { enabled: ready });
   // Sort and decade are remembered in localStorage, so they survive a refresh.
   const [savedFilters, setFilters] = usePersistentState('search-filters', DEFAULT_FILTERS);
   const filters = normalizeFilters(savedFilters);
@@ -39,7 +40,7 @@ export function SearchPage() {
       </div>
 
       {!ready && (
-        <StateMessage icon="search" title="Search for a movie or anime" message="Type at least 2 letters of the title." />
+        <StateMessage icon="search" title="Search for a movie, show or anime" message="Type at least 2 letters of the title." />
       )}
 
       {ready && (

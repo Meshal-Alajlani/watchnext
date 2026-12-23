@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Navigate, useSearchParams } from 'react-router';
 import { Button } from '../components/ui/Button.jsx';
 import { Logo } from '../components/ui/Logo.jsx';
@@ -32,7 +32,7 @@ function validate(mode, form) {
 export function LoginPage() {
   const [params] = useSearchParams();
   const { user, ready, signIn, signUp, signInWithGoogle, sendPasswordReset } = useAuth();
-  const { api } = useServices();
+  const { api, auth } = useServices();
   const { refresh } = useProfile();
   const toast = useToast();
   const [mode, setMode] = useState(params.get('mode') === 'signup' ? 'signup' : 'signin');
@@ -41,6 +41,8 @@ export function LoginPage() {
   const [formError, setFormError] = useState('');
   const [busy, setBusy] = useState(false);
   useDocumentTitle(mode === 'signup' ? 'Create account' : 'Sign in');
+
+  useEffect(() => auth.prepareGoogle(), [auth]);
 
   // Once signed in, leave: new accounts go to "pick movies you like", others back to where they were.
   if (ready && user) {

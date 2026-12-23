@@ -64,9 +64,10 @@
   --glass-bg: rgba(255, 255, 255, 0.08);
   --glass-bg-hover: rgba(255, 255, 255, 0.14);
   --glass-bg-strong: rgba(28, 28, 30, 0.72);
+  --glass-bg-solid: rgba(28, 28, 30, 0.88); /* for small parts on every card: blurring hundreds of them makes scrolling stutter */
   --glass-border: rgba(255, 255, 255, 0.12);
   --glass-border-strong: rgba(255, 255, 255, 0.26);
-  --glass-blur: blur(28px) saturate(180%);
+  --glass-blur: blur(28px) saturate(180%); /* only for the few things that float above the page */
 
   /* Shape */
   --radius-xs: 8px;

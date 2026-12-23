@@ -5,7 +5,9 @@ export const ServicesContext = createContext(null);
 /**
  * The injected services. Components ask for what they need here instead of creating it,
  * so they never depend on a concrete class.
- * @returns {{auth: import('../../services/auth/AuthService.js').AuthService, api: import('../../services/api/MovieApi.js').MovieApi}}
+ * @returns {{auth: import('../../services/auth/AuthService.js').AuthService, api: import('../../services/api/MovieApi.js').MovieApi,
+ *   cache: import('../../services/cache/QueryCache.js').QueryCache, memory: import('../../services/memory/PageMemory.js').PageMemory,
+ *   device: import('../../services/memory/DeviceMemory.js').DeviceMemory}}
  */
 export function useServices() {
   const services = useContext(ServicesContext);

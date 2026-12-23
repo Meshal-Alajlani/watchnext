@@ -1,9 +1,8 @@
 import { Button } from '../../components/ui/Button.jsx';
 import { Icon } from '../../components/ui/Icon.jsx';
-import { pluralOf } from '../../domain/sections.js';
 import styles from './Home.module.css';
 
-/** Invites new users to rate titles of a section until "Picked for you" unlocks. */
+/** Invites new users to rate titles of a section until there are enough to know their taste. */
 export function StartCard({ section, likes, target }) {
   const first = likes === 0;
   const remaining = target - likes;
@@ -16,7 +15,7 @@ export function StartCard({ section, likes, target }) {
         </span>
         <div className={styles.startText}>
           <h2 className={styles.startTitle}>
-            {first ? "Let's learn your taste" : `Like ${remaining} more to unlock Picked for you`}
+            {first ? "Let's learn your taste" : `Like ${remaining} more ${section.plural}`}
           </h2>
           <p className={styles.startBody}>
             {first
@@ -25,7 +24,7 @@ export function StartCard({ section, likes, target }) {
           </p>
         </div>
         <Button variant="primary" to={section.paths.start}>
-          {first ? 'Start' : `Rate ${pluralOf(section)}`}
+          {first ? 'Start' : `Rate ${section.plural}`}
         </Button>
       </div>
     </section>

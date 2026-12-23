@@ -3,6 +3,9 @@ import { firebaseConfig } from '../firebaseConfig.js';
 import { HttpClient } from './api/HttpClient.js';
 import { RestMovieApi } from './api/RestMovieApi.js';
 import { FirebaseAuthService } from './auth/FirebaseAuthService.js';
+import { QueryCache } from './cache/QueryCache.js';
+import { DeviceMemory } from './memory/DeviceMemory.js';
+import { PageMemory } from './memory/PageMemory.js';
 
 /**
  * Composition root: the one place that chooses the concrete classes and connects them.
@@ -14,5 +17,39 @@ export function createServices() {
   const auth = new FirebaseAuthService(firebaseConfig);
   const http = new HttpClient(config.apiUrl, (forceRefresh) => auth.getToken(forceRefresh));
   const api = new RestMovieApi(http);
-  return Object.freeze({ auth, api });
+  const device = new DeviceMemory(storage('localStorage'));
+  const cache = new QueryCache(device, ['feed']);
+  emptyForTheNextUser(auth, cache, device);
+  return Object.freeze({ auth, api, cache, device, memory: createMemory() });
+}
+
+/** What one user saw is never shown to the next one. */
+function emptyForTheNextUser(auth, cache, device) {
+  let first = true; // the first requests waited for the sign-in, so their answers already belong to this user
+  auth.onUserChanged((user) => {
+    const changed = user?.id !== device.user?.id;
+    if (changed && (!first || device.user)) cache.clear();
+    device.setUser(user);
+    first = false;
+  });
+}
+
+/** The app moves the page itself, and the memory is saved whenever the tab may be closed. */
+function createMemory() {
+  const memory = new PageMemory(storage('sessionStorage'));
+  // The first page of every visit has the same place name. What an earlier visit left there doesn't count.
+  if (window.history.state === null) memory.forget('default');
+  window.history.scrollRestoration = 'manual';
+  window.addEventListener('pagehide', () => memory.save());
+  document.addEventListener('visibilitychange', () => document.hidden && memory.save());
+  return memory;
+}
+
+/** @param {'localStorage'|'sessionStorage'} name  the first one stays on the device, the second one lives with the tab */
+function storage(name) {
+  try {
+    return window[name];
+  } catch {
+    return null; // blocked by the browser's privacy settings
+  }
 }

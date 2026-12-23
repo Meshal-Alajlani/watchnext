@@ -17,6 +17,7 @@ Deciding what to watch takes longer than watching. Popularity lists and chatbots
 
 - **Our own trained model.** An EASE recommender, trained in Google Colab on MovieLens 32M (about 200,000 users). It beat item-kNN and popularity on an offline test (hit rate at 10: 0.540 against 0.458 and 0.324).
 - **A separate anime section.** Series and films, with their own model trained on ratings from about 187,000 anime fans. In an offline test, a hidden favorite was among 10 picks for 78% of people, against 58% when showing the most popular anime. Movie likes and anime likes never mix.
+- **TV shows from the movies you like.** Liked Goodfellas and Casino? The TV page starts with The Sopranos before you rate a single show. It knows what people who liked both chose, and new shows borrow that from the older shows they are most like.
 - **Rules people expect:** "Continue the series" (the next film in a franchise) and "More from <director>", built from Wikidata.
 - **It never repeats itself:** movies you rated or saved never come back as suggestions.
 - **Hide 18+ with one switch:** movies rated R, NC-17 and TV-MA disappear from every page.
@@ -100,7 +101,9 @@ Each part below lists the code that does it. Paths are inside `frontend/src` unl
 | IMDb ratings from IMDb's own daily file, and posters from Wikipedia, for the titles OMDb hasn't answered yet | `backend/lib/Catalog/ImdbRatings.php`, `backend/lib/Catalog/WikipediaPosters.php` |
 | The site updates itself: the first visit of each day starts the daily jobs in the background | `backend/lib/DailyJobs.php`, `backend/scripts/daily.php` |
 | Rows that explain themselves: "New releases for you", "Because you liked …", "Continue the series", "More from <director>" | `backend/lib/Feed/` |
-| An anime section with its own model and rows. A section is only a list of settings and row rules, so another one can be added without touching the pages | `backend/lib/Feed/Sections.php`, `domain/sections.js`, `pages/AnimePage.jsx`, `colab/Anime_Model.ipynb` |
+| An anime section with its own model and rows. A section is only a list of settings and row rules, so another one can be added without touching the pages | `backend/lib/Feed/Sections.php`, `domain/sections.js`, `pages/SectionPage.jsx`, `colab/Anime_Model.ipynb` |
+| A TV section that links movies to shows, with a row for each different taste you have | `tools/tv_viewers/`, `backend/lib/Similar/ShowMatcher.php`, `backend/lib/Feed/TasteGroups.php` |
+| Liking a movie redraws its own card and not the whole page | `context/library/LibraryStore.js` |
 
 ## Run it on your computer
 
@@ -130,9 +133,10 @@ To run your own API too (PHP 8.4 and MySQL or MariaDB), see [docs/documentation.
 3. **Home** fills with rows made for you: a top-picks carousel, "Picked for you", "Continue the series", "Because you liked …", "More from <director>".
 4. On any movie, tap **👍 Like**, **👎 Not for me** or **🔖 Watchlist**. Rated and saved movies leave your suggestions.
 5. **Anime** works the same way: like at least 5 anime there, and the page fills with series and films for you.
-6. **Search** any title (Japanese names work too, like "Shingeki no Kyojin"), then sort or filter by decade.
-7. **See all picks** shows every recommendation, best match first.
-8. **Profile** lets you change your name, sign out or delete your account.
+6. **TV shows** starts from the movies you like. Like shows there too, and they take over.
+7. **Search** any title (Japanese names work too, like "Shingeki no Kyojin"), then sort or filter by decade.
+8. **See all picks** shows every recommendation, best match first.
+9. **Profile** lets you change your name, sign out or delete your account.
 
 ## Technologies
 
@@ -163,8 +167,9 @@ Following the course policy, we disclose that we used Claude (Anthropic) through
 - [MovieLens 32M](https://grouplens.org/datasets/movielens/), GroupLens Research, University of Minnesota. Used to train the model; the data itself isn't included, as its license doesn't allow sharing it.
 - [User Animelist Dataset](https://www.kaggle.com/datasets/ramazanturann/user-animelist-dataset) by Ramazan Turan (CC BY-NC 4.0): anime ratings from MyAnimeList users, used to train the anime model. The data itself isn't included.
 - [anime-lists](https://github.com/Fribb/anime-lists) by Fribb: matches MyAnimeList ids to IMDb ids.
-- [TVmaze](https://www.tvmaze.com/) (CC BY-SA): anime seasons, episode dates, new series, and some posters and summaries.
-- [Wikipedia](https://en.wikipedia.org/) (CC BY-SA): what new films and anime are about, and some posters.
-- [Wikidata](https://www.wikidata.org/) (CC0): film series and directors.
+- [Amazon Reviews 2023](https://amazon-reviews-2023.github.io/) by the McAuley Lab, UC San Diego (Hou et al., 2024): who liked which movies and shows, used to link them. The data itself isn't included.
+- [TVmaze](https://www.tvmaze.com/) (CC BY-SA): the list of TV shows, seasons, episode dates, and some posters and summaries.
+- [Wikipedia](https://en.wikipedia.org/) (CC BY-SA): what new films, shows and anime are about, and some posters.
+- [Wikidata](https://www.wikidata.org/) (CC0): film series, directors and cast.
 - [IMDb](https://www.imdb.com) ratings, from the [files IMDb publishes for personal use](https://developer.imdb.com/non-commercial-datasets/). Information courtesy of IMDb (https://www.imdb.com). Used with permission.
 - [OMDb API](https://www.omdbapi.com/): posters, plots, cast and age ratings.

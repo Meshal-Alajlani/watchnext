@@ -2,21 +2,35 @@
 declare(strict_types=1);
 
 // Wikipedia's public monthly count of clicks between pages ("clickstream"). One month is about 440 MB
-// compressed, so it is read while it downloads and never stored. Only the clicks between two films are
-// kept, in one small file per month.
+// compressed, so it is read while it downloads and never stored. Only the clicks between two of our titles
+// are kept, in one small file per month.
 final class WikipediaClicks
 {
     private const URL = 'https://dumps.wikimedia.org/other/clickstream/%1$s/clickstream-enwiki-%1$s.tsv.gz';
     private const MONTHS = 6;                  // how many saved months are added up
 
-    public function __construct(private string $folder)
+    /** @param string $name  what the files are called: every list of titles has its own */
+    public function __construct(private string $folder, private string $name = 'clicks')
     {
     }
 
-    /** Reads one month ("2026-11"), unless it is already saved. @param array<string, mixed> $pages  film pages, as keys */
-    public function refresh(string $month, array $pages): bool
+    /** Reads the last month that is published, unless it is already saved. @param list<string> $pages  @return ?string  the month, "2026-11" */
+    public function refreshLatest(array $pages): ?string
     {
-        $file = "$this->folder/clicks-$month.tsv";
+        $wanted = array_fill_keys(str_replace(' ', '_', $pages), true);
+        foreach (['-1 month', '-2 months'] as $ago) {    // the last month may not be published yet
+            $month = date('Y-m', strtotime("first day of $ago"));
+            if ($this->refresh($month, $wanted)) {
+                return $month;
+            }
+        }
+        return null;
+    }
+
+    /** @param array<string, true> $pages  as Wikipedia writes them in addresses, as keys */
+    private function refresh(string $month, array $pages): bool
+    {
+        $file = "$this->folder/$this->name-$month.tsv";
         if (is_file($file)) {
             return true;
         }
@@ -56,7 +70,7 @@ final class WikipediaClicks
      */
     public function between(array $idOf): Generator
     {
-        $files = glob("$this->folder/clicks-*.tsv");
+        $files = glob("$this->folder/$this->name-*.tsv");
         rsort($files);
         foreach (array_slice($files, 0, self::MONTHS) as $file) {
             foreach (new SplFileObject($file) as $line) {

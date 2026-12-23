@@ -23,7 +23,7 @@ export function PersonalHome({ user }) {
         <Stats profile={profile} />
       </header>
 
-      <RecommendationFeed user={user} section={SECTIONS.movies} />
+      <RecommendationFeed section={SECTIONS.movies} />
     </>
   );
 }

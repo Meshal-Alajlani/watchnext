@@ -4,8 +4,6 @@ declare(strict_types=1);
 // Finds the TVmaze show of each anime series we have, and the anime we don't have yet.
 final class AnimeShows
 {
-    private const ASIAN = ['Japanese', 'Chinese', 'Korean'];
-
     /** @var array<int, array>  every anime on TVmaze, by TVmaze id */
     private array $anime = [];
     /** @var array<string, int>  IMDb id => TVmaze id, for every show, because TVmaze may not call it an anime */
@@ -16,31 +14,17 @@ final class AnimeShows
     /** @param array<string, true> $ourIds  IMDb ids of our series, as keys */
     public function __construct(TvMazeClient $tvmaze, array $ourIds)
     {
-        foreach ($tvmaze->all() as $show) {
-            $imdb = $show['externals']['imdb'] ?? null;
-            $isAnime = in_array('Anime', $show['genres'], true)
-                || ($show['type'] === 'Animation' && in_array($show['language'], self::ASIAN, true));
-            if (!$isAnime && !isset($ourIds[$imdb])) {
+        foreach ($tvmaze->all() as $raw) {
+            $show = TvMazeClient::summary($raw);
+            if (!$show['isAnime'] && !isset($ourIds[$show['imdb']])) {
                 continue;
             }
-            $this->shows[$show['id']] = [
-                'id' => $show['id'],
-                'imdb' => $imdb,
-                'name' => $show['name'],
-                'year' => $show['premiered'] ? (int) substr($show['premiered'], 0, 4) : null,
-                'premiered' => $show['premiered'],
-                'genres' => $show['genres'],
-                'online' => $show['network'] === null,
-                'fame' => max(1, (int) $show['weight']),
-                'poster' => $show['image']['medium'] ?? null,
-                'plot' => self::plainText($show['summary']),
-                'runtime' => $show['averageRuntime'] ? $show['averageRuntime'] . ' min' : null,
-            ];
-            if ($imdb) {
-                $this->byImdb[$imdb] = $show['id'];
+            $this->shows[$show['id']] = $show;
+            if ($show['imdb']) {
+                $this->byImdb[$show['imdb']] = $show['id'];
             }
-            if ($isAnime) {
-                $this->anime[$show['id']] = $this->shows[$show['id']];
+            if ($show['isAnime']) {
+                $this->anime[$show['id']] = $show;
             }
         }
     }
@@ -83,13 +67,6 @@ final class AnimeShows
             }
         }
         return $new;
-    }
-
-    // TVmaze writes its summaries in HTML.
-    private static function plainText(?string $html): ?string
-    {
-        $text = html_entity_decode(strip_tags(str_replace(['</p>', '<br'], [' </p>', ' <br'], (string) $html)), ENT_QUOTES | ENT_HTML5, 'UTF-8');
-        return trim(preg_replace('/\s+/u', ' ', $text)) ?: null;
     }
 
     // "SPY×FAMILY" and "Spy x Family" are the same name.

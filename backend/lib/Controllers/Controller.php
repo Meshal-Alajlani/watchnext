@@ -12,7 +12,7 @@ abstract class Controller
     }
 
     // Movie cards in the same order as $rows, each with the signed-in user's thumbs and watchlist state,
-    // and for anime series their seasons.
+    // and for series their seasons.
     protected function cards(array $rows): array
     {
         $state = $this->userState(array_column($rows, 'id'));
@@ -31,9 +31,12 @@ abstract class Controller
         return (bool) ($this->auth->user()['hide_mature'] ?? false);
     }
 
-    protected function withoutMature(array $rows): array
+    /** Rows for cards, by id. With Hide 18+ on, the age ratings are looked up first and 18+ titles are left out. */
+    protected function visible(array $ids): array
     {
-        return array_filter($rows, fn(array $row) => !ItemPresenter::isMature($row['age_rating']));
+        return $this->hideMature()
+            ? array_filter($this->catalog->details($ids), static fn(array $row): bool => !ItemPresenter::isMature($row['age_rating']))
+            : $this->catalog->cards($ids);
     }
 
     /** Movies the signed-in user already rated or saved to the watchlist, as id => true. Empty when signed out. */

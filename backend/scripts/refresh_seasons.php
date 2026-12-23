@@ -1,8 +1,8 @@
 <?php
-// Reads the seasons of our anime series from TVmaze: how many there are, and what's coming next.
+// Reads the seasons of our shows and anime from TVmaze: how many there are, and what's coming next.
 //     php scripts/refresh_seasons.php
 // Only shows that changed on TVmaze since the last time are read again, so the daily run (scripts/daily.php)
-// takes a minute. The first run reads all of them, about 20 minutes: TVmaze allows 2 calls a second.
+// takes a minute. The first run reads all of them, about 50 minutes: TVmaze allows 2 calls a second.
 
 declare(strict_types=1);
 
@@ -27,4 +27,5 @@ foreach ($tvmaze->shows(array_keys($outdated)) as $tvmazeId => $show) {
         echo "  read $done\n";
     }
 }
-echo "Seasons are up to date\n";
+$left = count($outdated) - $done;
+echo $left === 0 ? "Seasons are up to date\n" : "$left shows didn't answer and are asked again next time; the rest is up to date\n";

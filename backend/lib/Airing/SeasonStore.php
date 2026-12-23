@@ -9,8 +9,8 @@ final class SeasonStore
     }
 
     /**
-     * Remembers which TVmaze show an anime is, and borrows its poster, summary and episode length until OMDb gives us its own.
-     * @param array<string, array> $matches  from AnimeShows
+     * Remembers which TVmaze show each of our series is, and borrows its poster, summary and episode length until OMDb gives us its own.
+     * @param array<string, array> $matches  from AnimeShows or TvShows
      */
     public function link(array $matches): int
     {
@@ -45,34 +45,40 @@ final class SeasonStore
     /** @param ?array $show  one show from TvMazeClient::shows() */
     public function save(string $id, ?array $show): void
     {
-        $episodes = [];
-        $next = null;
-        $today = date('Y-m-d');
-        foreach ($show['_embedded']['episodes'] ?? [] as $episode) {
-            if ($episode['type'] !== 'regular' || !$episode['airdate']) {
-                continue;
-            }
-            if ($episode['airdate'] <= $today) {
-                $episodes[$episode['season']] = ($episodes[$episode['season']] ?? 0) + 1;
-            } elseif ($next === null || $episode['airdate'] < $next['airdate']) {
-                $next = $episode;
-            }
-        }
+        [$aired, $next] = self::episodes($show['_embedded']['episodes'] ?? [], date('Y-m-d'));
+        $ended = ($show['status'] ?? 'Ended') === 'Ended';
         $this->db->beginTransaction();
         $this->db->prepare('DELETE FROM anime_seasons WHERE item_id = ?')->execute([$id]);
         $insert = $this->db->prepare('INSERT INTO anime_seasons (item_id, number, name, starts_on, ends_on, episodes) VALUES (?, ?, ?, ?, ?, ?)');
-        $ended = ($show['status'] ?? 'Ended') === 'Ended';
         foreach ($show['_embedded']['seasons'] ?? [] as $season) {
             // A season without a date was announced. On a finished show it's a leftover, like a recap.
             if ($season['premiereDate'] || !$ended) {
                 $insert->execute([$id, $season['number'], self::seasonName((string) $season['name'], $show['name']),
-                    $season['premiereDate'], $season['endDate'], $episodes[$season['number']] ?? 0]);
+                    $season['premiereDate'], $season['endDate'], $aired[$season['number']] ?? 0]);
             }
         }
         $this->db->prepare(
             'UPDATE anime_airing SET ended = ?, next_episode_on = ?, next_episode_season = ?, read_at = ? WHERE item_id = ?'
         )->execute([(int) $ended, $next['airdate'] ?? null, $next['season'] ?? null, $show['updated'] ?? time(), $id]);
         $this->db->commit();
+    }
+
+    /** @return array{array<int, int>, ?array}  how many episodes of each season are out, and the next one to come */
+    private static function episodes(array $episodes, string $today): array
+    {
+        $aired = [];
+        $next = null;
+        foreach ($episodes as $episode) {
+            if ($episode['type'] !== 'regular' || !$episode['airdate']) {
+                continue;
+            }
+            if ($episode['airdate'] <= $today) {
+                $aired[$episode['season']] = ($aired[$episode['season']] ?? 0) + 1;
+            } elseif ($next === null || $episode['airdate'] < $next['airdate']) {
+                $next = $episode;
+            }
+        }
+        return [$aired, $next];
     }
 
     // "Jujutsu Kaisen: The Culling Game" -> "The Culling Game". Names without a word, like "2", say nothing.

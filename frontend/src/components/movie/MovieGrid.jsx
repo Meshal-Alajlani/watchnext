@@ -1,4 +1,5 @@
 import { useColumns } from '../../hooks/useColumns.js';
+import { CardSkeleton } from './CardSkeleton.jsx';
 import { MovieCard } from './MovieCard.jsx';
 import styles from './MovieGrid.module.css';
 
@@ -12,12 +13,12 @@ export function MovieGrid({ items = [], loading = false, note = null }) {
   const placeholders = loading ? unfinished + columns * (items.length > 0 ? 1 : 2) : 0;
 
   return (
-    <div className={styles.grid}>
+    <div className={styles.grid} aria-busy={loading}>
       {items.map((item) => (
         <MovieCard key={item.id} item={item} note={note} />
       ))}
       {Array.from({ length: placeholders }, (_, i) => (
-        <div key={`placeholder-${i}`} className={styles.skeleton} />
+        <CardSkeleton key={`placeholder-${i}`} />
       ))}
     </div>
   );

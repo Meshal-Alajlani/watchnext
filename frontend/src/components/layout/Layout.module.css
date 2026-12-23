@@ -47,6 +47,11 @@
   font-size: var(--text-xs);
 }
 
+/* While a page is loading it's short, and the footer would jump away when the rest arrives. */
+.shell:has([aria-busy='true']) .footer {
+  visibility: hidden;
+}
+
 .footer a {
   color: var(--color-text-secondary);
 }

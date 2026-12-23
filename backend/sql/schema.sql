@@ -39,7 +39,7 @@ CREATE TABLE IF NOT EXISTS items (
     details_fetched_at  TIMESTAMP    NULL,           -- NULL means "not fetched from OMDb yet"
 
     PRIMARY KEY (id),
-    KEY idx_items_title (title),
+    KEY idx_items_title (title, year, in_model, popularity),   -- all that a search sorts by, so it never opens the big rows
     KEY idx_items_popularity (popularity)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -59,7 +59,18 @@ CREATE TABLE IF NOT EXISTS anime (
     CONSTRAINT fk_anime_item FOREIGN KEY (item_id) REFERENCES items (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Which TVmaze show an anime series is, and what TVmaze said when we last read it (scripts/refresh_seasons.php).
+-- What makes an item a TV show (scripts/build_tv.php). A few are in the movie model too, like Band of Brothers.
+CREATE TABLE IF NOT EXISTS shows (
+    item_id     VARCHAR(32)  NOT NULL,
+    genres      VARCHAR(255) NULL,                   -- pipe separated
+    popularity  INT UNSIGNED NOT NULL,               -- number of votes on IMDb
+    PRIMARY KEY (item_id),
+    KEY idx_shows_popularity (popularity),
+    CONSTRAINT fk_shows_item FOREIGN KEY (item_id) REFERENCES items (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Which TVmaze show an anime series or TV show is, and what TVmaze said when we last read it (scripts/refresh_seasons.php).
+-- This table and the next were made for anime, hence their names.
 CREATE TABLE IF NOT EXISTS anime_airing (
     item_id              VARCHAR(32)  NOT NULL,
     tvmaze_id            INT UNSIGNED NOT NULL,
@@ -118,6 +129,8 @@ CREATE TABLE IF NOT EXISTS watchlist (
 --   new_anime       anime the anime model has never seen, linked by Wikipedia categories (scripts/build_new_anime.php)
 --   new_anime_series  the same story, for those newer anime
 --   anime_series    other series and films of the same story, scored by popularity
+--   tv_similar      TV shows related to a movie or to another show, from people who liked both and from Wikipedia
+--                   (scripts/build_tv.php)
 -- A new model or rule later is just a new method value; no table change needed.
 CREATE TABLE IF NOT EXISTS item_neighbors (
     item_id      VARCHAR(32) NOT NULL,

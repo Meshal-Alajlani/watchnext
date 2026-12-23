@@ -48,23 +48,26 @@ final class UserController extends Controller
         return ['deleted' => true];
     }
 
-    // GET /me/recommendations?section=anime  -> the rows of the home page, or of the anime page
+    // GET /me/recommendations?section=tv  -> the rows of the home page, or of the TV or anime page
     public function recommendations(): array
     {
         $user = $this->auth->requireUser();
         $feed = (new HomeFeed($this->db, $this->catalog))->build($user, $this->section());
+        // The cards of the whole page at once, so thumbs, watchlist and seasons take one query each and not one per row.
+        $items = array_column(array_merge(...array_column($feed['rows'], 'items')), 'item');
+        $cards = array_column($this->cards($items), null, 'id');
         $rows = [];
         foreach ($feed['rows'] as $row) {
-            $cards = $this->cards(array_column($row['items'], 'item'));
-            foreach ($row['items'] as $i => $entry) {
-                $cards[$i]['because'] = $entry['because'];
+            $inTopCard = $row['key'] === 'picked' ? HomeFeed::TOP_CARD : 0;
+            foreach ($row['items'] as $i => ['item' => $item, 'because' => $because]) {
+                $row['items'][$i] = ['because' => $because] + $cards[$item['id']] + ($i < $inTopCard ? ItemPresenter::teaser($item) : []);
             }
-            $rows[] = ['key' => $row['key'], 'title' => $row['title'], 'source' => $row['source'], 'items' => $cards];
+            $rows[] = $row;
         }
         return ['likes' => $feed['likes'], 'rows' => $rows];
     }
 
-    // GET /me/picks?section=anime&offset=0&limit=24  -> all of the model's picks for you, best match first ("See all picks")
+    // GET /me/picks?section=tv&offset=0&limit=24  -> all of the model's picks for you, best match first ("See all picks")
     // Skips movies already rated or in the watchlist, and 18+ movies when Hide 18+ is on.
     public function picks(): array
     {
@@ -80,10 +83,12 @@ final class UserController extends Controller
 
         $ranked = $section->picks->recommend($taste->recentLikes(), $this->knownIds(), min($offset + $limit, self::MAX_PICKS));
         $page = array_slice($ranked, $offset, $limit, true);
-        $rows = $this->catalog->details(array_keys($page));
         if ((bool) $user['hide_mature']) {
             // An unknown age rating is left out rather than risk showing an 18+ film.
-            $rows = array_filter($rows, fn(array $r) => $r['details_fetched_at'] !== null && !ItemPresenter::isMature($r['age_rating']));
+            $rows = array_filter($this->catalog->details(array_keys($page)),
+                fn(array $r) => $r['details_fetched_at'] !== null && !ItemPresenter::isMature($r['age_rating']));
+        } else {
+            $rows = $this->catalog->cards(array_keys($page));
         }
 
         $cards = [];
@@ -102,7 +107,7 @@ final class UserController extends Controller
         $stmt = $this->db->prepare("SELECT item_id, liked, rated_at FROM ratings WHERE user_id = ?$filter ORDER BY rated_at DESC LIMIT 500");
         $stmt->execute([$user['id']]);
         $ratings = $stmt->fetchAll();
-        $rows = $this->catalog->details(array_column($ratings, 'item_id'));
+        $rows = $this->catalog->cards(array_column($ratings, 'item_id'));
         $cards = [];
         foreach ($this->cards($rows) as $card) {
             $cards[$card['id']] = $card;
@@ -147,7 +152,7 @@ final class UserController extends Controller
         $user = $this->auth->requireUser();
         $stmt = $this->db->prepare('SELECT item_id FROM watchlist WHERE user_id = ? ORDER BY added_at DESC LIMIT 500');
         $stmt->execute([$user['id']]);
-        $rows = $this->catalog->details($stmt->fetchAll(PDO::FETCH_COLUMN));
+        $rows = $this->catalog->cards($stmt->fetchAll(PDO::FETCH_COLUMN));
         return ['results' => $this->cards($rows)];
     }
 
@@ -174,7 +179,7 @@ final class UserController extends Controller
     private function requireItem(string $id): void
     {
         $this->requireValidId($id);
-        if (!$this->catalog->details([$id], false) && !$this->catalog->item($id)) {
+        if (!$this->catalog->saved([$id]) && !$this->catalog->item($id)) {
             throw $this->catalog->providerUnavailable
                 ? new ApiError(503, 'Movie details are not available right now. Try again later.')
                 : new ApiError(404, 'Movie not found');

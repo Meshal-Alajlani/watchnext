@@ -1,9 +1,10 @@
-import { useState } from 'react';
 import { Link } from 'react-router';
 import { useCarousel } from '../../hooks/useCarousel.js';
 import { useColumns } from '../../hooks/useColumns.js';
+import { useRowScroll } from '../../hooks/useRowScroll.js';
 import { EdgeArrow } from '../ui/EdgeArrow.jsx';
 import { Icon } from '../ui/Icon.jsx';
+import { CardSkeleton } from './CardSkeleton.jsx';
 import { MovieCard } from './MovieCard.jsx';
 import styles from './MovieRow.module.css';
 import { WideCard } from './WideCard.jsx';
@@ -16,20 +17,21 @@ const ROOMY = 5; // from this many columns, a short row would leave a hole
  * Renders nothing when there are no items, so callers can pass any row safely.
  * moreTo: a page with the full list, shown as a "See all" link. note: what each card says besides
  * its title: 'because' (why it was picked), 'season' (what's new) or null.
+ * size: how many the API sent, when some are left out here. It decides the look of the row, so rating a movie
+ * doesn't change it.
  */
-export function MovieRow({ title, items = [], loading = false, note = null, moreTo = null }) {
+export function MovieRow({ title, items = [], size = items.length, loading = false, note = null, moreTo = null }) {
   const columns = useColumns();
   const { ref, page, pages, go } = useCarousel(items.length);
-  // Decided by how many there were at first, so rating a movie doesn't change the look of its row.
-  const [firstCount] = useState(items.length);
+  useRowScroll(ref, title, items.length > 0);
 
   if (!loading && items.length === 0) return null;
 
-  const wide = note === 'season' || (columns >= ROOMY && firstCount > 0 && firstCount < columns);
+  const wide = note === 'season' || (columns >= ROOMY && size > 0 && size < columns);
   const Card = wide ? WideCard : MovieCard;
 
   return (
-    <section className={styles.row} aria-label={title}>
+    <section className={styles.row} aria-label={title} aria-busy={loading}>
       <div className={`container ${styles.header}`}>
         <h2 className={styles.title}>{title}</h2>
         {moreTo && (
@@ -49,7 +51,11 @@ export function MovieRow({ title, items = [], loading = false, note = null, more
       <div className={`${styles.stage} ${wide ? styles.wide : ''}`}>
         <div ref={ref} className={styles.scroller}>
           {loading
-            ? Array.from({ length: columns + 1 }, (_, i) => <div key={i} className={`${styles.cell} ${styles.skeleton}`} />)
+            ? Array.from({ length: columns + 1 }, (_, i) => (
+                <div key={i} className={styles.cell}>
+                  <CardSkeleton />
+                </div>
+              ))
             : items.map((item) => (
                 <div key={item.id} className={styles.cell}>
                   <Card item={item} note={note} />
