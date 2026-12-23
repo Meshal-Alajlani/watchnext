@@ -22,6 +22,8 @@ $config = Database::config();
 $db = Database::connect();
 $catalog = new CachedCatalog($db, new OmdbProvider((string) ($config['omdb_key'] ?? '')), $limit);
 
+const MOST_PEOPLE = 50;                 // whose pages are filled ahead of time, so many made-up accounts can't keep this busy
+
 $onPages = $only === 'all' ? onPeoplesPages($db, $catalog, $config) : [];
 $ids = array_slice(array_unique([...waitingAmong($db, $onPages), ...waitingLine($db, $only, $limit)]), 0, $limit);
 echo count($ids) . " titles to fetch\n";
@@ -39,13 +41,13 @@ foreach (array_chunk($ids, 20) as $batch) {
 $left = (int) $db->query('SELECT COUNT(*) FROM items WHERE details_fetched_at IS NULL')->fetchColumn();
 echo "\nTitles still without details: $left" . ($left === 0 ? " - everything is cached.\n" : "\n");
 
-/** Everything on everybody's movie, TV and anime pages, on their watchlists and in "Continue watching". @return list<string> ids */
+/** Everything on people's movie, TV and anime pages, on their watchlists and in "Continue watching". @return list<string> ids */
 function onPeoplesPages(PDO $db, CachedCatalog $catalog, array $config): array
 {
     $sections = new Sections($db, $config['similar_methods'] ?? ['ease'], (float) ($config['recent_decay'] ?? 0.9));
     $feed = new HomeFeed($db, $catalog);
     $ids = $db->query('SELECT item_id FROM watchlist UNION SELECT item_id FROM season_progress')->fetchAll(PDO::FETCH_COLUMN);
-    foreach ($db->query('SELECT * FROM users')->fetchAll() as $user) {
+    foreach (peopleWhoRate($db) as $user) {
         foreach ($sections->all() as $section) {
             foreach ($feed->build($user, $section)['rows'] as $row) {
                 array_push($ids, ...array_column(array_column($row['items'], 'item'), 'id'));
@@ -53,6 +55,15 @@ function onPeoplesPages(PDO $db, CachedCatalog $catalog, array $config): array
         }
     }
     return array_values(array_unique($ids));
+}
+
+/** The ones who rated something, last active first. The others see the popular titles, which are fetched anyway. @return list<array> users */
+function peopleWhoRate(PDO $db): array
+{
+    return $db->query(
+        'SELECT u.* FROM users u JOIN (SELECT user_id, MAX(rated_at) AS last_rated FROM ratings GROUP BY user_id) r ON r.user_id = u.id
+         ORDER BY r.last_rated DESC LIMIT ' . MOST_PEOPLE
+    )->fetchAll();
 }
 
 /** Those of these titles that OMDb wasn't asked about yet. @return list<string> ids */

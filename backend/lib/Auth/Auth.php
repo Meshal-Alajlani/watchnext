@@ -59,7 +59,7 @@ final class Auth
         // comes straight from this PC (not through ngrok or any proxy), so it can never work on the real host.
         $devUser = (string) ($_SERVER['HTTP_X_DEV_USER'] ?? '');
         if ($devUser !== '' && !empty($this->config['dev_auth']) && self::isDirectLocalRequest()) {
-            if (!preg_match('/^[A-Za-z0-9_-]{1,40}$/', $devUser)) {
+            if (!preg_match('/^[A-Za-z0-9_-]{1,40}$/D', $devUser)) {
                 throw new ApiError(400, 'X-Dev-User may only contain letters, digits, _ and -');
             }
             return ['uid' => 'dev:' . $devUser, 'name' => $devUser];

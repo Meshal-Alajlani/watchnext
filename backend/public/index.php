@@ -7,6 +7,7 @@ require __DIR__ . '/../lib/bootstrap.php';
 register_shutdown_function(DailyJobs::startIfDue(...));   // after the answer: the daily update, if it's due
 
 try {
+    Http::protect();
     $config = Database::config();
     Http::cors($config['allowed_origins'] ?? ['http://localhost:5173']);
 

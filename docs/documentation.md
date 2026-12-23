@@ -118,7 +118,7 @@ The live API already serves the website. Do this only to run everything on your 
 
 ## 5. User guide
 
-**Create an account.** Click **Sign in**, then **Create account**. Enter your name, email and a password of at least 6 characters, or use **Continue with Google**. The form tells you exactly what to fix if something's missing.
+**Create an account.** Click **Sign in**, then **Create account**. Enter your name, email and a password of at least 8 characters, or use **Continue with Google**. The form tells you exactly what to fix if something's missing.
 
 **Teach it your taste.** New accounts go to **What do you like?** Tap movies you enjoyed (filter by genre at the top). After 5 likes, **See my picks** opens your personal home page.
 
@@ -215,8 +215,9 @@ More detail, including the model and its offline test results: [system-design.md
 - **Passwords** never reach our code or database. Firebase Authentication stores salted scrypt hashes.
 - **Every private request** carries a short-lived Firebase ID token. The PHP API checks its RS256 signature against Google's public keys, plus its audience, issuer and expiry.
 - **Secrets** (database password, OMDb key) exist only in `config.php` on the server, outside the public folder. They're never committed and never sent to the browser.
-- **SQL injection:** every query uses prepared statements.
 - **CORS:** only the live site and `http://localhost:5173` may call the API from a browser.
+- **SQL injection:** what a visitor types never becomes part of an SQL command. It is always sent separately, as a value (prepared statements).
+- **XSS:** React shows every text as text, never as code. On top of that, the published site carries a Content Security Policy (`frontend/contentSecurityPolicy.js`): the browser runs only our own code and Google's sign-in, and sends data only to our API and Firebase. **A new API or script has to be added there first**, or the browser blocks it.
 - **localStorage** holds your last picks, your last searches and who was signed in, for the next visit. Never passwords or tokens. Signing out empties it.
 
 ## 9. Testing checklist

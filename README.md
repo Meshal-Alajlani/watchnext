@@ -157,11 +157,11 @@ Design patterns: Adapter (movie data providers), Decorator (MySQL cache), Strate
 
 ## Team and contributions
 
-| Member | Student ID | Part they present |
-|---|---|---|
-| Hashim Bajaber | 2336321 | Sign-up, login and onboarding |
-| Meshal Alajlani | 2335521 | Home page, recommendation model and movie page |
-| Yassir Alsaedi | 2337496 | Search and filters, protected routes, responsive design |
+| Member | Part they present |
+|---|---|
+| Hashim Bajaber | Sign-up, login and onboarding |
+| Meshal Alajlani | Home page, recommendation model and movie page |
+| Yassir Alsaedi | Search and filters, protected routes, responsive design |
 
 ## AI assistance
 

@@ -1,8 +1,9 @@
 <?php
 declare(strict_types=1);
 
-// Starts scripts/daily.php in the background with the first visit of the day. The visitor doesn't wait for it. So the site keeps itself up to date without a scheduled task on the host. Only on a Linux server
-// that has the cache folder; on your own computer nothing starts by itself.
+// Starts scripts/daily.php in the background with the first visit of the day. The visitor doesn't wait for it. So the
+// site keeps itself up to date without a scheduled task on the host. Only on a Linux server that has the cache folder; on
+// your own computer nothing starts by itself.
 final class DailyJobs
 {
     private const FOLDER = __DIR__ . '/../cache';

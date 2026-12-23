@@ -25,7 +25,7 @@ const MESSAGES = {
   'auth/user-not-found': 'Wrong email or password.',
   'auth/invalid-email': 'Enter a valid email address.',
   'auth/email-already-in-use': 'That email already has an account. Sign in instead.',
-  'auth/weak-password': 'Use at least 6 characters for your password.',
+  'auth/weak-password': 'Choose a stronger password: longer, or with more kinds of characters.',
   'auth/too-many-requests': 'Too many tries. Wait a minute, then try again.',
   'auth/network-request-failed': "You're offline. Check your connection and try again.",
   'auth/popup-blocked': 'Your browser blocked the Google window. Allow pop-ups and try again.',

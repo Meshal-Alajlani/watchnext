@@ -206,7 +206,7 @@ final class UserController extends Controller
 
     private function section(): Section
     {
-        return $this->sections->get((string) ($_GET['section'] ?? Sections::MOVIES));
+        return $this->sections->get(Http::query('section', Sections::MOVIES));
     }
 
     /** @return array<string, int>  how many likes count in each section */

@@ -6,6 +6,9 @@ import './styles/global.css';
 import { App } from './App.jsx';
 import { AppProviders } from './AppProviders.jsx';
 import { createServices } from './services/createServices.js';
+import { showFont } from './styles/showFont.js';
+
+showFont();
 
 // Created once at startup and handed to the app through context.
 const services = createServices();

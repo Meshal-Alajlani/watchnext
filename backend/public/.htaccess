@@ -2,6 +2,14 @@
 # Every request goes to index.php, which reads the URL and picks the right handler.
 Options -Indexes
 RewriteEngine On
+
+# Without https, somebody on the same Wi-Fi could read along. Our host (alproxy) marks an https visit in two ways, and
+# a plain one with neither. Both are checked, so an https visit can never be sent around in circles.
+RewriteCond %{HTTP:Via} alproxy
+RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+RewriteCond %{ENV:HTTPS} !=on
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=308,L]
+
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteRule ^ index.php [QSA,L]
 

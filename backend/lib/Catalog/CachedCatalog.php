@@ -18,7 +18,7 @@ final class CachedCatalog implements CatalogProvider
 
     public static function isValidId(string $id): bool
     {
-        return (bool) preg_match('/^tt\d{7,10}$/', $id);
+        return (bool) preg_match('/^tt\d{7,10}$/D', $id);
     }
 
     // Each of these three gives rows of the items table, keyed by id, in the order given. Unknown ids are left out.

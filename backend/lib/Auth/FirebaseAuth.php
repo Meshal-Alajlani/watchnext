@@ -9,6 +9,8 @@ final class FirebaseAuth
 {
     private const CERTS_URL = 'https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com';
     private const LEEWAY = 60;          // seconds of clock difference allowed between this server and Google
+    private const KEEP = 3600;          // seconds to use Google's certificates before asking for them again
+    private const ASK_AGAIN = 300;      // the same for a key that isn't among them, so made-up tokens can't keep us asking
 
     public function __construct(private string $projectId)
     {
@@ -48,20 +50,22 @@ final class FirebaseAuth
         return $claims;
     }
 
-    // Google's public certificates, kept in a temporary file for an hour (Google changes them about daily).
+    // Google's public certificates, kept in a temporary file (Google changes them about daily, and shows new ones ahead of time).
     private function certificate(string $keyId): ?string
     {
         $file = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'cinecompass_firebase_certs.json';
         $cached = is_file($file) ? json_decode((string) file_get_contents($file), true) : null;
-        if (is_array($cached) && ($cached['expires'] ?? 0) > time() && isset($cached['certs'][$keyId])) {
-            return $cached['certs'][$keyId];
+        $age = time() - ($cached['asked'] ?? 0);
+        $known = $cached['certs'][$keyId] ?? null;
+        if ($age < ($known === null ? self::ASK_AGAIN : self::KEEP)) {
+            return $known;
         }
         $response = HttpClient::get(self::CERTS_URL);
         $certs = json_decode($response['body'], true);
         if ($response['status'] !== 200 || !is_array($certs)) {
             throw new ApiError(503, 'Could not reach Google to check the sign-in token. Try again.');
         }
-        file_put_contents($file, json_encode(['expires' => time() + 3600, 'certs' => $certs]), LOCK_EX);
+        file_put_contents($file, json_encode(['asked' => time(), 'certs' => $certs]), LOCK_EX);
         return $certs[$keyId] ?? null;
     }
 

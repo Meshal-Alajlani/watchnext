@@ -12,7 +12,7 @@ import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
 import styles from './Login.module.css';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const MIN_PASSWORD = 6; // Firebase's minimum
+const MIN_PASSWORD = 8; // for new accounts; older ones may be shorter
 const MODES = [
   { value: 'signin', label: 'Sign in' },
   { value: 'signup', label: 'Create account' },

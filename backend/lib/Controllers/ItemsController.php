@@ -14,7 +14,7 @@ final class ItemsController extends Controller
     // GET /search?q=inception
     public function search(): array
     {
-        $query = trim((string) ($_GET['q'] ?? ''));
+        $query = trim(Http::query('q'));
         if (mb_strlen($query) < 2 || mb_strlen($query) > 100) {
             throw new ApiError(400, 'Type between 2 and 100 characters');
         }
@@ -24,7 +24,7 @@ final class ItemsController extends Controller
     // GET /popular?section=tv&genre=Comedy&limit=20&offset=0  (most liked first; used by the "what do you like" page)
     public function popular(): array
     {
-        $section = $this->sections->get((string) ($_GET['section'] ?? Sections::MOVIES));
+        $section = $this->sections->get(Http::query('section', Sections::MOVIES));
         $genre = $_GET['genre'] ?? null;
         if ($genre !== null && !in_array($genre, $section->genres, true)) {
             throw new ApiError(400, 'Unknown genre. Use one of: ' . implode(', ', $section->genres));

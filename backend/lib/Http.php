@@ -28,6 +28,13 @@ final class Http
         exit;
     }
 
+    // A text from the address, like ?q=batman. Not a list, which ?q[]=batman would be.
+    public static function query(string $name, string $default = ''): string
+    {
+        $value = $_GET[$name] ?? $default;
+        return is_string($value) ? $value : throw new ApiError(400, "$name must be one text");
+    }
+
     // The JSON body of a PUT / PATCH request as an array.
     public static function body(): array
     {
@@ -40,6 +47,16 @@ final class Http
             throw new ApiError(400, 'The request body must be a JSON object');
         }
         return $data;
+    }
+
+    // The answers are data for our site and never pages. So a browser may not run anything in them, guess another type or
+    // show them in a frame, and it always comes back over https.
+    public static function protect(): void
+    {
+        header('X-Content-Type-Options: nosniff');
+        header("Content-Security-Policy: default-src 'none'; frame-ancestors 'none'");
+        header('Referrer-Policy: no-referrer');
+        header('Strict-Transport-Security: max-age=31536000');
     }
 
     // CORS: the React site runs on another address (localhost:5173, GitHub Pages), so the browser asks
