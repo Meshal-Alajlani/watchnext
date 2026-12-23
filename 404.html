@@ -6,12 +6,20 @@
     <meta name="theme-color" content="#000000" />
     <meta name="description" content="WatchNext recommends movies you'll love, learned from your thumbs up and down." />
     <link rel="icon" type="image/svg+xml" href="/watchnext/favicon.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <!-- Connect to our API and to the sign-in check while the app itself is still loading. -->
+    <link rel="preconnect" href="https://watchnext.alwaysdata.net" crossorigin />
+    <link rel="preconnect" href="https://securetoken.googleapis.com" crossorigin />
+    <link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin />
+    <!-- Apple devices use their own font and never need this one, so the page doesn't wait for it. -->
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      media="print"
+      onload="this.media = 'all'"
+    />
     <title>WatchNext</title>
-    <script type="module" crossorigin src="/watchnext/assets/index-CGTO4BUo.js"></script>
-    <link rel="stylesheet" crossorigin href="/watchnext/assets/index-CzGx60tv.css">
+    <script type="module" crossorigin src="/watchnext/assets/index-CG-5G9rB.js"></script>
+    <link rel="stylesheet" crossorigin href="/watchnext/assets/index-bkwLXGmi.css">
   </head>
   <body>
     <div id="root"></div>
