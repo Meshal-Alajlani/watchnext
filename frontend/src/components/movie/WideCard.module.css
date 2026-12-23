@@ -14,9 +14,11 @@
     border-color var(--duration) var(--ease-out);
 }
 
-.card:hover {
-  border-color: var(--glass-border-strong);
-  transform: translateY(-3px);
+@media (hover: hover) {
+  .card:hover {
+    border-color: var(--glass-border-strong);
+    transform: translateY(-3px);
+  }
 }
 
 /* The poster's own colors, blurred behind the text. */
@@ -111,4 +113,13 @@
   position: relative; /* above the title's link */
   width: max-content;
   margin-top: auto;
+}
+
+/* The one touch button sits in the corner, as on a poster, so it never touches the text. */
+@media (hover: none) {
+  .actions {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+  }
 }

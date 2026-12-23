@@ -1,4 +1,4 @@
-/* Round icon buttons over a poster, shown on hover (always shown on touch screens). */
+/* Round icon buttons over a poster, shown on hover. Touch screens get CardActions' single button instead. */
 .overlay {
   position: absolute;
   left: 0;
@@ -21,13 +21,6 @@
 :focus-within > .overlay {
   opacity: 1;
   transform: none;
-}
-
-@media (hover: none) {
-  .overlay {
-    opacity: 1;
-    transform: none;
-  }
 }
 
 .round {
@@ -106,6 +99,18 @@
     border-radius: var(--radius-md);
     font-size: var(--text-xs);
   }
+}
+
+.list {
+  display: grid;
+  gap: 8px;
+}
+
+.list .pill {
+  gap: 14px;
+  height: 54px;
+  border-radius: var(--radius-md);
+  font-size: var(--text-md);
 }
 
 /* Pressed states */

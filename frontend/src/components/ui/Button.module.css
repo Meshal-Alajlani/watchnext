@@ -24,11 +24,18 @@
   transform: none;
 }
 
-/* 44px is Apple's minimum comfortable touch size. */
+/* 44px is Apple's minimum comfortable touch size. A small button looks smaller, but answers to that size. */
 .sm {
+  position: relative;
   height: 34px;
   padding: 0 14px;
   font-size: var(--text-xs);
+}
+
+.sm::after {
+  position: absolute;
+  inset: -6px 0;
+  content: '';
 }
 
 .md {

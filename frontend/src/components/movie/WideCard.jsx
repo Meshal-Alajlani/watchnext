@@ -3,8 +3,8 @@ import { Link } from 'react-router';
 import { useItemActions } from '../../context/library/useItemActions.js';
 import { summaryLine } from '../../domain/format.js';
 import { seasonCountdown, seasonNews } from '../../domain/seasons.js';
+import { CardActions } from './CardActions.jsx';
 import { Poster } from './Poster.jsx';
-import { RateButtons } from './RateButtons.jsx';
 import styles from './WideCard.module.css';
 
 /**
@@ -38,7 +38,7 @@ export const WideCard = memo(function WideCard({ item, note = null }) {
         )}
         {note === 'because' && item.because && <p className={styles.because}>Because you liked {item.because.title}</p>}
         <div className={styles.actions}>
-          <RateButtons {...actions} title={item.title} variant="compact" />
+          <CardActions item={item} actions={actions} variant="compact" />
         </div>
       </div>
     </article>

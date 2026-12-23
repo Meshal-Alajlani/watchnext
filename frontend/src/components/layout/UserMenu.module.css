@@ -3,11 +3,11 @@
 }
 
 .avatar {
+  position: relative;
   display: grid;
   place-items: center;
   width: 34px;
   height: 34px;
-  overflow: hidden;
   border-radius: 50%;
   background: linear-gradient(135deg, var(--color-accent-2), var(--color-accent));
   color: var(--color-white);
@@ -15,9 +15,17 @@
   font-weight: var(--weight-semibold);
 }
 
+/* Easier to hit with a finger: 44 pixels, around the same picture. */
+.avatar::after {
+  position: absolute;
+  inset: -5px;
+  content: '';
+}
+
 .avatar img {
   width: 100%;
   height: 100%;
+  border-radius: 50%;
   object-fit: cover;
 }
 
@@ -67,4 +75,10 @@
 
 .item:hover {
   background: var(--glass-bg-hover);
+}
+
+@media (hover: none) {
+  .item {
+    min-height: 44px;
+  }
 }

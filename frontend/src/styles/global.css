@@ -92,6 +92,13 @@ input[type='search']::-webkit-search-cancel-button {
   scrollbar-color: var(--color-fill-strong) transparent;
 }
 
+/* While a dialog is open on a phone, a swipe doesn't move the page behind it. */
+@media (hover: none) {
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+}
+
 /* Centers content and keeps the same side margins on every page. */
 .container {
   width: 100%;

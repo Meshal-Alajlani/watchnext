@@ -125,7 +125,7 @@ The live API already serves the website. Do this only to run everything on your 
 **Home page.**
 - The buttons next to the greeting show your likes, watchlist and "not for me" counts. Tap one to open that list.
 - **Top picks** is a carousel of your 5 best matches: click one of the small posters (‹ › and dots on tablets), or use the arrow keys. **See all** opens every pick.
-- Rows: **Picked for you**, **New releases for you** (this year's films, sorted by your taste), **Continue the series**, **Because you liked …**, **More from <director>**, **Popular with everyone**. Hover over a poster (or tap on phones) to rate it or save it.
+- Rows: **Picked for you**, **New releases for you** (this year's films, sorted by your taste), **Continue the series**, **Because you liked …**, **More from <director>**, **Popular with everyone**. Hover over a poster to rate it or save it. On a phone, the round button on each poster opens the same three choices with their names.
 
 **Anime page.** Works like the home page, for anime series and films, with its own picks. Like at least 5 anime there to unlock them: liking movies doesn't change your anime picks, and the other way round. With Hide 18+ on, anime rated TV-MA are hidden here too.
 
@@ -133,7 +133,7 @@ The live API already serves the website. Do this only to run everything on your 
 
 **Seasons.** Cards of series show how many seasons are out. **New seasons of shows you like** (and the same row for anime) lists the shows you liked that have a season coming, running now, or out in the last 12 months, with the date.
 
-**Movie page.** Poster, rating and runtime, the three buttons, the story, genres, and links to IMDb and its Parents Guide. For shows, when the next season or episode comes. "Similar to Heat and Collateral, which you liked" appears when titles you liked are among the closest to this one. On a phone the story shows three lines until you tap "more", and the details (director, writers, cast, awards) come last. Below: earlier and next films in the series, more from the director, and "More like this" from the model.
+**Movie page.** Poster, rating and runtime, the three buttons, the story, genres, and links to IMDb and its Parents Guide. For shows, when the next season or episode comes. "Similar to Heat and Collateral, which you liked" appears when titles you liked are among the closest to this one. Right under it are the details: director, writers, cast, language and awards. On a phone the story shows three lines until you tap "more", and the details are one short list instead of cards. Below: earlier and next films in the series, more from the director, and "More like this" from the model.
 
 **Like, Not for me, Watchlist.** Each button shows a confirmation message and updates everywhere at once. Rated and saved movies are never suggested again. Undo by pressing the same button again. Rating a saved title also takes it off your watchlist. For six seconds the message has an Undo button that brings the title back to its old place.
 
@@ -215,7 +215,7 @@ Checked on the live demo:
 - [x] Search, sort and decade filter; the filter is still selected after a refresh
 - [x] Like, dislike and watchlist update instantly, show a message, and survive a refresh
 - [x] A movie that's rated or saved disappears from recommendations
-- [x] Works on a phone-sized screen (tab bar) and on large monitors
+- [x] Works on a phone-sized screen (five tabs at the bottom, your account at the top right, nothing smaller than a fingertip on the posters) and on large monitors
 
 ## 10. Troubleshooting
 

@@ -6,7 +6,6 @@ import { useWithoutKnown } from '../../context/library/useWithoutKnown.js';
 import { useApiQuery } from '../../hooks/useApiQuery.js';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
 import { queries } from '../../services/cache/queries.js';
-import styles from './Movie.module.css';
 import { MovieFacts } from './MovieFacts.jsx';
 import { MovieHeader } from './MovieHeader.jsx';
 import { MovieSkeleton } from './MovieSkeleton.jsx';
@@ -41,7 +40,7 @@ export function MoviePage() {
   const { item, related } = query.data;
 
   return (
-    <article className={styles.page}>
+    <article>
       <MovieHeader key={item.id} item={item} similarLikes={related.similarLikes} />
       <MovieFacts item={item} />
       {/* Series rows show the order of the series, so rated films stay. The API lists earlier films closest first. */}

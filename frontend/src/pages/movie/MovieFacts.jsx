@@ -1,7 +1,7 @@
 import { latestSeason, seasonCount } from '../../domain/seasons.js';
 import styles from './Movie.module.css';
 
-/** The cards with details: seasons, people, language, awards. */
+/** The details, right under the story: seasons, people, language, awards. Cards on a large screen, a short list on a phone. */
 export function MovieFacts({ item }) {
   const facts = factsOf(item);
   if (facts.length === 0) return null;

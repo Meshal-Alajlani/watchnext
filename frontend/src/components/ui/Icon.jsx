@@ -25,6 +25,13 @@ const PATHS = {
       <path d="M12 5v14" />
     </>
   ),
+  more: (
+    <>
+      <path d="M5 12h.01" />
+      <path d="M12 12h.01" />
+      <path d="M19 12h.01" />
+    </>
+  ),
   check: <path d="M20 6 9 17l-5-5" />,
   star: <path d="m12 2.5 2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" />,
   chevronLeft: <path d="m15 18-6-6 6-6" />,

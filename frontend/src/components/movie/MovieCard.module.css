@@ -13,12 +13,15 @@
     box-shadow var(--duration) var(--ease-out);
 }
 
-.media:hover,
-.media:focus-within {
-  transform: translateY(-4px) scale(1.025);
-  box-shadow:
-    0 0 0 2px var(--glass-border-strong),
-    var(--shadow-md);
+/* With a mouse only: after a tap, a phone would leave the poster lifted. */
+@media (hover: hover) {
+  .media:hover,
+  .media:focus-within {
+    transform: translateY(-4px) scale(1.025);
+    box-shadow:
+      0 0 0 2px var(--glass-border-strong),
+      var(--shadow-md);
+  }
 }
 
 .link {

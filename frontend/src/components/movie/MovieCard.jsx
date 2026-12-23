@@ -3,9 +3,9 @@ import { Link } from 'react-router';
 import { useItemActions } from '../../context/library/useItemActions.js';
 import { summaryLine } from '../../domain/format.js';
 import { Icon } from '../ui/Icon.jsx';
+import { CardActions } from './CardActions.jsx';
 import styles from './MovieCard.module.css';
 import { Poster } from './Poster.jsx';
-import { RateButtons } from './RateButtons.jsx';
 
 /**
  * A poster card with quick like, dislike and watchlist buttons.
@@ -42,7 +42,7 @@ export const MovieCard = memo(function MovieCard({ item, note = null }) {
           </span>
           {item.mature && <span className={`${styles.badge} ${styles.mature}`}>18+</span>}
         </div>
-        <RateButtons {...actions} title={item.title} variant="overlay" />
+        <CardActions item={item} actions={actions} variant="overlay" />
       </div>
       <div className={styles.text}>
         <h3 className={styles.title} title={item.title}>

@@ -5,8 +5,9 @@ import styles from './RateButtons.module.css';
  * Like, "not for me" and watchlist controls.
  * Purely presentational: it receives the state and callbacks as props (see useItemActions),
  * so it works with any data source and is easy to reuse.
- * variant "overlay" = round icons on a poster, "compact" = the same icons beside a text,
- * "pills" = labeled buttons for large layouts, "bar" = the same, but on a phone three equal ones across the screen.
+ * variant "overlay" = round icons on a poster (shown on hover), "compact" = the same icons beside a text,
+ * "pills" = labeled buttons for large layouts, "bar" = the same, but on a phone three equal ones across the screen,
+ * "list" = labeled buttons below each other, for a sheet.
  */
 export function RateButtons({ myRating, inWatchlist, onLike, onDislike, onToggleWatchlist, title, variant = 'pills' }) {
   const liked = myRating === 'like';

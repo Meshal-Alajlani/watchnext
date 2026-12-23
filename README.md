@@ -55,7 +55,7 @@ Each part below lists the code that does it. Paths are inside `frontend/src` unl
 | What | Code |
 |---|---|
 | `/start`, `/picks`, `/anime/start`, `/anime/picks`, `/watchlist`, `/ratings` and `/profile` send signed-out visitors to sign-in, then back to the page they asked for | `components/auth/RequireAuth.jsx`, `App.jsx` |
-| Private links show only when you are signed in | `components/layout/NavBar.jsx`, `components/layout/TabBar.jsx` |
+| Private links show only when you are signed in | `components/layout/NavBar.jsx`, `components/layout/UserMenu.jsx` |
 
 **External API**
 
@@ -79,7 +79,7 @@ Each part below lists the code that does it. Paths are inside `frontend/src` unl
 | What | Code |
 |---|---|
 | One consistent design: all colors, sizes and fonts come from one file | `styles/tokens.css` |
-| Phone and desktop layouts, with an iOS-style tab bar on phones | `components/layout/TabBar.jsx`, `components/layout/Layout.jsx` |
+| Phone and desktop layouts, with an iOS-style tab bar on phones, and one bigger button on each poster for fingers instead of three small ones | `components/layout/TabBar.jsx`, `components/movie/CardActions.jsx`, `components/ui/BottomSheet.jsx` |
 | Feedback for every action: skeletons while loading, a toast after every like, dislike and watchlist change, with Undo when a title leaves the watchlist, error messages | `context/toast/ToastProvider.jsx`, `context/library/LibraryActions.js` |
 | Labels on every field, alt text on every poster, full keyboard use and a skip link | `components/layout/Layout.jsx`, `components/movie/MovieCard.jsx`, `pages/LoginPage.jsx` |
 
