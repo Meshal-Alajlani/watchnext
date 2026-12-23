@@ -34,8 +34,13 @@ final class ItemPresenter
         return [
             'plot' => ShortStory::of($row['plot']),
             'runtime' => $row['runtime'],
-            'imdbRating' => $row['imdb_rating'] === null ? null : (float) $row['imdb_rating'],
+            'imdbRating' => self::rating($row),
         ];
+    }
+
+    public static function rating(array $row): ?float
+    {
+        return $row['imdb_rating'] === null ? null : (float) $row['imdb_rating'];
     }
 
     // The full form, for the movie page.

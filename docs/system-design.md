@@ -129,7 +129,7 @@ Sign-in required (Firebase ID token in `Authorization: Bearer`, verified in PHP 
 - `GET /me/recommendations?section=` returns the rows of the home page (`movies`, the default), the TV page (`tv`) or the anime page (`anime`).
 - `GET /me/picks?section=&offset=&limit=` returns all of the model's picks, best match first ("See all picks").
 - `GET /me/ratings`, `PUT /me/ratings/{id}` with `{"liked": true|false}`, `DELETE /me/ratings/{id}`.
-- `GET /me/watchlist`, `PUT /me/watchlist/{id}`, `DELETE /me/watchlist/{id}`.
+- `GET /me/watchlist`, `PUT /me/watchlist/{id}`, `DELETE /me/watchlist/{id}`. Each saved title says its section and IMDb rating. The list comes in one answer (up to 5,000 titles, about 200 KB), so the tabs and the sorting work without asking again.
 
 Movie details are fetched from OMDb in parallel (curl_multi) at most once per movie, then served from MySQL.
 A script pre-fills the cache within the 1,000 calls a day limit: first what is on people's pages, then the rest. Weak shows and anime come last.
@@ -141,7 +141,8 @@ Stories: OMDb gives IMDb's own short story. It cuts the longer ones in the middl
 - Decorator (recommendations): `NewReleaseRecommender` wraps any `Recommender` and keeps only recent films.
 - Decorator (recommendations): `WellRatedRecommender` wraps any `Recommender` and leaves out the weak titles.
 - Decorator (recommendations): `FilteredRecommender` wraps any `Recommender` and keeps one kind of title, such as anime films or short series.
-- Observer (frontend): `LibraryStore` holds likes and the watchlist, and each card listens to its own title only. A like redraws one card and not the page.
+- Observer (frontend): `LibraryStore` holds likes and the watchlist, and each card listens to its own title only. A like redraws one card and not the page. `LibraryActions` makes the changes: screen first, then the server, back again if it fails, and Undo.
+- One job per class (watchlist): `Watchlist` reads and writes the table, `TitleSections` decides which section a title belongs to, `domain/watchlist.js` has the tabs and the sorting, and `GrowingGrid` draws a long list in parts.
 - Factory: `Sections` builds the movie, the TV and the anime section. A new section is one new method there and one entry in `domain/sections.js`.
 - Strategy: `RowRule` (`PersonalRow`, `BecauseRows`, `TasteRows`, `DirectorRows`, `PopularRow`), the `Recommender` interface (`NeighborRecommender` for the model and the rules, `PopularityRecommender`), and `SimilaritySource` (`CategorySource`, `ClickSource`, `ArticleSource`) for what belongs together without anyone's ratings. `ShowLikeness` and `SimilarityMixer` only know the interface, so a source can be swapped.
 - Program to an interface: React pages use `AuthService` and `MovieApi`, never Firebase or `fetch` directly. `createServices.js` is the one composition root, and the services reach pages through React context (dependency injection).

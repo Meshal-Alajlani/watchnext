@@ -29,8 +29,8 @@ export function useItemActions(item) {
   return {
     myRating,
     inWatchlist,
-    onLike: whenSignedIn(() => setRating(item, myRating === 'like' ? null : 'like', myRating)),
-    onDislike: whenSignedIn(() => setRating(item, myRating === 'dislike' ? null : 'dislike', myRating)),
+    onLike: whenSignedIn(() => setRating(item, myRating === 'like' ? null : 'like')),
+    onDislike: whenSignedIn(() => setRating(item, myRating === 'dislike' ? null : 'dislike')),
     onToggleWatchlist: whenSignedIn(() => setInWatchlist(item, !inWatchlist)),
   };
 }

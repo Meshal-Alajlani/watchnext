@@ -1,4 +1,5 @@
 import { useSearchParams } from 'react-router';
+import { GrowingGrid } from '../components/movie/GrowingGrid.jsx';
 import { MovieGrid } from '../components/movie/MovieGrid.jsx';
 import { Button } from '../components/ui/Button.jsx';
 import { SegmentedControl } from '../components/ui/SegmentedControl.jsx';
@@ -59,7 +60,7 @@ export function RatingsPage() {
       {items && items.length > 0 && (
         <>
           <p className={page.count}>{countLabel(items.length, 'title')}</p>
-          <MovieGrid items={items} />
+          <GrowingGrid key={tab} items={items} />
         </>
       )}
     </div>

@@ -3,12 +3,13 @@ import { ANIME_GENRES, GENRES, TV_GENRES } from './genres.js';
 /**
  * The parts of the site that have their own taste and their own picks. The pages for picks, for
  * "What do you like?", the section page and the recommendation rows work for any section: they only read this.
- * `key` is what the API calls the section. Keep in sync with Sections on the server.
+ * `key` is what the API calls the section. Keep in sync with Sections on the server. `label` is its name on a tab.
  * `page` holds the texts of SectionPage; movies don't have it, because their page is the home page.
  */
 export const SECTIONS = Object.freeze({
   movies: {
     key: 'movies',
+    label: 'Movies',
     noun: 'movie',
     plural: 'movies',
     paths: { home: '/', picks: '/picks', start: '/start' },
@@ -19,6 +20,7 @@ export const SECTIONS = Object.freeze({
   },
   tv: {
     key: 'tv',
+    label: 'TV',
     noun: 'show',
     plural: 'shows',
     paths: { home: '/tv', picks: '/tv/picks', start: '/tv/start' },
@@ -43,6 +45,7 @@ export const SECTIONS = Object.freeze({
   },
   anime: {
     key: 'anime',
+    label: 'Anime',
     noun: 'anime',
     plural: 'anime',
     paths: { home: '/anime', picks: '/anime/picks', start: '/anime/start' },

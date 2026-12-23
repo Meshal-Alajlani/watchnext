@@ -5,6 +5,7 @@ declare(strict_types=1);
 final class UserController extends Controller
 {
     private const MAX_PICKS = 200;   // how deep "See all picks" can page
+    private const MAX_RATINGS = 5000;   // titles in one answer
 
     public function __construct(PDO $db, CachedCatalog $catalog, Auth $auth, private Sections $sections)
     {
@@ -104,7 +105,7 @@ final class UserController extends Controller
     {
         $user = $this->auth->requireUser();
         $filter = isset($_GET['liked']) ? ' AND liked = ' . ((int) $_GET['liked'] === 1 ? 1 : 0) : '';
-        $stmt = $this->db->prepare("SELECT item_id, liked, rated_at FROM ratings WHERE user_id = ?$filter ORDER BY rated_at DESC LIMIT 500");
+        $stmt = $this->db->prepare("SELECT item_id, liked, rated_at FROM ratings WHERE user_id = ?$filter ORDER BY rated_at DESC LIMIT " . self::MAX_RATINGS);
         $stmt->execute([$user['id']]);
         $ratings = $stmt->fetchAll();
         $rows = $this->catalog->cards(array_column($ratings, 'item_id'));
@@ -146,32 +147,49 @@ final class UserController extends Controller
         return ['id' => $id, 'myRating' => null];
     }
 
-    // GET /me/watchlist  -> newest first
+    // GET /me/watchlist  -> last added first. Each card also has its section and IMDb rating, so the page can filter and sort.
     public function watchlist(): array
     {
-        $user = $this->auth->requireUser();
-        $stmt = $this->db->prepare('SELECT item_id FROM watchlist WHERE user_id = ? ORDER BY added_at DESC LIMIT 500');
-        $stmt->execute([$user['id']]);
-        $rows = $this->catalog->cards($stmt->fetchAll(PDO::FETCH_COLUMN));
-        return ['results' => $this->cards($rows)];
+        $ids = $this->myWatchlist()->ids();
+        $rows = $this->catalog->cards($ids);
+        $sections = (new TitleSections($this->db))->of($ids);
+        $cards = [];
+        foreach ($this->cards($rows) as $card) {
+            $cards[] = $card + ['section' => $sections[$card['id']], 'imdbRating' => ItemPresenter::rating($rows[$card['id']])];
+        }
+        return ['results' => $cards];
     }
 
-    // PUT /me/watchlist/tt0468569
+    // PUT /me/watchlist/tt0468569   (Undo sends {"addedAt": "2026-12-23 11:58:00"}, so the title goes back to its old place)
     public function addToWatchlist(string $id): array
     {
-        $user = $this->auth->requireUser();
+        $watchlist = $this->myWatchlist();
+        $addedAt = Http::body()['addedAt'] ?? null;
+        if ($addedAt !== null && !self::isMoment($addedAt)) {
+            throw new ApiError(400, 'addedAt must look like 2026-12-23 11:58:00');
+        }
         $this->requireItem($id);
-        $this->db->prepare('INSERT IGNORE INTO watchlist (user_id, item_id) VALUES (?, ?)')->execute([$user['id'], $id]);
+        $watchlist->add($id, $addedAt);
         return ['id' => $id, 'inWatchlist' => true];
     }
 
-    // DELETE /me/watchlist/tt0468569
+    // DELETE /me/watchlist/tt0468569  -> also says when it had been added, for Undo
     public function removeFromWatchlist(string $id): array
     {
-        $user = $this->auth->requireUser();
+        $watchlist = $this->myWatchlist();
         $this->requireValidId($id);
-        $this->db->prepare('DELETE FROM watchlist WHERE user_id = ? AND item_id = ?')->execute([$user['id'], $id]);
-        return ['id' => $id, 'inWatchlist' => false];
+        return ['id' => $id, 'inWatchlist' => false, 'addedAt' => $watchlist->remove($id)];
+    }
+
+    private function myWatchlist(): Watchlist
+    {
+        return new Watchlist($this->db, (int) $this->auth->requireUser()['id']);
+    }
+
+    private static function isMoment(mixed $value): bool
+    {
+        $moment = is_string($value) ? DateTimeImmutable::createFromFormat('!Y-m-d H:i:s', $value) : false;
+        return $moment !== false && $moment->format('Y-m-d H:i:s') === $value;   // a 31st of February would come back as another day
     }
 
     // The movie must be in our items table before it can be rated (a foreign key needs it).

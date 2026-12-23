@@ -16,6 +16,8 @@
  * @property {Seasons|null} seasons  Only for series.
  * @property {{id: string, title: string}|null} [because]  The liked movie that led to this pick.
  *
+ * @typedef {MovieSummary & {section: SectionKey, imdbRating: number|null}} SavedTitle  A title on the watchlist.
+ *
  * @typedef {{season: number, name: string|null, date: string|null}} Season  date is its first day, "2026-01-08".
  *
  * @typedef {object} Seasons
@@ -70,8 +72,9 @@
  * @property {(filter?: {liked?: boolean}, options?: RequestOptions) => Promise<MovieSummary[]>} ratings
  * @property {(id: string, liked: boolean) => Promise<void>} rate
  * @property {(id: string) => Promise<void>} clearRating
- * @property {(options?: RequestOptions) => Promise<MovieSummary[]>} watchlist
- * @property {(id: string) => Promise<void>} addToWatchlist
- * @property {(id: string) => Promise<void>} removeFromWatchlist
+ * @property {(options?: RequestOptions) => Promise<SavedTitle[]>} watchlist  Last added first.
+ * @property {(id: string, place?: {addedAt?: string|null}) => Promise<void>} addToWatchlist  addedAt, from
+ *   removeFromWatchlist, puts a title back in its old place.
+ * @property {(id: string) => Promise<string|null>} removeFromWatchlist  Answers when it had been added.
  */
 export {};

@@ -135,11 +135,13 @@ The live API already serves the website. Do this only to run everything on your 
 
 **Movie page.** Plot, rating, runtime, genres, director, writers and cast, plus links to IMDb and its Parents Guide. Below: earlier and next films in the series, more from the director, and "More like this" from the model.
 
-**Like, Not for me, Watchlist.** Each button shows a confirmation message and updates everywhere at once. Rated and saved movies are never suggested again. Undo by pressing the same button again.
+**Like, Not for me, Watchlist.** Each button shows a confirmation message and updates everywhere at once. Rated and saved movies are never suggested again. Undo by pressing the same button again. Rating a saved title also takes it off your watchlist. For six seconds the message has an Undo button that brings the title back to its old place.
 
 **Search.** Type at least 2 letters. Sort by best match, newest or oldest, and filter by decade. Your sort and filter are remembered after a refresh.
 
-**Watchlist and Ratings.** Movies you saved, liked or rejected, newest first.
+**Watchlist.** Everything you saved, in tabs for movies, TV and anime with the number of titles in each. Sort by last added or highest rated. The tab and the order are in the page's address, so going back or refreshing keeps them.
+
+**Ratings.** Everything you liked or rejected, newest first.
 
 **Profile.** Change your name, sign out, or delete your account and all its data.
 
@@ -156,13 +158,13 @@ Base URL: `https://watchnext.alwaysdata.net`. Answers are JSON. Errors look like
 | `GET /me/recommendations?section=` | The rows of the home page, the TV page or the anime page |
 | `GET /me/picks?section=&offset=&limit=` | All model picks, best match first |
 | `GET /me/ratings?liked=1` · `PUT /me/ratings/{id}` · `DELETE /me/ratings/{id}` | Ratings; like (`{"liked": true}`) or dislike; clear |
-| `GET /me/watchlist` · `PUT /me/watchlist/{id}` · `DELETE /me/watchlist/{id}` | Watchlist; add; remove |
+| `GET /me/watchlist` · `PUT /me/watchlist/{id}` · `DELETE /me/watchlist/{id}` | Watchlist, last added first; add; remove. Removing answers when it had been added (`addedAt`). Send that back with `PUT` to put the title in its old place |
 
 `section` is `movies` (used when it's left out), `tv` or `anime`.
 
 Series also have `seasons`: how many are out (`count`), `episodes`, the `latest` one and the `next` one with its date.
 
-Each movie card has: `id`, `title`, `year`, `poster`, `ageRating`, `mature`, `myRating` (`like`, `dislike` or `null`), `inWatchlist`, and `because` on recommendations.
+Each movie card has: `id`, `title`, `year`, `poster`, `ageRating`, `mature`, `myRating` (`like`, `dislike` or `null`), `inWatchlist`, and `because` on recommendations. Cards of the watchlist also have `section` and `imdbRating`.
 
 ## 7. Architecture
 

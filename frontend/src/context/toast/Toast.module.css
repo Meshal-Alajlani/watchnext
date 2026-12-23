@@ -8,9 +8,11 @@
 }
 
 .toast {
+  display: flex;
+  align-items: center;
+  gap: 4px;
   max-width: calc(100vw - 32px);
-  padding: 12px 20px;
-  overflow: hidden;
+  padding: 0 20px;
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-pill);
   background: var(--glass-bg-strong);
@@ -18,9 +20,24 @@
   box-shadow: var(--shadow-md);
   font-size: var(--text-sm);
   font-weight: var(--weight-medium);
+  animation: rise var(--duration) var(--ease-out);
+}
+
+.message {
+  padding-block: 12px;
+  overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  animation: rise var(--duration) var(--ease-out);
+}
+
+.action {
+  flex: none;
+  min-height: 44px;
+  margin-right: -12px;
+  padding: 0 12px;
+  color: var(--color-accent-text);
+  font-weight: var(--weight-semibold);
+  pointer-events: auto; /* the message itself lets taps through to the page */
 }
 
 .error {

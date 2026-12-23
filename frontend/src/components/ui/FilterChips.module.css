@@ -24,8 +24,25 @@
     color var(--duration-fast) var(--ease-out);
 }
 
+/* On a phone, four short chips with counts fit next to each other. */
+@media (max-width: 480px) {
+  .chips {
+    gap: 6px;
+  }
+
+  .chip {
+    padding: 0 12px;
+  }
+}
+
 .chip:hover {
   color: var(--color-text);
+}
+
+.count {
+  margin-left: 6px;
+  opacity: 0.65;
+  font-variant-numeric: tabular-nums;
 }
 
 .active,

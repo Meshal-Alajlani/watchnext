@@ -39,6 +39,11 @@
   margin-bottom: 24px;
 }
 
+/* On a phone, chips that don't fit scroll sideways instead of making the page wider. */
+.toolbar > * {
+  max-width: 100%;
+}
+
 .count {
   margin-bottom: 18px;
   color: var(--color-text-secondary);

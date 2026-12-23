@@ -94,6 +94,17 @@
   text-overflow: ellipsis;
 }
 
+.rating {
+  margin-right: 6px;
+  color: var(--color-text);
+  font-weight: var(--weight-semibold);
+}
+
+.rating svg {
+  color: var(--color-star);
+  vertical-align: -1px;
+}
+
 .because {
   display: -webkit-box;
   margin-top: 4px;

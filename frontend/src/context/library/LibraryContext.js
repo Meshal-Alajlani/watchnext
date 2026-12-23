@@ -3,8 +3,8 @@ import { createContext, useContext } from 'react';
 export const LibraryContext = createContext(null);
 
 /**
- * The user's thumbs and watchlist choices: `store` (a LibraryStore), `setRating(item, rating, previous)` and
- * `setInWatchlist(item, inWatchlist)`. It stays the same object while the choices change.
+ * The user's thumbs and watchlist choices: `store` (a LibraryStore), `setRating(item, rating)` and
+ * `setInWatchlist(item, inWatchlist)` (see LibraryActions). It stays the same object while the choices change.
  * Components use useItemActions for one item, or useStateOf to filter a list.
  */
 export function useLibrary() {

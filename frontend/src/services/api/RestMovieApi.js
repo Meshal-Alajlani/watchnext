@@ -65,11 +65,12 @@ export class RestMovieApi {
     return data.results;
   }
 
-  async addToWatchlist(id) {
-    await this.#http.put(`me/watchlist/${encodeURIComponent(id)}`);
+  async addToWatchlist(id, { addedAt } = {}) {
+    await this.#http.put(`me/watchlist/${encodeURIComponent(id)}`, addedAt ? { addedAt } : undefined);
   }
 
   async removeFromWatchlist(id) {
-    await this.#http.delete(`me/watchlist/${encodeURIComponent(id)}`);
+    const data = await this.#http.delete(`me/watchlist/${encodeURIComponent(id)}`);
+    return data.addedAt;
   }
 }

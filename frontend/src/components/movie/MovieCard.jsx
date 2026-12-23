@@ -8,7 +8,8 @@ import { Poster } from './Poster.jsx';
 import { RateButtons } from './RateButtons.jsx';
 
 /**
- * A poster card with quick like, dislike and watchlist buttons. note: 'because' adds why it was picked, or null.
+ * A poster card with quick like, dislike and watchlist buttons.
+ * note: 'because' adds why it was picked, 'rating' its IMDb rating, null nothing.
  * memo: when a page redraws, cards that show the same item stay as they are.
  */
 export const MovieCard = memo(function MovieCard({ item, note = null }) {
@@ -47,7 +48,14 @@ export const MovieCard = memo(function MovieCard({ item, note = null }) {
         <h3 className={styles.title} title={item.title}>
           {item.title}
         </h3>
-        <p className={styles.meta}>{summaryLine(item)}</p>
+        <p className={styles.meta}>
+          {note === 'rating' && item.imdbRating && (
+            <span className={styles.rating}>
+              <Icon name="star" size={11} filled /> {item.imdbRating.toFixed(1)}
+            </span>
+          )}
+          {summaryLine(item)}
+        </p>
         {note === 'because' && item.because && (
           <p className={styles.because} title={`Because you liked ${item.because.title}`}>
             Because you liked {item.because.title}

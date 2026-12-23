@@ -80,7 +80,7 @@ Each part below lists the code that does it. Paths are inside `frontend/src` unl
 |---|---|
 | One consistent design: all colors, sizes and fonts come from one file | `styles/tokens.css` |
 | Phone and desktop layouts, with an iOS-style tab bar on phones | `components/layout/TabBar.jsx`, `components/layout/Layout.jsx` |
-| Feedback for every action: skeletons while loading, a toast after every like, dislike and watchlist change, error messages | `context/toast/ToastProvider.jsx`, `context/library/LibraryProvider.jsx` |
+| Feedback for every action: skeletons while loading, a toast after every like, dislike and watchlist change, with Undo when a title leaves the watchlist, error messages | `context/toast/ToastProvider.jsx`, `context/library/LibraryActions.js` |
 | Labels on every field, alt text on every poster, full keyboard use and a skip link | `components/layout/Layout.jsx`, `components/movie/MovieCard.jsx`, `pages/LoginPage.jsx` |
 
 ### Code quality
@@ -103,6 +103,7 @@ Each part below lists the code that does it. Paths are inside `frontend/src` unl
 | Rows that explain themselves: "New releases for you", "Because you liked …", "Continue the series", "More from <director>" | `backend/lib/Feed/` |
 | An anime section with its own model and rows. A section is only a list of settings and row rules, so another one can be added without touching the pages | `backend/lib/Feed/Sections.php`, `domain/sections.js`, `pages/SectionPage.jsx`, `colab/Anime_Model.ipynb` |
 | A TV section that links movies to shows, with a row for each different taste you have | `tools/tv_viewers/`, `backend/lib/Similar/ShowMatcher.php`, `backend/lib/Feed/TasteGroups.php` |
+| A watchlist with tabs for movies, TV and anime, sorted by last added or highest rated | `domain/watchlist.js`, `pages/WatchlistPage.jsx`, `backend/lib/Library/Watchlist.php` |
 | Liking a movie redraws its own card and not the whole page | `context/library/LibraryStore.js` |
 
 ## Run it on your computer
