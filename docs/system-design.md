@@ -98,6 +98,7 @@
 - "More like X": neighbours of one liked movie (used when the user has 1 to 4 likes).
 - "Because you liked X": neighbours of a recent like.
 - "Continue the series": next film in a series the user started.
+- Shows and anime rated 6.5 or less on IMDb are never suggested: not in the rows, "See all", the popular lists or a title's page. Search still finds them. `WeakTitles` holds the limit, and `WellRatedRecommender` applies it to any recommender. Movies have no limit; to give them one, wrap their recommenders in `Sections::movies()` too.
 - "More from <director>": other films by the same director.
 - "Popular": for new users with no likes.
 - Rows on the anime page: "More from the stories you love", "Picked for you", "Because you liked X", "Anime films for you", "New anime for you" (this year's), "Short series for you" (2 to 13 episodes), "Hidden gems for you" and "Popular with anime fans". "New seasons of anime you like" is different from all other rows: it shows the liked shows themselves (`NewSeasonRecommender`).
@@ -131,12 +132,14 @@ Sign-in required (Firebase ID token in `Authorization: Bearer`, verified in PHP 
 - `GET /me/watchlist`, `PUT /me/watchlist/{id}`, `DELETE /me/watchlist/{id}`.
 
 Movie details are fetched from OMDb in parallel (curl_multi) at most once per movie, then served from MySQL.
-A script pre-fills the cache for the most popular movies, within the 1,000 calls a day limit.
+A script pre-fills the cache within the 1,000 calls a day limit: first what is on people's pages, then the rest. Weak shows and anime come last.
+Stories: OMDb gives IMDb's own short story. It cuts the longer ones in the middle of a word, so `OmdbProvider` ends those at their last whole sentence, or asks for the long version when there is none. Until OMDb was asked about a title, `ShortStory` shows the first sentences (up to 240 letters) of the one from TVmaze or Wikipedia. The database keeps the whole text.
 
 ## 9. Design patterns (for easy future changes)
 - Adapter: one `CatalogProvider` interface with `details()` and `search()`. `OmdbProvider` today. A `TmdbProvider` or `TvmazeProvider` would be one new class with no changes elsewhere.
 - Decorator (backend): `CachedCatalog` wraps any provider and stores answers in MySQL.
 - Decorator (recommendations): `NewReleaseRecommender` wraps any `Recommender` and keeps only recent films.
+- Decorator (recommendations): `WellRatedRecommender` wraps any `Recommender` and leaves out the weak titles.
 - Decorator (recommendations): `FilteredRecommender` wraps any `Recommender` and keeps one kind of title, such as anime films or short series.
 - Observer (frontend): `LibraryStore` holds likes and the watchlist, and each card listens to its own title only. A like redraws one card and not the page.
 - Factory: `Sections` builds the movie, the TV and the anime section. A new section is one new method there and one entry in `domain/sections.js`.

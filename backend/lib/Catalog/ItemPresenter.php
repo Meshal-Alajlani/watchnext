@@ -32,7 +32,7 @@ final class ItemPresenter
     public static function teaser(array $row): array
     {
         return [
-            'plot' => $row['plot'],
+            'plot' => ShortStory::of($row['plot']),
             'runtime' => $row['runtime'],
             'imdbRating' => $row['imdb_rating'] === null ? null : (float) $row['imdb_rating'],
         ];

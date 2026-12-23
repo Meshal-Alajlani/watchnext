@@ -1,7 +1,8 @@
 <?php
-// Fills the OMDb cache ahead of time, so pages load fast and spend no API calls: first what people on the site
-// will see soon (titles close to many of their likes), then this year's titles, then the most popular movies,
-// shows and anime, taking turns.
+// Fills the OMDb cache ahead of time, so pages load fast, spend no API calls and show IMDb's short stories: first what
+// is on people's pages now, then what they will see soon (titles close to many of their likes), then this year's titles,
+// then the most popular movies, shows and anime, taking turns. The weak shows and anime come last, because the site
+// doesn't suggest them.
 // The free OMDb key allows 1,000 calls a day, so run it once a day until it says everything is cached:
 //     C:\xampp\php\php.exe backend\scripts\prefetch_details.php --limit=800
 // (800 leaves some calls for using the site the same day.) Add --only=anime or --only=tv to load one section only.
@@ -21,22 +22,8 @@ $config = Database::config();
 $db = Database::connect();
 $catalog = new CachedCatalog($db, new OmdbProvider((string) ($config['omdb_key'] ?? '')), $limit);
 
-$stmt = $db->prepare(
-    "SELECT waiting.id FROM (
-         SELECT i.id, i.year, CASE WHEN a.item_id IS NOT NULL THEN 'anime' WHEN s.item_id IS NOT NULL THEN 'tv' ELSE 'movies' END AS section,
-                COALESCE(a.popularity, s.popularity, i.popularity) AS popularity, COALESCE(close_to.likes, 0) AS close_to_likes
-         FROM items i LEFT JOIN anime a ON a.item_id = i.id LEFT JOIN shows s ON s.item_id = i.id
-         LEFT JOIN (SELECT n.neighbor_id, COUNT(*) AS likes FROM ratings r JOIN item_neighbors n ON n.item_id = r.item_id
-                    WHERE r.liked = 1 GROUP BY n.neighbor_id) close_to ON close_to.neighbor_id = i.id
-         WHERE i.details_fetched_at IS NULL
-     ) waiting
-     WHERE section = ? OR ? = 'all'
-     ORDER BY close_to_likes DESC, year = YEAR(CURDATE()) DESC,
-              ROW_NUMBER() OVER (PARTITION BY section ORDER BY popularity DESC, year DESC), section
-     LIMIT $limit"
-);
-$stmt->execute([$only, $only]);
-$ids = $stmt->fetchAll(PDO::FETCH_COLUMN);
+$onPages = $only === 'all' ? onPeoplesPages($db, $catalog, $config) : [];
+$ids = array_slice(array_unique([...waitingAmong($db, $onPages), ...waitingLine($db, $only, $limit)]), 0, $limit);
 echo count($ids) . " titles to fetch\n";
 
 $done = 0;
@@ -51,3 +38,51 @@ foreach (array_chunk($ids, 20) as $batch) {
 }
 $left = (int) $db->query('SELECT COUNT(*) FROM items WHERE details_fetched_at IS NULL')->fetchColumn();
 echo "\nTitles still without details: $left" . ($left === 0 ? " - everything is cached.\n" : "\n");
+
+/** Everything on everybody's movie, TV and anime pages, and on their watchlists. @return list<string> ids */
+function onPeoplesPages(PDO $db, CachedCatalog $catalog, array $config): array
+{
+    $sections = new Sections($db, $config['similar_methods'] ?? ['ease'], (float) ($config['recent_decay'] ?? 0.9));
+    $feed = new HomeFeed($db, $catalog);
+    $ids = $db->query('SELECT DISTINCT item_id FROM watchlist')->fetchAll(PDO::FETCH_COLUMN);
+    foreach ($db->query('SELECT * FROM users')->fetchAll() as $user) {
+        foreach ($sections->all() as $section) {
+            foreach ($feed->build($user, $section)['rows'] as $row) {
+                array_push($ids, ...array_column(array_column($row['items'], 'item'), 'id'));
+            }
+        }
+    }
+    return array_values(array_unique($ids));
+}
+
+/** Those of these titles that OMDb wasn't asked about yet. @return list<string> ids */
+function waitingAmong(PDO $db, array $ids): array
+{
+    if (!$ids) {
+        return [];
+    }
+    $waiting = $db->prepare('SELECT id FROM items WHERE details_fetched_at IS NULL AND id IN (' . implode(',', array_fill(0, count($ids), '?')) . ')');
+    $waiting->execute($ids);
+    return $waiting->fetchAll(PDO::FETCH_COLUMN);
+}
+
+/** The other titles that OMDb wasn't asked about yet, most useful first. @return list<string> ids */
+function waitingLine(PDO $db, string $only, int $limit): array
+{
+    $stmt = $db->prepare(
+        "SELECT waiting.id FROM (
+             SELECT i.id, i.year, " . WeakTitles::GOOD_ENOUGH . " AS good, CASE WHEN a.item_id IS NOT NULL THEN 'anime' WHEN s.item_id IS NOT NULL THEN 'tv' ELSE 'movies' END AS section,
+                    COALESCE(a.popularity, s.popularity, i.popularity) AS popularity, COALESCE(close_to.likes, 0) AS close_to_likes
+             FROM items i LEFT JOIN anime a ON a.item_id = i.id LEFT JOIN shows s ON s.item_id = i.id
+             LEFT JOIN (SELECT n.neighbor_id, COUNT(*) AS likes FROM ratings r JOIN item_neighbors n ON n.item_id = r.item_id
+                        WHERE r.liked = 1 GROUP BY n.neighbor_id) close_to ON close_to.neighbor_id = i.id
+             WHERE i.details_fetched_at IS NULL
+         ) waiting
+         WHERE section = ? OR ? = 'all'
+         ORDER BY (good OR section = 'movies') DESC, close_to_likes DESC, year = YEAR(CURDATE()) DESC,
+                  ROW_NUMBER() OVER (PARTITION BY section ORDER BY popularity DESC, year DESC), section
+         LIMIT $limit"
+    );
+    $stmt->execute([$only, $only]);
+    return $stmt->fetchAll(PDO::FETCH_COLUMN);
+}

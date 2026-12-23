@@ -40,7 +40,8 @@ CREATE TABLE IF NOT EXISTS items (
 
     PRIMARY KEY (id),
     KEY idx_items_title (title, year, in_model, popularity),   -- all that a search sorts by, so it never opens the big rows
-    KEY idx_items_popularity (popularity)
+    KEY idx_items_popularity (popularity),
+    KEY idx_items_rating (imdb_rating)                         -- finds the weak titles (lib/Recommend/WeakTitles.php)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- What makes an item an anime, from the anime model's anime_items.csv (scripts/import_anime.php). All seasons of a

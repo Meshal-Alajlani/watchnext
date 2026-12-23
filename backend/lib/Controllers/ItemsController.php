@@ -60,16 +60,18 @@ final class ItemsController extends Controller
         $links = new TitleLinks($this->db, $id);
         // Recommendations skip titles the user already rated or saved to the watchlist.
         // The series rows keep them, because they show the order of the series rather than suggestions.
+        // Shows and anime that most people found weak aren't suggested either.
         $known = $this->knownIds();
+        $skip = $known + $this->sections->weak->ids();
         $sameStory = $links->top(Sections::STORY_METHODS, 20);
         return [
             'earlier' => $links->before(5),                                    // films before this one, closest first
             'next' => $links->top(['next_in_series'], 5),                        // films after it, very next first
             'sameDirector' => $links->top(['same_director'], 8, $known),
             'moreLikeThis' => $links->top($this->sections->movieMethods, 8, $known),
-            'shows' => $links->top(Sections::TV_METHODS, 12, $known),          // on a movie's page too
+            'shows' => $links->top(Sections::TV_METHODS, 12, $skip),           // on a movie's page too
             'sameStory' => $sameStory,                                         // an anime's other series and films
-            'moreAnime' => $links->top(Sections::ANIME_METHODS, 12, $known + array_fill_keys($sameStory, true)),
+            'moreAnime' => $links->top(Sections::ANIME_METHODS, 12, $skip + array_fill_keys($sameStory, true)),
         ];
     }
 

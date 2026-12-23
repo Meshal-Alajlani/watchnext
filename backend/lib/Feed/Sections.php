@@ -26,6 +26,7 @@ final class Sections
 
     /** @var array<string, Section> */
     private array $built = [];
+    public readonly WeakTitles $weak;
 
     /**
      * @param list<string> $movieMethods  the item_neighbors methods behind the movie picks
@@ -33,6 +34,7 @@ final class Sections
      */
     public function __construct(private PDO $db, public readonly array $movieMethods, private float $decay)
     {
+        $this->weak = new WeakTitles($db);
     }
 
     public function get(string $key): Section
@@ -83,10 +85,10 @@ final class Sections
     private function tv(): Section
     {
         $links = new NeighborLinks($this->db, self::TV_METHODS);
-        $picks = new NeighborRecommender($links, $this->decay);
+        $picks = $this->wellRated(new NeighborRecommender($links, $this->decay));
         $only = fn(string $condition): Recommender => new FilteredRecommender($picks, $this->db,
             'items i JOIN shows s ON s.item_id = i.id JOIN anime_airing t ON t.item_id = i.id', $condition);
-        $catalog = 'SELECT item_id AS id, popularity, genres FROM shows';
+        $catalog = self::wellRatedFrom('shows');
         return new Section(
             key: self::TV,
             countsWhen: self::IS_SHOW,
@@ -111,10 +113,10 @@ final class Sections
 
     private function anime(): Section
     {
-        $picks = $this->neighbors(self::ANIME_METHODS);
+        $picks = $this->wellRated($this->neighbors(self::ANIME_METHODS));
         $only = fn(string $condition): Recommender => new FilteredRecommender($picks, $this->db,
             'items i JOIN anime a ON a.item_id = i.id', $condition);
-        $catalog = 'SELECT item_id AS id, popularity, genres FROM anime';
+        $catalog = self::wellRatedFrom('anime');
         return new Section(
             key: self::ANIME,
             countsWhen: self::IS_ANIME,
@@ -124,7 +126,8 @@ final class Sections
             rules: [
                 new PersonalRow('seasons', 'New seasons of anime you like', 'season',
                     new NewSeasonRecommender(new SeasonGuide($this->db)), minimum: 1, allLikes: true, showBecause: false),
-                new PersonalRow('series', 'More from the stories you love', 'rule', $this->neighbors(self::STORY_METHODS), minimum: 1, allLikes: true),
+                new PersonalRow('series', 'More from the stories you love', 'rule',
+                    $this->wellRated($this->neighbors(self::STORY_METHODS)), minimum: 1, allLikes: true),
                 new PersonalRow('new', 'New anime for you', 'new', new NewReleaseRecommender($picks, $this->db)),
                 new PersonalRow('picked', 'Picked for you', 'model', $picks, needsFullTaste: true),
                 new BecauseRows($picks),
@@ -140,5 +143,16 @@ final class Sections
     private function neighbors(array $methods): NeighborRecommender
     {
         return new NeighborRecommender(new NeighborLinks($this->db, $methods), $this->decay);
+    }
+
+    private function wellRated(Recommender $recommender): Recommender
+    {
+        return new WellRatedRecommender($recommender, $this->weak);
+    }
+
+    /** The catalog of a section: everything in its table, except the weak titles. */
+    private static function wellRatedFrom(string $table): string
+    {
+        return "SELECT c.item_id AS id, c.popularity, c.genres FROM $table c JOIN items i ON i.id = c.item_id WHERE " . WeakTitles::GOOD_ENOUGH;
     }
 }

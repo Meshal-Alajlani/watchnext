@@ -113,7 +113,7 @@ The live API already serves the website. Do this only to run everything on your 
 
 - **Website (GitHub Pages):** build in `frontend` (`npm run build`), copy `dist/index.html` to `dist/404.html` (so links like `/movie/…` work), add an empty `dist/.nojekyll`, and push the `dist` folder to the `gh-pages` branch.
 - **API (alwaysdata):** upload `backend/lib`, `backend/scripts` and `backend/sql` to the home folder and `backend/public` to `~/www`. Create `~/config.php` on the server (it's never committed), import the data, and add the website's address to `allowed_origins`.
-- **Staying up to date:** nothing to set up. The first visit of each day starts `scripts/daily.php` in the background: IMDb ratings, seasons and 700 titles from OMDb every day (first the ones close to what people like), new anime, new TV shows and posters every week, new films every month. Its last output is in `~/cache/daily.log`.
+- **Staying up to date:** nothing to set up. The first visit of each day starts `scripts/daily.php` in the background: IMDb ratings, seasons and 700 titles from OMDb every day (first the ones on people's pages), new anime, new TV shows and posters every week, new films every month. Its last output is in `~/cache/daily.log`.
 - **Firebase:** add the website's domain under Authentication → Settings → Authorized domains.
 
 ## 5. User guide

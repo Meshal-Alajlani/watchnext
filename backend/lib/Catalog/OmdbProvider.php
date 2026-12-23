@@ -7,6 +7,7 @@ final class OmdbProvider implements CatalogProvider
 {
     private const URL = 'https://www.omdbapi.com/';
     private const SHORTEST_EPISODE = 5;        // minutes
+    private const CUT_FROM = 189;              // letters; it never cuts a story shorter than this
 
     public function __construct(private string $apiKey)
     {
@@ -18,14 +19,9 @@ final class OmdbProvider implements CatalogProvider
             return [];
         }
         $this->requireKey();
-        $urls = [];
-        foreach ($ids as $id) {
-            $urls[$id] = self::URL . '?' . http_build_query(['i' => $id, 'apikey' => $this->apiKey]);
-        }
         $found = [];
         $failed = false;
-        foreach (HttpClient::getMany($urls) as $id => $response) {
-            $data = self::decode($response['body']);
+        foreach ($this->ask($ids) as $id => $data) {
             if (!is_array($data)) {
                 $failed = true;                       // no answer or not JSON: try again another time
             } elseif (($data['Response'] ?? '') === 'True') {
@@ -39,7 +35,7 @@ final class OmdbProvider implements CatalogProvider
         if (!$found && $failed) {
             throw new CatalogUnavailable('OMDb is not answering (daily limit, key or network)');
         }
-        return $found;
+        return $this->withWholeStories($found);
     }
 
     public function search(string $query): array
@@ -68,6 +64,43 @@ final class OmdbProvider implements CatalogProvider
             ];
         }
         return $results;
+    }
+
+    /**
+     * Asks about all titles at the same time.
+     * @param array<string, string> $options  extra settings for OMDb  @return array<string, ?array>  id => its answer, null when there was none
+     */
+    private function ask(array $ids, array $options = []): array
+    {
+        $urls = [];
+        foreach ($ids as $id) {
+            $urls[$id] = self::URL . '?' . http_build_query(['i' => $id, 'apikey' => $this->apiKey] + $options);
+        }
+        return array_map(static fn(array $response): ?array => self::decode($response['body']), HttpClient::getMany($urls));
+    }
+
+    // OMDb cuts the longer stories in the middle of a word: "a litigator in a la...". Such a story ends at its last whole
+    // sentence instead. When it is one long sentence, its long version takes its place.
+    private function withWholeStories(array $found): array
+    {
+        $cut = array_filter($found, static fn(?array $title): bool => self::isCut($title['plot'] ?? null));
+        $whole = array_filter(array_map(static fn(array $title): ?string => ShortStory::wholeSentences($title['plot']), $cut));
+        foreach ($whole + $this->longStories(array_keys(array_diff_key($cut, $whole))) as $id => $story) {
+            $found[$id]['plot'] = $story;
+        }
+        return $found;
+    }
+
+    /** @return array<string, string>  id => story, for those that have one */
+    private function longStories(array $ids): array
+    {
+        $answers = $ids ? $this->ask($ids, ['plot' => 'full']) : [];
+        return array_filter(array_map(static fn(?array $data): ?string => self::value($data['Plot'] ?? null), $answers));
+    }
+
+    private static function isCut(?string $story): bool
+    {
+        return $story !== null && str_ends_with($story, '...') && mb_strlen($story) >= self::CUT_FROM;
     }
 
     private function map(array $d): array
