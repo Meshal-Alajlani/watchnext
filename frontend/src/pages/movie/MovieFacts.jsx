@@ -1,0 +1,42 @@
+import { latestSeason, seasonCount } from '../../domain/seasons.js';
+import styles from './Movie.module.css';
+
+/** The cards with details: seasons, people, language, awards. */
+export function MovieFacts({ item }) {
+  const facts = factsOf(item);
+  if (facts.length === 0) return null;
+  return (
+    <section className={`container ${styles.facts}`} aria-label="Details">
+      {facts.map((fact) => (
+        <div key={fact.label} className={styles.fact}>
+          <p className={styles.factLabel}>{fact.label}</p>
+          <p className={styles.factValue}>{fact.value}</p>
+        </div>
+      ))}
+    </section>
+  );
+}
+
+function factsOf(item) {
+  const { anime, seasons } = item;
+  const episodes = seasons?.episodes || anime?.episodes;
+  return [
+    anime?.otherTitle && anime.otherTitle !== item.title && { label: 'Also called', value: anime.otherTitle },
+    seasons?.count > 0
+      ? { label: 'Seasons', value: [seasonCount(seasons), episodes && `${episodes} episodes`].filter(Boolean).join(', ') }
+      : episodes > 1 && { label: 'Episodes', value: String(episodes) },
+    seasons?.count > 1 && { label: 'Latest season', value: latestSeason(seasons) },
+    item.directors.length > 0 && {
+      label: item.directors.length > 1 ? 'Directors' : 'Director',
+      value: item.directors.join(', '),
+    },
+    item.writers.length > 0 && { label: 'Writers', value: item.writers.join(', ') },
+    item.actors.length > 0 && { label: 'Cast', value: item.actors.join(', ') },
+    item.released && { label: 'Released', value: item.released },
+    (item.language || item.country) && {
+      label: 'Language and country',
+      value: [item.language, item.country].filter(Boolean).join(' · '),
+    },
+    item.awards && { label: 'Awards', value: item.awards },
+  ].filter(Boolean);
+}

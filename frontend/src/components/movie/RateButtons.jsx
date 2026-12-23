@@ -6,7 +6,7 @@ import styles from './RateButtons.module.css';
  * Purely presentational: it receives the state and callbacks as props (see useItemActions),
  * so it works with any data source and is easy to reuse.
  * variant "overlay" = round icons on a poster, "compact" = the same icons beside a text,
- * "pills" = labeled buttons for large layouts.
+ * "pills" = labeled buttons for large layouts, "bar" = the same, but on a phone three equal ones across the screen.
  */
 export function RateButtons({ myRating, inWatchlist, onLike, onDislike, onToggleWatchlist, title, variant = 'pills' }) {
   const liked = myRating === 'like';
@@ -37,7 +37,7 @@ export function RateButtons({ myRating, inWatchlist, onLike, onDislike, onToggle
       description: inWatchlist ? `Remove ${title} from your watchlist` : `Add ${title} to your watchlist`,
     },
   ];
-  const iconsOnly = variant !== 'pills';
+  const iconsOnly = variant === 'overlay' || variant === 'compact';
 
   return (
     <div className={styles[variant]}>

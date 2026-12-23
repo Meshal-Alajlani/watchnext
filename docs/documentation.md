@@ -133,7 +133,7 @@ The live API already serves the website. Do this only to run everything on your 
 
 **Seasons.** Cards of series show how many seasons are out. **New seasons of shows you like** (and the same row for anime) lists the shows you liked that have a season coming, running now, or out in the last 12 months, with the date.
 
-**Movie page.** Plot, rating, runtime, genres, director, writers and cast, plus links to IMDb and its Parents Guide. Below: earlier and next films in the series, more from the director, and "More like this" from the model.
+**Movie page.** Poster, rating and runtime, the three buttons, the story, genres, and links to IMDb and its Parents Guide. For shows, when the next season or episode comes. "Similar to Heat and Collateral, which you liked" appears when titles you liked are among the closest to this one. On a phone the story shows three lines until you tap "more", and the details (director, writers, cast, awards) come last. Below: earlier and next films in the series, more from the director, and "More like this" from the model.
 
 **Like, Not for me, Watchlist.** Each button shows a confirmation message and updates everywhere at once. Rated and saved movies are never suggested again. Undo by pressing the same button again. Rating a saved title also takes it off your watchlist. For six seconds the message has an Undo button that brings the title back to its old place.
 
@@ -153,7 +153,7 @@ Base URL: `https://watchnext.alwaysdata.net`. Answers are JSON. Errors look like
 |---|---|
 | `GET /search?q=` | Movies matching a title (2 to 100 characters) |
 | `GET /popular?section=&genre=&limit=&offset=` | Most-rated movies, shows or anime, optionally by genre |
-| `GET /items/{imdbId}` | Details plus related rows (series, director, model, shows, anime) |
+| `GET /items/{imdbId}` | Details plus related rows (series, director, model, shows, anime), and `similarLikes`: up to two titles you liked that are among the closest |
 | `GET /me` · `PATCH /me` · `DELETE /me` | Profile (`displayName`, `hideMature`, counts); update; delete account data |
 | `GET /me/recommendations?section=` | The rows of the home page, the TV page or the anime page |
 | `GET /me/picks?section=&offset=&limit=` | All model picks, best match first |

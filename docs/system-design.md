@@ -122,7 +122,7 @@
 Open to everyone (signed-in users also get their thumbs and watchlist state on each movie):
 - `GET /search?q=` searches the local catalog first, then OMDb search.
 - `GET /popular?section=&genre=&limit=&offset=` returns the most rated movies (used for "pick movies you like").
-- `GET /items/{imdbId}` returns details plus related rows: earlier and next in series, same director, more like this (model). Anime also get the same story and similar anime.
+- `GET /items/{imdbId}` returns details plus related rows: earlier and next in series, same director, more like this (model). Anime also get the same story and similar anime. `similarLikes` names up to two titles the user liked, but only from the 8 closest of the same kind: further away, the links say little (The Skeleton Key would be "similar to" The Shawshank Redemption).
 
 Sign-in required (Firebase ID token in `Authorization: Bearer`, verified in PHP against Google's public keys):
 - `GET /me`, `PATCH /me` (`hideMature`, `displayName`), `DELETE /me`.

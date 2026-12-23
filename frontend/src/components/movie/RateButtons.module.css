@@ -59,7 +59,8 @@
 }
 
 /* Labeled pill buttons for the movie page and the hero. */
-.pills {
+.pills,
+.bar {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
@@ -87,6 +88,24 @@
 
 .pill:active {
   transform: scale(0.97);
+}
+
+@media (max-width: 760px) {
+  .bar {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .bar .pill {
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    height: 58px;
+    padding: 0 4px;
+    border-radius: var(--radius-md);
+    font-size: var(--text-xs);
+  }
 }
 
 /* Pressed states */

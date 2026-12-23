@@ -1,0 +1,41 @@
+.box {
+  position: relative;
+}
+
+.text {
+  --line: 1.5em;
+
+  line-height: var(--line);
+}
+
+.more {
+  position: absolute;
+  right: -12px;
+  bottom: -10px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  color: var(--color-accent-text);
+  font-size: inherit;
+  font-weight: var(--weight-semibold);
+}
+
+@media (max-width: 760px) {
+  .folded {
+    max-height: calc(3 * var(--line));
+    overflow: hidden;
+  }
+
+  /* The end of the third line fades out, which leaves room for "more". */
+  .cut {
+    --fade: linear-gradient(to right, #000 calc(100% - 7em), transparent calc(100% - 3.5em));
+    --lines-above: linear-gradient(#000, #000);
+
+    -webkit-mask:
+      var(--lines-above) top / 100% calc(100% - var(--line)) no-repeat,
+      var(--fade) bottom / 100% var(--line) no-repeat;
+    mask:
+      var(--lines-above) top / 100% calc(100% - var(--line)) no-repeat,
+      var(--fade) bottom / 100% var(--line) no-repeat;
+  }
+}

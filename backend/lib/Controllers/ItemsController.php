@@ -4,6 +4,8 @@ declare(strict_types=1);
 // Search, popular movies and the movie page. Open to everyone; signed-in users also get their own state.
 final class ItemsController extends Controller
 {
+    private const CLOSE = 8;                   // of a title's links, this many are close enough to call similar
+
     public function __construct(PDO $db, CachedCatalog $catalog, Auth $auth, private Sections $sections)
     {
         parent::__construct($db, $catalog, $auth);
@@ -72,7 +74,29 @@ final class ItemsController extends Controller
             'shows' => $links->top(Sections::TV_METHODS, 12, $skip),           // on a movie's page too
             'sameStory' => $sameStory,                                         // an anime's other series and films
             'moreAnime' => $links->top(Sections::ANIME_METHODS, 12, $skip + array_fill_keys($sameStory, true)),
+            'similarLikes' => array_slice($this->likedAmong($this->closest($links)), 0, 2),
         ];
+    }
+
+    /**
+     * The titles this one is closest to, compared with its own kind first: a movie with movies, an anime with anime.
+     * @return list<string>  best first
+     */
+    private function closest(TitleLinks $links): array
+    {
+        foreach ([Sections::ANIME_METHODS, $this->sections->movieMethods, Sections::TV_METHODS] as $methods) {
+            if ($closest = $links->top($methods, self::CLOSE)) {
+                return $closest;
+            }
+        }
+        return [];
+    }
+
+    /** @param list<string> $ids  @return list<string>  the ones the signed-in user liked, in the same order */
+    private function likedAmong(array $ids): array
+    {
+        $state = $this->userState($ids);
+        return array_values(array_filter($ids, static fn(string $id): bool => ($state[$id]['myRating'] ?? null) === 'like'));
     }
 
     /** Turns the ids of every row into cards, all in one go. */

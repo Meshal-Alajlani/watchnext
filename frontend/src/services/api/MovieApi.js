@@ -38,8 +38,9 @@
  * @typedef {object} MoviePage
  * @property {MovieDetails} item
  * @property {{earlier: MovieSummary[], next: MovieSummary[], sameDirector: MovieSummary[], moreLikeThis: MovieSummary[],
- *   shows: MovieSummary[], sameStory: MovieSummary[], moreAnime: MovieSummary[]}} related  sameStory and moreAnime are filled
- *   for anime; shows are the TV shows related to a movie or a show.
+ *   shows: MovieSummary[], sameStory: MovieSummary[], moreAnime: MovieSummary[],
+ *   similarLikes: MovieSummary[]}} related  sameStory and moreAnime are filled for anime; shows are the TV shows related
+ *   to a movie or a show; similarLikes are up to two titles the user liked that are among the closest to this one.
  *
  * @typedef {object} Profile
  * @property {string|null} displayName
