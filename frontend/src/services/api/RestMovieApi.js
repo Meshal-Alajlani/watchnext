@@ -46,6 +46,11 @@ export class RestMovieApi {
     return { items: data.results, nextOffset: data.nextOffset };
   }
 
+  async upcoming({ signal } = {}) {
+    const data = await this.#http.get('me/upcoming', { signal });
+    return data.results;
+  }
+
   async ratings({ liked } = {}, { signal } = {}) {
     const query = liked === undefined ? {} : { liked: liked ? 1 : 0 };
     const data = await this.#http.get('me/ratings', { query, signal });

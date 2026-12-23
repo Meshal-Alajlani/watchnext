@@ -27,6 +27,9 @@
  * @property {(Season & {continues: boolean})|null} next  What's coming. No date: announced only. continues: the
  *   season already started, and date is its next episode.
  *
+ * @typedef {MovieSummary & {coming: {what: 'season'|'episode'|'movie', date: string|null, season: number|null}}} UpcomingTitle
+ *   What a title has next. No date: announced only. Movies have no season.
+ *
  * @typedef {MovieSummary & {
  *   genres: string[], plot: string|null, runtime: string|null, released: string|null,
  *   directors: string[], writers: string[], actors: string[], language: string|null,
@@ -70,6 +73,7 @@
  * @property {(page?: {section?: SectionKey}, options?: RequestOptions) => Promise<{likes: number, rows: FeedRow[]}>} homeFeed
  * @property {(page?: {section?: SectionKey, offset?: number, limit?: number}, options?: RequestOptions) => Promise<{items: MovieSummary[], nextOffset: number|null}>} picks
  *   All of the model's picks, best match first, one page at a time.
+ * @property {(options?: RequestOptions) => Promise<UpcomingTitle[]>} upcoming  For liked and saved titles, soonest first.
  * @property {(filter?: {liked?: boolean}, options?: RequestOptions) => Promise<MovieSummary[]>} ratings
  * @property {(id: string, liked: boolean) => Promise<void>} rate
  * @property {(id: string) => Promise<void>} clearRating

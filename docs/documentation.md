@@ -113,7 +113,7 @@ The live API already serves the website. Do this only to run everything on your 
 
 - **Website (GitHub Pages):** build in `frontend` (`npm run build`), copy `dist/index.html` to `dist/404.html` (so links like `/movie/…` work), add an empty `dist/.nojekyll`, and push the `dist` folder to the `gh-pages` branch.
 - **API (alwaysdata):** upload `backend/lib`, `backend/scripts` and `backend/sql` to the home folder and `backend/public` to `~/www`. Create `~/config.php` on the server (it's never committed), import the data, and add the website's address to `allowed_origins`.
-- **Staying up to date:** nothing to set up. The first visit of each day starts `scripts/daily.php` in the background: IMDb ratings, seasons and 700 titles from OMDb every day (first the ones on people's pages), new anime, new TV shows and posters every week, new films every month. Its last output is in `~/cache/daily.log`.
+- **Staying up to date:** nothing to set up. The first visit of each day starts `scripts/daily.php` in the background: IMDb ratings, seasons and 700 titles from OMDb every day (first the ones on people's pages), new anime, new TV shows, posters and the release dates of movies you're waiting for every week, new films every month. Its last output is in `~/cache/daily.log`.
 - **Firebase:** add the website's domain under Authentication → Settings → Authorized domains.
 
 ## 5. User guide
@@ -125,6 +125,7 @@ The live API already serves the website. Do this only to run everything on your 
 **Home page.**
 - The buttons next to the greeting show your likes, watchlist and "not for me" counts. Tap one to open that list.
 - **Pick for tonight** opens a page that chooses for you.
+- **Coming up** opens the dates of what you're waiting for.
 - **Top picks** is a carousel of your 5 best matches: click one of the small posters (‹ › and dots on tablets), or use the arrow keys. **See all** opens every pick.
 - Rows: **Picked for you**, **New releases for you** (this year's films, sorted by your taste), **Continue the series**, **Because you liked …**, **More from <director>**, **Popular with everyone**. Hover over a poster to rate it or save it. On a phone, the round button on each poster opens the same three choices with their names.
 
@@ -144,6 +145,8 @@ The live API already serves the website. Do this only to run everything on your 
 
 **Pick for tonight.** Can't decide? It shows one title at a time with its length, rating, story and the reason it came up. Choose anything, movies, TV or anime, and tap "Another one" until something fits. About two in three titles come from your watchlist and the rest from your picks; higher ratings and closer matches come up more often. Nothing repeats until you've seen them all, and titles that you rated or that aren't out yet stay out.
 
+**Coming up.** What's next for the titles you liked or saved, soonest first: new seasons, the next episode of a season that's running, and movies that aren't out yet. What was announced without a date comes last. Season dates come from TVmaze every day; movie dates come from OMDb and are asked again every week, because they move.
+
 **Ratings.** Everything you liked or rejected, newest first.
 
 **Profile.** Change your name, sign out, or delete your account and all its data.
@@ -160,6 +163,7 @@ Base URL: `https://watchnext.alwaysdata.net`. Answers are JSON. Errors look like
 | `GET /me` · `PATCH /me` · `DELETE /me` | Profile (`displayName`, `hideMature`, counts); update; delete account data |
 | `GET /me/recommendations?section=` | The rows of the home page, the TV page or the anime page |
 | `GET /me/picks?section=&offset=&limit=` | All model picks, best match first |
+| `GET /me/upcoming` | What's next for your liked and saved titles, soonest first |
 | `GET /me/ratings?liked=1` · `PUT /me/ratings/{id}` · `DELETE /me/ratings/{id}` | Ratings; like (`{"liked": true}`) or dislike; clear |
 | `GET /me/watchlist` · `PUT /me/watchlist/{id}` · `DELETE /me/watchlist/{id}` | Watchlist, last added first; add; remove. Removing answers when it had been added (`addedAt`). Send that back with `PUT` to put the title in its old place |
 
@@ -167,7 +171,7 @@ Base URL: `https://watchnext.alwaysdata.net`. Answers are JSON. Errors look like
 
 Series also have `seasons`: how many are out (`count`), `episodes`, the `latest` one and the `next` one with its date.
 
-Each movie card has: `id`, `title`, `year`, `poster`, `ageRating`, `mature`, `myRating` (`like`, `dislike` or `null`), `inWatchlist`, and `because` on recommendations. Cards of the watchlist also have `section` and `imdbRating`.
+Each movie card has: `id`, `title`, `year`, `poster`, `ageRating`, `mature`, `myRating` (`like`, `dislike` or `null`), `inWatchlist`, and `because` on recommendations. Cards of the watchlist also have `section` and `imdbRating`. Cards of `/me/upcoming` have `coming`: `what` (`season`, `episode` or `movie`), `date` (`null` when it was only announced) and `season`.
 
 ## 7. Architecture
 
@@ -218,6 +222,7 @@ Checked on the live demo:
 - [x] Search, sort and decade filter; the filter is still selected after a refresh
 - [x] Like, dislike and watchlist update instantly, show a message, and survive a refresh
 - [x] Pick for tonight: nothing repeats before everything was shown, unreleased and hidden 18+ titles never come up, and going back shows the same title
+- [x] Coming up: soonest first, today's premieres included, nothing that's already out, and a title you unlike or remove leaves the list
 - [x] A movie that's rated or saved disappears from recommendations
 - [x] Works on a phone-sized screen (five tabs at the bottom, your account at the top right, nothing smaller than a fingertip on the posters) and on large monitors
 

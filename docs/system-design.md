@@ -128,10 +128,11 @@ Sign-in required (Firebase ID token in `Authorization: Bearer`, verified in PHP 
 - `GET /me`, `PATCH /me` (`hideMature`, `displayName`), `DELETE /me`.
 - `GET /me/recommendations?section=` returns the rows of the home page (`movies`, the default), the TV page (`tv`) or the anime page (`anime`).
 - `GET /me/picks?section=&offset=&limit=` returns all of the model's picks, best match first ("See all picks").
+- `GET /me/upcoming` returns what's next for the liked and saved titles, soonest first.
 - `GET /me/ratings`, `PUT /me/ratings/{id}` with `{"liked": true|false}`, `DELETE /me/ratings/{id}`.
 - `GET /me/watchlist`, `PUT /me/watchlist/{id}`, `DELETE /me/watchlist/{id}`. Each saved title says its section and IMDb rating. The list comes in one answer (up to 5,000 titles, about 200 KB), so the tabs and the sorting work without asking again.
 
-Movie details are fetched from OMDb in parallel (curl_multi) at most once per movie, then served from MySQL.
+Movie details are fetched from OMDb in parallel (curl_multi) once per movie, then served from MySQL. Only movies that somebody waits for are asked about again, once a week, until they are out (`scripts/refresh_releases.php`).
 A script pre-fills the cache within the 1,000 calls a day limit: first what is on people's pages, then the rest. Weak shows and anime come last.
 Stories: OMDb gives IMDb's own short story. It cuts the longer ones in the middle of a word, so `OmdbProvider` ends those at their last whole sentence, or asks for the long version when there is none. Until OMDb was asked about a title, `ShortStory` shows the first sentences (up to 240 letters) of the one from TVmaze or Wikipedia. The database keeps the whole text.
 
@@ -144,6 +145,7 @@ Stories: OMDb gives IMDb's own short story. It cuts the longer ones in the middl
 - Observer (frontend): `LibraryStore` holds likes and the watchlist, and each card listens to its own title only. A like redraws one card and not the page. `LibraryActions` makes the changes: screen first, then the server, back again if it fails, and Undo.
 - One job per class (watchlist): `Watchlist` reads and writes the table, `TitleSections` decides which section a title belongs to, `domain/watchlist.js` has the tabs and the sorting, and `GrowingGrid` draws a long list in parts.
 - One job per file (Pick for tonight): `domain/tonight.js` has the rules (what can come up, how often, in what order) as pure functions, `hooks/useTonight.js` gets the titles and remembers which ones were shown, `TonightPage` has the choices and `TonightCard` shows one title. The server has nothing for it: it uses the watchlist, the picks and the title details that were already there.
+- Strategy (Coming up): each `UpcomingSource` knows one kind of date: `SeasonDates` for shows and anime, `MovieDates` for movies. `UpcomingList` puts them in one list without knowing which ones there are, and `FollowedTitles` says which titles count. Another kind of date is one new class, added in `public/index.php`. On the website, `domain/upcoming.js` has the grouping and the texts, `domain/dates.js` reads the days (`domain/seasons.js` uses it too), and `UpcomingPage` and `UpcomingCard` draw them.
 - Factory: `Sections` builds the movie, the TV and the anime section. A new section is one new method there and one entry in `domain/sections.js`.
 - Strategy: `RowRule` (`PersonalRow`, `BecauseRows`, `TasteRows`, `DirectorRows`, `PopularRow`), the `Recommender` interface (`NeighborRecommender` for the model and the rules, `PopularityRecommender`), and `SimilaritySource` (`CategorySource`, `ClickSource`, `ArticleSource`) for what belongs together without anyone's ratings. `ShowLikeness` and `SimilarityMixer` only know the interface, so a source can be swapped.
 - Program to an interface: React pages use `AuthService` and `MovieApi`, never Firebase or `fetch` directly. `createServices.js` is the one composition root, and the services reach pages through React context (dependency injection).

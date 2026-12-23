@@ -105,6 +105,7 @@ Each part below lists the code that does it. Paths are inside `frontend/src` unl
 | A TV section that links movies to shows, with a row for each different taste you have | `tools/tv_viewers/`, `backend/lib/Similar/ShowMatcher.php`, `backend/lib/Feed/TasteGroups.php` |
 | A watchlist with tabs for movies, TV and anime, sorted by last added or highest rated | `domain/watchlist.js`, `pages/WatchlistPage.jsx`, `backend/lib/Library/Watchlist.php` |
 | "Pick for tonight": one title at a time from the watchlist and the picks, for when you can't decide | `domain/tonight.js`, `hooks/useTonight.js`, `pages/tonight/` |
+| "Coming up": the dates of new seasons, episodes and movies you liked or saved, soonest first | `backend/lib/Upcoming/`, `domain/upcoming.js`, `pages/upcoming/` |
 | Liking a movie redraws its own card and not the whole page | `context/library/LibraryStore.js` |
 
 ## Run it on your computer

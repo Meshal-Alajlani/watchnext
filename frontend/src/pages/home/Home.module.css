@@ -126,6 +126,12 @@
   margin-left: auto;
 }
 
+.shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .stat {
   display: inline-flex;
   align-items: center;
@@ -173,6 +179,14 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     width: 100%;
+  }
+
+  .shortcuts {
+    width: 100%;
+  }
+
+  .shortcuts > * {
+    flex: 1 1 auto;
   }
 }
 

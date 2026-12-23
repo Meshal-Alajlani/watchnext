@@ -1,4 +1,5 @@
 // Texts about the seasons of a show or an anime. `seasons` is the Seasons object of the API (see MovieApi.js), or null.
+import { countdown, dayLabel, daysUntil, monthLabel, toDate } from './dates.js';
 
 const AIRING_DAYS = 14; // the next episode is this close: the season is running right now
 const COUNTDOWN_DAYS = 60;
@@ -24,11 +25,8 @@ export function seasonNews(seasons, now = new Date()) {
 /** "Today", "Tomorrow", "In 18 days", or null when there is no date or it is far away */
 export function seasonCountdown(seasons, now = new Date()) {
   if (!seasons?.next?.date) return null;
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const days = Math.round((toDate(seasons.next.date) - today) / (24 * 60 * 60 * 1000)); // rounded: clocks change
-  if (days < 0 || days > COUNTDOWN_DAYS) return null;
-  if (days === 0) return 'Today';
-  return days === 1 ? 'Tomorrow' : `In ${days} days`;
+  const days = daysUntil(seasons.next.date, now);
+  return days < 0 || days > COUNTDOWN_DAYS ? null : countdown(seasons.next.date, now);
 }
 
 /** For the details page: "Season 3: The Culling Game, January 2026" */
@@ -38,25 +36,11 @@ export function latestSeason(seasons) {
   return `${seasonName(latest)}${latest.name ? `: ${latest.name}` : ''}, ${monthLabel(latest.date, 'long')}`;
 }
 
-// A few shows number their seasons by year.
-function seasonName({ season }) {
+/** "Season 3", or "2027 season" for the few shows that number them by year */
+export function seasonName({ season }) {
   return season > 1900 ? `${season} season` : `Season ${season}`;
 }
 
 function isSoon(date, now) {
   return toDate(date) - now < AIRING_DAYS * 24 * 60 * 60 * 1000;
-}
-
-function dayLabel(date) {
-  return toDate(date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-}
-
-function monthLabel(date, month = 'short') {
-  return toDate(date).toLocaleDateString('en-US', { month, year: 'numeric' });
-}
-
-// "2027-01-09" as a day in the visitor's own time zone. new Date(text) would read it as UTC, a day off in some places.
-function toDate(text) {
-  const [year, month, day] = text.split('-').map(Number);
-  return new Date(year, month - 1, day);
 }

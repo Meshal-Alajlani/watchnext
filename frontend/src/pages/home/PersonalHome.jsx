@@ -22,9 +22,14 @@ export function PersonalHome({ user }) {
           </h1>
         </div>
         <Stats profile={profile} />
-        <Button variant="accent" icon="sparkles" to="/tonight">
-          Pick for tonight
-        </Button>
+        <div className={styles.shortcuts}>
+          <Button variant="accent" icon="sparkles" to="/tonight">
+            Pick for tonight
+          </Button>
+          <Button icon="calendar" to="/upcoming">
+            Coming up
+          </Button>
+        </div>
       </header>
 
       <RecommendationFeed section={SECTIONS.movies} />

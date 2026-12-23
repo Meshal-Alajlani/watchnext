@@ -18,6 +18,8 @@ try {
     $sections = new Sections($db, $config['similar_methods'] ?? ['ease'], (float) ($config['recent_decay'] ?? 0.9));
     $items = new ItemsController($db, $catalog, $auth, $sections);
     $me = new UserController($db, $catalog, $auth, $sections);
+    $dates = new UpcomingList([new SeasonDates(new SeasonGuide($db)), new MovieDates($db)]);
+    $upcoming = new UpcomingController($db, $catalog, $auth, new FollowedTitles($db), $dates);
 
     $router = new Router();
     $router->add('GET', '/', fn() => ['name' => 'WatchNext API', 'status' => 'ok']);
@@ -34,6 +36,7 @@ try {
     $router->add('DELETE', '/me', fn() => $me->deleteMe());
     $router->add('GET', '/me/recommendations', fn() => $me->recommendations()); // (section)
     $router->add('GET', '/me/picks', fn() => $me->picks());                    // ?offset=0&limit=24 (section)
+    $router->add('GET', '/me/upcoming', fn() => $upcoming->upcoming());
     $router->add('GET', '/me/ratings', fn() => $me->ratings());                // ?liked=1 for likes only
     $router->add('PUT', '/me/ratings/{id}', fn(string $id) => $me->rate($id)); // {"liked": true}
     $router->add('DELETE', '/me/ratings/{id}', fn(string $id) => $me->unrate($id));

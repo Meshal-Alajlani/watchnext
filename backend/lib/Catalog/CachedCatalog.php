@@ -60,6 +60,12 @@ final class CachedCatalog implements CatalogProvider
         $this->fetch($this->postponed);
     }
 
+    /** Asks about these titles again, even when their details are here already. For what can change, like a release date. */
+    public function refresh(array $ids): void
+    {
+        $this->fetch($ids);
+    }
+
     /** Our own catalog first. If that finds few, OMDb's search fills the rest. */
     public function search(string $query, int $limit = 12): array
     {

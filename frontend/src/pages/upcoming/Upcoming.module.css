@@ -1,0 +1,91 @@
+.group + .group {
+  margin-top: 32px;
+}
+
+.groupTitle {
+  margin-bottom: 12px;
+  font-size: var(--text-row);
+}
+
+.list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: 12px;
+}
+
+.card,
+.skeleton {
+  height: 108px;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  background: var(--glass-bg);
+}
+
+.card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .card:hover {
+    background: var(--glass-bg-hover);
+  }
+}
+
+.skeleton {
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+/* Like a page of a calendar: the month above the day. */
+.day {
+  display: grid;
+  flex: none;
+  justify-items: center;
+  width: 44px;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  line-height: 1.2;
+}
+
+.month {
+  color: var(--color-accent-text);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+}
+
+.card .poster {
+  flex: none;
+  width: 56px;
+  border-radius: var(--radius-xs);
+}
+
+.text {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  font-size: var(--text-sm);
+}
+
+.title {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  line-height: 1.25;
+}
+
+.what,
+.countdown {
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs);
+}
+
+.countdown {
+  color: var(--color-text);
+  font-weight: var(--weight-semibold);
+}

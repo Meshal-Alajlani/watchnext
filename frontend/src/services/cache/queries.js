@@ -12,9 +12,10 @@ export const queries = {
   }),
   feed: (section) => ({ key: ['feed', section], ask: (api) => api.homeFeed({ section }) }),
   picks: (page) => ({ key: ['picks', page.section, page.offset, page.limit], ask: (api) => api.picks(page) }),
+  upcoming: () => ({ key: ['upcoming'], ask: (api) => api.upcoming() }),
   watchlist: () => ({ key: ['watchlist'], ask: (api) => api.watchlist() }),
   ratings: (liked) => ({ key: ['ratings', liked], ask: (api) => api.ratings({ liked }) }),
 };
 
 /** The kinds that change on the server when the user rates or saves something. */
-export const PERSONAL_KINDS = ['feed', 'picks', 'watchlist', 'ratings'];
+export const PERSONAL_KINDS = ['feed', 'picks', 'upcoming', 'watchlist', 'ratings'];
