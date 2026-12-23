@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import { Button } from '../../components/ui/Button.jsx';
 import { Icon } from '../../components/ui/Icon.jsx';
 import { useProfile } from '../../context/profile/ProfileContext.js';
 import { displayNameOf, firstName, greeting, todayLabel } from '../../domain/format.js';
@@ -21,6 +22,9 @@ export function PersonalHome({ user }) {
           </h1>
         </div>
         <Stats profile={profile} />
+        <Button variant="accent" icon="sparkles" to="/tonight">
+          Pick for tonight
+        </Button>
       </header>
 
       <RecommendationFeed section={SECTIONS.movies} />

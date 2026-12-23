@@ -12,6 +12,7 @@ import { ProfilePage } from './pages/ProfilePage.jsx';
 import { RatingsPage } from './pages/RatingsPage.jsx';
 import { SearchPage } from './pages/SearchPage.jsx';
 import { SectionPage } from './pages/SectionPage.jsx';
+import { TonightPage } from './pages/tonight/TonightPage.jsx';
 import { WatchlistPage } from './pages/WatchlistPage.jsx';
 
 /** Every page of the site and its address. Pages inside <RequireAuth> need sign-in. */
@@ -33,6 +34,7 @@ export function App() {
           <Route path="tv/picks" element={<PicksPage key="tv" section={SECTIONS.tv} />} />
           <Route path="anime/start" element={<OnboardingPage key="anime" section={SECTIONS.anime} />} />
           <Route path="anime/picks" element={<PicksPage key="anime" section={SECTIONS.anime} />} />
+          <Route path="tonight" element={<TonightPage />} />
           <Route path="watchlist" element={<WatchlistPage />} />
           <Route path="ratings" element={<RatingsPage />} />
           <Route path="profile" element={<ProfilePage />} />

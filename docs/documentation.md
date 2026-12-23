@@ -124,6 +124,7 @@ The live API already serves the website. Do this only to run everything on your 
 
 **Home page.**
 - The buttons next to the greeting show your likes, watchlist and "not for me" counts. Tap one to open that list.
+- **Pick for tonight** opens a page that chooses for you.
 - **Top picks** is a carousel of your 5 best matches: click one of the small posters (‹ › and dots on tablets), or use the arrow keys. **See all** opens every pick.
 - Rows: **Picked for you**, **New releases for you** (this year's films, sorted by your taste), **Continue the series**, **Because you liked …**, **More from <director>**, **Popular with everyone**. Hover over a poster to rate it or save it. On a phone, the round button on each poster opens the same three choices with their names.
 
@@ -140,6 +141,8 @@ The live API already serves the website. Do this only to run everything on your 
 **Search.** Type at least 2 letters. Sort by best match, newest or oldest, and filter by decade. Your sort and filter are remembered after a refresh.
 
 **Watchlist.** Everything you saved, in tabs for movies, TV and anime with the number of titles in each. Sort by last added or highest rated. The tab and the order are in the page's address, so going back or refreshing keeps them.
+
+**Pick for tonight.** Can't decide? It shows one title at a time with its length, rating, story and the reason it came up. Choose anything, movies, TV or anime, and tap "Another one" until something fits. About two in three titles come from your watchlist and the rest from your picks; higher ratings and closer matches come up more often. Nothing repeats until you've seen them all, and titles that you rated or that aren't out yet stay out.
 
 **Ratings.** Everything you liked or rejected, newest first.
 
@@ -214,6 +217,7 @@ Checked on the live demo:
 - [x] Movie data shows loading skeletons, and a clear error with "Try again" when the API can't be reached
 - [x] Search, sort and decade filter; the filter is still selected after a refresh
 - [x] Like, dislike and watchlist update instantly, show a message, and survive a refresh
+- [x] Pick for tonight: nothing repeats before everything was shown, unreleased and hidden 18+ titles never come up, and going back shows the same title
 - [x] A movie that's rated or saved disappears from recommendations
 - [x] Works on a phone-sized screen (five tabs at the bottom, your account at the top right, nothing smaller than a fingertip on the posters) and on large monitors
 

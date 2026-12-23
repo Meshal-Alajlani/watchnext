@@ -1,0 +1,141 @@
+.choices {
+  margin-bottom: 20px;
+}
+
+.card {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template:
+    'poster about' auto
+    'poster story' 1fr
+    'poster actions' auto / 260px minmax(0, 1fr);
+  gap: 16px 32px;
+  max-width: 860px;
+  padding: 24px;
+  overflow: hidden;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+}
+
+/* The poster's own colors, blurred behind the text. */
+.glow {
+  position: absolute;
+  inset: -60px;
+  z-index: -1;
+  background-position: center;
+  background-size: cover;
+  filter: blur(60px) saturate(1.5) brightness(0.38);
+}
+
+.poster {
+  grid-area: poster;
+  align-self: start;
+}
+
+.poster > * {
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+}
+
+.empty {
+  aspect-ratio: var(--poster-ratio);
+  border-radius: var(--radius-md);
+  background: var(--color-skeleton);
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+.about {
+  grid-area: about;
+  min-width: 0;
+}
+
+.title {
+  font-size: var(--text-xl);
+  overflow-wrap: break-word;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-top: 8px;
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--color-text);
+}
+
+.rating svg {
+  color: var(--color-star);
+}
+
+.reason {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 100%;
+  margin-top: 12px;
+  padding: 5px 11px;
+  border-radius: var(--radius-sm);
+  background: var(--glass-bg-hover);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  line-height: 1.35;
+}
+
+.reason svg {
+  flex: none;
+}
+
+.story {
+  grid-area: story;
+}
+
+.actions {
+  display: flex;
+  grid-area: actions;
+  gap: 10px;
+}
+
+@media (max-width: 760px) {
+  .card {
+    grid-template:
+      'poster about' auto
+      'story story' auto
+      'actions actions' auto / clamp(104px, 32vw, 180px) minmax(0, 1fr);
+    gap: 16px;
+    padding: 16px;
+    border-radius: var(--radius-lg);
+  }
+
+  .about {
+    align-self: center;
+  }
+
+  /* At most three lines, and always room for a long story: "Another one" stays under the finger from title to title. */
+  .title {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    font-size: clamp(1.125rem, 5.2vw, 1.75rem);
+  }
+
+  .story {
+    min-height: 6lh;
+    font-size: var(--text-sm);
+    line-height: 1.5;
+  }
+
+  .actions {
+    flex-direction: column;
+  }
+}
