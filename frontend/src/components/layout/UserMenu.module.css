@@ -37,7 +37,7 @@
   padding: 6px;
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-md);
-  background: var(--glass-bg-solid); /* inside the blurred bar, a blur of its own has no effect */
+  background: var(--color-surface); /* solid: inside the blurred bar, a blur of its own has no effect */
   box-shadow: var(--shadow-lg);
   transform-origin: top right;
   animation: pop-in var(--duration) var(--ease-out);
@@ -71,6 +71,12 @@
   border-radius: var(--radius-xs);
   font-size: var(--text-sm);
   text-align: left;
+}
+
+.count {
+  margin-left: auto;
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
 }
 
 .item:hover {

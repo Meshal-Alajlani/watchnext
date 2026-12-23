@@ -31,6 +31,12 @@ export class QueryCache {
     return { data: answer.data, old, lastVisit: false };
   }
 
+  /** The answer to a question: the kept one while it's fresh, otherwise the server's. */
+  need(key, ask) {
+    const kept = this.kept(key);
+    return kept && !kept.old ? Promise.resolve(kept.data) : this.load(key, ask);
+  }
+
   /** Asks the server and keeps the answer. Two that ask the same at the same time share one request. */
   load(key, ask) {
     const id = JSON.stringify(key);
@@ -55,7 +61,7 @@ export class QueryCache {
   /** Something changed on the server: these kinds of answers are only good for going back. */
   markOld(kinds) {
     kinds.forEach((kind) => this.#markedOldAt.set(kind, Date.now()));
-    if (kinds.some((kind) => this.#lasting.has(kind))) this.#device.forgetAnswers();
+    this.#device.forgetAnswers((id) => kinds.includes(JSON.parse(id)[0]));
   }
 
   /** Forgets everything, for example when somebody else signs in. Requests on their way won't be kept either. */

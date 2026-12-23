@@ -17,6 +17,11 @@ export const ANIME_GENRES = [
 // Friendlier names for a few MovieLens genres.
 const LABELS = { Children: 'Family', 'Film-Noir': 'Film noir' };
 
+/** The page with all titles of a genre. */
+export function genrePath(section, genre) {
+  return `/search?section=${section.key}&genre=${encodeURIComponent(genre)}`;
+}
+
 export function genreLabel(genre) {
   return LABELS[genre] ?? genre;
 }

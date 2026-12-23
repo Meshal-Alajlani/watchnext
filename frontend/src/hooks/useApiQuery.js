@@ -41,7 +41,8 @@ export function useApiQuery({ key, ask }, { enabled = true, refreshOnReturn = fa
     if (!loading && !refreshing) return undefined;
     let wanted = true;
     const { key: asked, ask: question } = latest.current;
-    cache.load(asked, () => question(api)).then(
+    const answer = loading ? cache.need(asked, () => question(api)) : cache.load(asked, () => question(api));
+    answer.then(
       (data) => wanted && setSaved({ id, ...EMPTY, data }),
       (error) => wanted && setSaved((before) => ({ ...EMPTY, id, data: before.data, error: before.data === undefined ? error : null })),
     );

@@ -1,7 +1,7 @@
 import { latestSeason, seasonCount } from '../../domain/seasons.js';
 import styles from './Movie.module.css';
 
-/** The details, right under the story: seasons, people, language, awards. Cards on a large screen, a short list on a phone. */
+/** The details, right under the story: people first, then seasons, language and awards. Cards on a large screen, a short list on a phone. */
 export function MovieFacts({ item }) {
   const facts = factsOf(item);
   if (facts.length === 0) return null;
@@ -21,17 +21,17 @@ function factsOf(item) {
   const { anime, seasons } = item;
   const episodes = seasons?.episodes || anime?.episodes;
   return [
-    anime?.otherTitle && anime.otherTitle !== item.title && { label: 'Also called', value: anime.otherTitle },
-    seasons?.count > 0
-      ? { label: 'Seasons', value: [seasonCount(seasons), episodes && `${episodes} episodes`].filter(Boolean).join(', ') }
-      : episodes > 1 && { label: 'Episodes', value: String(episodes) },
-    seasons?.count > 1 && { label: 'Latest season', value: latestSeason(seasons) },
     item.directors.length > 0 && {
       label: item.directors.length > 1 ? 'Directors' : 'Director',
       value: item.directors.join(', '),
     },
     item.writers.length > 0 && { label: 'Writers', value: item.writers.join(', ') },
     item.actors.length > 0 && { label: 'Cast', value: item.actors.join(', ') },
+    anime?.otherTitle && anime.otherTitle !== item.title && { label: 'Also called', value: anime.otherTitle },
+    seasons?.count > 0
+      ? { label: 'Seasons', value: [seasonCount(seasons), episodes && `${episodes} episodes`].filter(Boolean).join(', ') }
+      : episodes > 1 && { label: 'Episodes', value: String(episodes) },
+    seasons?.count > 1 && { label: 'Latest season', value: latestSeason(seasons) },
     item.released && { label: 'Released', value: item.released },
     (item.language || item.country) && {
       label: 'Language and country',

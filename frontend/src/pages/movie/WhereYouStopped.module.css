@@ -1,0 +1,108 @@
+.card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: max-content;
+  min-width: min(384px, 100%);
+  max-width: 100%;
+  height: 64px;
+  margin-top: 12px;
+  padding-right: 14px;
+  overflow: hidden;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  background: var(--glass-bg);
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+.card:has([aria-expanded='true']) {
+  anchor-name: --sheet;
+}
+
+.place {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding-left: 18px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+/* The whole card opens the seasons; the button for the next episode lies above it. */
+.place::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  content: '';
+}
+
+.place:focus-visible {
+  outline: none;
+}
+
+.place:focus-visible::after {
+  border-radius: var(--radius-md);
+  outline: 2px solid var(--color-accent);
+  outline-offset: -3px;
+}
+
+.label {
+  display: block;
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs);
+}
+
+.name {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.next {
+  position: relative;
+  flex: none;
+}
+
+/* Along the bottom edge, so the card is as high before a show was started. */
+.line {
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  border-radius: 0;
+}
+
+@media (hover: hover) {
+  .card:hover {
+    background: var(--glass-bg-hover);
+  }
+}
+
+@media (max-width: 760px) {
+  .card {
+    gap: 8px;
+    width: auto;
+    margin-top: 8px;
+    padding-right: 12px;
+  }
+
+  .place {
+    padding-left: 14px;
+  }
+}
+
+/* Small phones: still one line. */
+@media (max-width: 374px) {
+  .next svg {
+    display: none;
+  }
+}
+
+@media (max-width: 340px) {
+  .name {
+    font-size: var(--text-xs);
+  }
+}

@@ -1,9 +1,9 @@
 const STORAGE_KEY = 'watchnext:device';
-const NOTHING = { user: null, answers: {} };
+const NOTHING = { user: null, answers: {}, notes: {} };
 
 /**
- * What this device keeps between visits: who was signed in, and the last picks they saw. So the site opens with
- * something to look at while the sign-in is checked and the new picks are on their way.
+ * What this device keeps between visits: who was signed in, the last picks they saw, and small notes like their last
+ * searches. So the site opens with something to look at while the sign-in is checked and the new picks are on their way.
  * Signing out, or signing in as somebody else, empties it.
  */
 export class DeviceMemory {
@@ -24,7 +24,7 @@ export class DeviceMemory {
   /** @param {import('../auth/AuthService.js').AuthUser|null} user  null: signed out */
   setUser(user) {
     const same = user !== null && user.id === this.#kept.user?.id;
-    this.#save({ user, answers: same ? this.#kept.answers : {} });
+    this.#save(same ? { ...this.#kept, user } : { ...NOTHING, user });
   }
 
   answer(id) {
@@ -35,8 +35,18 @@ export class DeviceMemory {
     if (this.#kept.user) this.#save({ ...this.#kept, answers: { ...this.#kept.answers, [id]: data } });
   }
 
-  forgetAnswers() {
-    this.#save({ ...this.#kept, answers: {} });
+  /** @param {(id: string) => boolean} [which]  all of them without it */
+  forgetAnswers(which = () => true) {
+    const others = Object.entries(this.#kept.answers).filter(([id]) => !which(id));
+    this.#save({ ...this.#kept, answers: Object.fromEntries(others) });
+  }
+
+  note(name) {
+    return this.#kept.notes[name];
+  }
+
+  keepNote(name, value) {
+    this.#save({ ...this.#kept, notes: { ...this.#kept.notes, [name]: value } });
   }
 
   #save(kept) {

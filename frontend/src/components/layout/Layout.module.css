@@ -22,6 +22,7 @@
 .main {
   flex: 1;
   padding-bottom: 48px;
+  outline: none; /* it gets the focus when a page opens, which needs no frame around the whole page */
 }
 
 .skip {

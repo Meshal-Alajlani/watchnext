@@ -14,6 +14,7 @@ export function EdgeArrow({ side, label, onClick, off = false, className = '' })
       onClick={onClick}
       aria-label={label}
       aria-disabled={off}
+      tabIndex={off ? -1 : undefined}
     >
       <Icon name={side === 'left' ? 'chevronLeft' : 'chevronRight'} size={24} strokeWidth={2.4} />
     </button>

@@ -4,7 +4,7 @@ declare(strict_types=1);
 // Shared by all controllers: database, catalog, current user, and turning item rows into movie cards.
 abstract class Controller
 {
-    private const NO_STATE = ['myRating' => null, 'inWatchlist' => false, 'mySeason' => null];
+    private const NO_STATE = ['myRating' => null, 'inWatchlist' => false, 'mySeason' => null, 'myEpisode' => null];
 
     public function __construct(
         protected PDO $db,
@@ -55,7 +55,7 @@ abstract class Controller
         }
     }
 
-    /** The user's thumb, watchlist choice and season for each title. @return array<string, array{myRating: ?string, inWatchlist: bool, mySeason: ?int}> */
+    /** The user's thumb, watchlist choice, season and episode for each title. @return array<string, array{myRating: ?string, inWatchlist: bool, mySeason: ?int, myEpisode: ?int}> */
     protected function userState(array $ids): array
     {
         $user = $this->auth->user();
@@ -74,8 +74,8 @@ abstract class Controller
         foreach ($watchlist->fetchAll(PDO::FETCH_COLUMN) as $id) {
             $state[$id]['inWatchlist'] = true;
         }
-        foreach (array_intersect_key((new SeasonProgress($this->db))->of((int) $user['id']), $state) as $id => $season) {
-            $state[$id]['mySeason'] = $season;
+        foreach (array_intersect_key((new SeasonProgress($this->db))->of((int) $user['id']), $state) as $id => $place) {
+            ['season' => $state[$id]['mySeason'], 'episode' => $state[$id]['myEpisode']] = $place;
         }
         return $state;
     }

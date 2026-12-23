@@ -41,7 +41,7 @@
 
 /* On a phone, chips that don't fit scroll sideways instead of making the page wider. */
 .toolbar > * {
-  max-width: 100%;
+  max-width: calc(100% + 2 * var(--edge, 0px));
 }
 
 .count {

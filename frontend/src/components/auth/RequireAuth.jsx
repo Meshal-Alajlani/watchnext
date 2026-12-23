@@ -9,6 +9,6 @@ export function RequireAuth() {
   const location = useLocation();
 
   if (!ready) return <PageSpinner />;
-  if (!user) return <Navigate to={loginPath(location.pathname + location.search)} replace />;
+  if (!user) return <Navigate to={loginPath(location.pathname + location.search, 'page')} replace />;
   return <Outlet />;
 }

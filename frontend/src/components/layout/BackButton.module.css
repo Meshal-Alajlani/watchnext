@@ -1,0 +1,20 @@
+.back {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .back {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-inline: -14px -10px; /* the arrow itself lines up with the page's edge */
+    color: var(--color-accent-text);
+    transition: transform var(--duration-fast) var(--ease-out);
+  }
+
+  .back:active {
+    transform: translateX(-3px);
+  }
+}

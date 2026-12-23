@@ -23,6 +23,7 @@ export class ErrorBoundary extends Component {
     return (
       <div className="container">
         <StateMessage
+          level={1}
           icon="alert"
           tone="error"
           title="This page ran into a problem"

@@ -2,14 +2,16 @@ import { Link } from 'react-router';
 import { useCarousel } from '../../hooks/useCarousel.js';
 import { useColumns } from '../../hooks/useColumns.js';
 import { useRowScroll } from '../../hooks/useRowScroll.js';
+import { useSlideIntoPlace } from '../../hooks/useSlideIntoPlace.js';
 import { EdgeArrow } from '../ui/EdgeArrow.jsx';
 import { Icon } from '../ui/Icon.jsx';
 import { CardSkeleton } from './CardSkeleton.jsx';
 import { MovieCard } from './MovieCard.jsx';
 import styles from './MovieRow.module.css';
+import { WatchingCard } from './WatchingCard.jsx';
 import { WideCard } from './WideCard.jsx';
 
-const ABOUT_SEASONS = ['season', 'watching']; // these notes need the room beside the poster
+const CARDS_WITH_ROOM = { season: WideCard, watching: WatchingCard }; // these notes need the room beside the poster
 const ROOMY = 5; // from this many columns, a short row would leave a hole
 
 /**
@@ -25,11 +27,12 @@ export function MovieRow({ title, items = [], size = items.length, loading = fal
   const columns = useColumns();
   const { ref, page, pages, go } = useCarousel(items.length);
   useRowScroll(ref, title, items.length > 0);
+  useSlideIntoPlace(ref, items.map((item) => item.id).join());
 
   if (!loading && items.length === 0) return null;
 
-  const wide = ABOUT_SEASONS.includes(note) || (columns >= ROOMY && size > 0 && size < columns);
-  const Card = wide ? WideCard : MovieCard;
+  const wide = note in CARDS_WITH_ROOM || (columns >= ROOMY && size > 0 && size < columns);
+  const Card = wide ? (CARDS_WITH_ROOM[note] ?? WideCard) : MovieCard;
 
   return (
     <section className={styles.row} aria-label={title} aria-busy={loading}>

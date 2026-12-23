@@ -10,6 +10,7 @@ import styles from './UserMenu.module.css';
 export function UserMenu({ user }) {
   const [open, setOpen] = useState(false);
   const wrapper = useRef(null);
+  const button = useRef(null);
   const { profile } = useProfile();
   const { signOut } = useAuth();
   const navigate = useNavigate();
@@ -22,7 +23,9 @@ export function UserMenu({ user }) {
       if (!wrapper.current?.contains(event.target)) setOpen(false);
     };
     const onKeyDown = (event) => {
-      if (event.key === 'Escape') setOpen(false);
+      if (event.key !== 'Escape') return;
+      setOpen(false);
+      button.current?.focus();
     };
     document.addEventListener('pointerdown', onPointerDown);
     document.addEventListener('keydown', onKeyDown);
@@ -44,33 +47,35 @@ export function UserMenu({ user }) {
     <div className={styles.wrapper} ref={wrapper}>
       <button
         type="button"
+        ref={button}
         className={styles.avatar}
         aria-label="Account menu"
-        aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
       >
         {user.photoUrl ? <img src={user.photoUrl} alt="" referrerPolicy="no-referrer" /> : initialOf(name)}
       </button>
       {open && (
-        <div className={styles.menu} role="menu">
+        <nav className={styles.menu} aria-label="Account">
           <div className={styles.header}>
             <span className={styles.name}>{name}</span>
             {user.email && <span className={styles.email}>{user.email}</span>}
           </div>
-          <Link role="menuitem" to="/ratings" className={styles.item} onClick={close}>
+          <Link to="/ratings" className={styles.item} onClick={close}>
             <Icon name="thumbUp" size={17} /> Your ratings
+            {profile && <span className={styles.count}>{profile.likes + profile.dislikes}</span>}
           </Link>
-          <Link role="menuitem" to="/watchlist" className={styles.item} onClick={close}>
+          <Link to="/watchlist" className={styles.item} onClick={close}>
             <Icon name="bookmark" size={17} /> Watchlist
+            {profile && <span className={styles.count}>{profile.watchlist}</span>}
           </Link>
-          <Link role="menuitem" to="/profile" className={styles.item} onClick={close}>
+          <Link to="/profile" className={styles.item} onClick={close}>
             <Icon name="user" size={17} /> Profile
           </Link>
-          <button type="button" role="menuitem" className={styles.item} onClick={handleSignOut}>
+          <button type="button" className={styles.item} onClick={handleSignOut}>
             <Icon name="logout" size={17} /> Sign out
           </button>
-        </div>
+        </nav>
       )}
     </div>
   );

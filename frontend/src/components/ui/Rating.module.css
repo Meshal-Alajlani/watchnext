@@ -1,0 +1,10 @@
+.rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28em;
+  color: var(--color-text);
+}
+
+.rating svg {
+  color: var(--color-star);
+}

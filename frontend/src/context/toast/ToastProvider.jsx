@@ -1,44 +1,22 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import styles from './Toast.module.css';
 import { ToastContext } from './ToastContext.js';
+import { ToastMessage } from './ToastMessage.jsx';
 
-const VISIBLE_MS = 3200;
-const VISIBLE_WITH_ACTION_MS = 6000; // time to read it, decide and reach the button
-
+/** Shows one short message at a time at the bottom of the screen. ToastContext says how to use it. */
 export function ToastProvider({ children }) {
   const [toast, setToast] = useState(null);
-  const timer = useRef(null);
-
-  const show = useCallback((message, tone = 'info', action = null) => {
-    if (!message) return;
-    clearTimeout(timer.current);
-    setToast({ id: Date.now(), message, tone, action });
-    timer.current = setTimeout(() => setToast(null), action ? VISIBLE_WITH_ACTION_MS : VISIBLE_MS);
+  const show = useCallback((message, tone = 'info', actions = []) => {
+    if (message) setToast({ id: Date.now(), message, tone, actions });
   }, []);
-
-  useEffect(() => () => clearTimeout(timer.current), []);
-
-  const act = () => {
-    setToast(null);
-    toast.action.onClick();
-  };
-
+  const leave = useCallback(() => setToast(null), []);
   const value = useMemo(() => ({ show }), [show]);
 
   return (
     <ToastContext value={value}>
       {children}
       <div className={styles.region} role="status" aria-live="polite">
-        {toast && (
-          <div key={toast.id} className={`${styles.toast} ${toast.tone === 'error' ? styles.error : ''}`}>
-            <span className={styles.message}>{toast.message}</span>
-            {toast.action && (
-              <button type="button" className={styles.action} onClick={act}>
-                {toast.action.label}
-              </button>
-            )}
-          </div>
-        )}
+        {toast && <ToastMessage key={toast.id} {...toast} onLeave={leave} />}
       </div>
     </ToastContext>
   );

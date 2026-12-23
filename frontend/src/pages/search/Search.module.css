@@ -1,0 +1,110 @@
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 20px;
+  margin: -8px 0 24px;
+}
+
+/* Let the chips scroll instead of squeezing the sort buttons. */
+.filters > :last-child {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+  margin-bottom: 14px;
+}
+
+.title {
+  font-size: var(--text-row);
+}
+
+.recent {
+  margin-bottom: 32px;
+}
+
+.recent .heading {
+  margin-right: -10px; /* "Clear" ends where the page does */
+}
+
+.queries {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.queries li {
+  max-width: 100%;
+}
+
+.query {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--radius-pill);
+  background: var(--color-fill);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.query svg {
+  flex: none;
+  color: var(--color-text-secondary);
+}
+
+.query span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.genres {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  gap: 12px var(--grid-gap);
+}
+
+/* --turn: how far around the color circle this genre is, 0 to 1. */
+.genre {
+  --hue: calc(var(--turn) * 360 + 210);
+
+  display: flex;
+  align-items: flex-end;
+  min-height: 84px;
+  padding: 12px 14px;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, hsl(var(--hue) 42% 36%), hsl(calc(var(--hue) + 30) 55% 15%));
+  font-weight: var(--weight-semibold);
+  line-height: 1.2;
+  transition:
+    transform var(--duration) var(--ease-out),
+    border-color var(--duration) var(--ease-out);
+}
+
+.genre:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) {
+  .query:hover {
+    background: var(--color-fill-strong);
+  }
+
+  .genre:hover {
+    border-color: var(--glass-border-strong);
+    transform: translateY(-3px);
+  }
+}
+
+.allGenres {
+  margin: 0 0 4px -10px;
+}

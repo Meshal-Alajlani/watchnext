@@ -119,12 +119,13 @@ CREATE TABLE IF NOT EXISTS watchlist (
     CONSTRAINT fk_watchlist_item FOREIGN KEY (item_id) REFERENCES items (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- The season somebody is on, for shows and anime they started. One more than the last season that is out means they
--- have seen everything so far. updated_at puts the last changed one first in "Continue watching".
+-- The season and episode somebody is on, for shows and anime they started. One more than the last one that is out means
+-- they have seen everything so far. updated_at puts the last changed one first in "Continue watching".
 CREATE TABLE IF NOT EXISTS season_progress (
     user_id     INT UNSIGNED NOT NULL,
     item_id     VARCHAR(32)  NOT NULL,
     season      SMALLINT UNSIGNED NOT NULL,
+    episode     SMALLINT UNSIGNED NULL,          -- NULL = they only said which season
     updated_at  TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
     PRIMARY KEY (user_id, item_id),
     KEY idx_progress_item (item_id),

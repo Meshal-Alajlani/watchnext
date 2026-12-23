@@ -14,8 +14,9 @@ final class SeasonGuide
 
     /**
      * @param list<string> $ids
-     * @return array<string, array{count: ?int, episodes: int, latest: ?array, next: ?array}>  series TVmaze knows, by id.
-     *         count is null for endless shows like One Piece, whose "seasons" are just the years.
+     * @return array<string, array{count: ?int, episodes: int, perSeason: ?list<int>, latest: ?array, next: ?array}>  series TVmaze knows, by id.
+     *         count and perSeason are null for endless shows like One Piece, whose "seasons" are just the years.
+     *         perSeason is how many episodes are out in season 1, 2 and so on.
      *         latest and next are {season, name, date}; next has no date when it was only announced, and
      *         "continues" when a season that already started has more episodes coming.
      */
@@ -34,11 +35,12 @@ final class SeasonGuide
         $guide = [];
         foreach ($rows as $row) {
             $show = &$guide[$row['item_id']];
-            $show ??= ['count' => 0, 'episodes' => 0, 'latest' => null, 'next' => null];
+            $show ??= ['count' => 0, 'episodes' => 0, 'perSeason' => [], 'latest' => null, 'next' => null];
             $season = ['season' => (int) $row['number'], 'name' => $row['name'], 'date' => $row['starts_on']];
             if ($row['starts_on'] !== null && $row['starts_on'] <= $today) {
                 $show['count']++;
                 $show['episodes'] += (int) $row['episodes'];
+                $show['perSeason'][$season['season']] = (int) $row['episodes'];
                 $show['latest'] = $season;
                 if ($row['next_episode_on'] > $today && (int) $row['next_episode_season'] === $season['season']) {
                     $show['next'] = ['date' => $row['next_episode_on'], 'continues' => true] + $season;
@@ -49,11 +51,17 @@ final class SeasonGuide
             unset($show);
         }
         foreach ($guide as &$show) {
-            if (($show['latest'] ?? $show['next'])['season'] > self::YEAR) {
-                $show['count'] = null;
-            }
+            $countsYears = ($show['latest'] ?? $show['next'])['season'] > self::YEAR;
+            $show['count'] = $countsYears ? null : $show['count'];
+            $show['perSeason'] = $countsYears ? null : self::withoutGaps($show['perSeason'], $show['latest']['season'] ?? 0);
         }
         return $guide;
+    }
+
+    /** A list from season 1 to the last one. TVmaze lacks a season here and there, and that one has 0 episodes. */
+    private static function withoutGaps(array $perSeason, int $last): array
+    {
+        return array_map(static fn(int $season): int => $perSeason[$season] ?? 0, $last > 0 ? range(1, $last) : []);
     }
 
     /** The shows with a new season: first the ones still coming, soonest first, then the ones just out. @param list<string> $ids  @return list<string> */

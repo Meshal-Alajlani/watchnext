@@ -27,7 +27,7 @@
 /* 44px is Apple's minimum comfortable touch size. A small button looks smaller, but answers to that size. */
 .sm {
   position: relative;
-  height: 34px;
+  min-height: 34px;
   padding: 0 14px;
   font-size: var(--text-xs);
 }
@@ -39,13 +39,13 @@
 }
 
 .md {
-  height: 44px;
+  min-height: 44px;
   padding: 0 20px;
   font-size: var(--text-sm);
 }
 
 .lg {
-  height: 52px;
+  min-height: 52px;
   padding: 0 28px;
   font-size: var(--text-md);
 }
@@ -65,12 +65,12 @@
 }
 
 .accent {
-  background: var(--color-accent);
+  background: var(--color-accent-fill);
   color: var(--color-on-accent);
 }
 
 .accent:hover {
-  background: var(--color-accent-hover);
+  background: var(--color-accent-fill-hover);
 }
 
 .secondary {

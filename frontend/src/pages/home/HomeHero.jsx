@@ -1,21 +1,24 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link } from 'react-router';
+import { OpeningPoster } from '../../components/movie/OpeningPoster.jsx';
 import { Poster } from '../../components/movie/Poster.jsx';
 import { RateButtons } from '../../components/movie/RateButtons.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { EdgeArrow } from '../../components/ui/EdgeArrow.jsx';
 import { Icon } from '../../components/ui/Icon.jsx';
+import { Rating } from '../../components/ui/Rating.jsx';
 import { useItemActions } from '../../context/library/useItemActions.js';
 import { useApiQuery } from '../../hooks/useApiQuery.js';
+import { useOpenTitle } from '../../hooks/useOpenTitle.js';
 import { usePlaceState } from '../../hooks/usePlaceState.js';
 import { useSwipe } from '../../hooks/useSwipe.js';
 import { queries } from '../../services/cache/queries.js';
-import styles from './Home.module.css';
+import styles from './HomeHero.module.css';
 
 /**
- * The big "Top picks for you" card: one pick at a time. Arrows on its edges, a swipe or the arrow keys go to the
- * next one, and the small posters (dots where they don't fit) jump to any of them. Rating a pick removes it from
- * `items`, so the next one slides in.
+ * The big "Top picks for you" card: one pick at a time. Its arrows, a swipe or the arrow keys go to the next one, and
+ * the small posters (dots where they don't fit) jump to any of them. Rating a pick removes it from `items`, so the next
+ * one slides in.
  * moreTo: the page with all the picks.
  */
 export function HomeHero({ items, moreTo }) {
@@ -24,6 +27,7 @@ export function HomeHero({ items, moreTo }) {
   const count = items.length;
   const position = Math.min(index, count - 1); // stays valid when a rated pick leaves the list
   const item = items[position];
+  const { opening, link } = useOpenTitle(item);
 
   const show = (next, backwards = next < position) => {
     setIndex(next);
@@ -32,9 +36,12 @@ export function HomeHero({ items, moreTo }) {
   // After the last pick comes the first one again.
   const go = (step) => count > 1 && show((position + step + count) % count, step < 0);
   const swipe = useSwipe(go);
+  const card = useRef(null);
   const onKeyDown = (event) => {
-    if (event.key === 'ArrowRight') go(1);
-    if (event.key === 'ArrowLeft') go(-1);
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+    if (!step) return;
+    if (event.target.closest(`.${styles.heroDetails}`)) card.current.focus(); // what has the focus is about to be replaced
+    go(step);
   };
 
   return (
@@ -48,7 +55,7 @@ export function HomeHero({ items, moreTo }) {
       {item.poster && (
         <div key={`glow-${item.id}`} className={styles.heroGlow} style={{ backgroundImage: `url("${item.poster}")` }} aria-hidden="true" />
       )}
-      <div className={`${styles.hero} ${back ? styles.heroBack : ''}`} {...swipe}>
+      <div ref={card} tabIndex={-1} className={`${styles.hero} ${back ? styles.heroBack : ''}`} {...swipe}>
         {/* Keyed parts re-mount when the pick changes, which replays their fade-in. */}
         {item.poster && (
           <div
@@ -58,8 +65,8 @@ export function HomeHero({ items, moreTo }) {
             aria-hidden="true"
           />
         )}
-        <Link key={`poster-${item.id}`} to={`/movie/${item.id}`} className={styles.heroPoster} aria-label={item.title}>
-          <Poster src={item.poster} title={item.title} alt={`Poster of ${item.title}`} eager />
+        <Link key={`poster-${item.id}`} {...link} className={styles.heroPoster} tabIndex={-1} aria-hidden="true">
+          <OpeningPoster item={item} opening={opening} eager />
         </Link>
 
         <div className={styles.heroInfo}>
@@ -91,7 +98,7 @@ export function HomeHero({ items, moreTo }) {
             </div>
           </div>
           <div className={styles.heroMain}>
-            <HeroDetails key={item.id} item={item} />
+            <HeroDetails key={item.id} item={item} link={link} />
             {count > 1 && (
               <div className={styles.heroChoices}>
                 {items.map((pick, i) => (
@@ -114,15 +121,24 @@ export function HomeHero({ items, moreTo }) {
       {/* Outside the card, because the card cuts off everything past its edges. */}
       {count > 1 && (
         <>
-          <EdgeArrow side="left" label="Previous pick" onClick={() => go(-1)} />
-          <EdgeArrow side="right" label="Next pick" onClick={() => go(1)} />
+          <EdgeArrow side="left" className={styles.heroArrow} label="Previous pick" onClick={() => go(-1)} />
+          <EdgeArrow side="right" className={styles.heroArrow} label="Next pick" onClick={() => go(1)} />
         </>
       )}
     </section>
   );
 }
 
-function HeroDetails({ item }) {
+/** The shape of the card while the picks are on their way. */
+export function HomeHeroSkeleton() {
+  return (
+    <div className="container">
+      <div className={styles.heroSkeleton} />
+    </div>
+  );
+}
+
+function HeroDetails({ item, link }) {
   const actions = useItemActions(item);
   // The first picks come with their plot. One that moved up after rating another doesn't, so it's asked for.
   const details = useApiQuery(queries.title(item.id), { enabled: !item.plot });
@@ -131,26 +147,28 @@ function HeroDetails({ item }) {
 
   return (
     <div className={styles.heroDetails}>
-      <h2 className={styles.heroTitle}>{item.title}</h2>
-      <p className={styles.heroMeta}>
-        {meta.join(' · ')}
-        {full?.imdbRating && (
-          <span className={styles.heroRating}>
-            <Icon name="star" size={14} filled /> {full.imdbRating.toFixed(1)}
-          </span>
-        )}
-      </p>
-      {full?.plot && <p className={styles.heroPlot}>{full.plot}</p>}
-      {item.because && (
-        <p className={styles.because}>
-          Because you liked <Link to={`/movie/${item.because.id}`}>{item.because.title}</Link>
+      <div className={styles.heroHeading}>
+        <h2 className={styles.heroTitle}>
+          <Link {...link}>{item.title}</Link>
+        </h2>
+        <p className={styles.heroMeta}>
+          {meta.join(' · ')}
+          <Rating value={full?.imdbRating} />
         </p>
-      )}
-      <div className={styles.heroActions}>
-        <RateButtons {...actions} title={item.title} variant="pills" />
-        <Button variant="plain" to={`/movie/${item.id}`} icon="chevronRight">
-          Details
-        </Button>
+        {item.because && (
+          <p className={styles.because}>
+            Because you liked <Link to={`/movie/${item.because.id}`}>{item.because.title}</Link>
+          </p>
+        )}
+      </div>
+      <div className={styles.heroBody}>
+        <p className={styles.heroPlot}>{full?.plot}</p>
+        <div className={styles.heroActions}>
+          <RateButtons {...actions} title={item.title} variant="bar" />
+          <Button variant="plain" {...link} icon="chevronRight" className={styles.heroMore}>
+            Details
+          </Button>
+        </div>
       </div>
     </div>
   );

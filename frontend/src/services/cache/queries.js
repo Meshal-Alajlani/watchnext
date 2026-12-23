@@ -10,6 +10,13 @@ export const queries = {
     key: ['popular', filter.section, filter.genre, filter.limit, filter.offset],
     ask: (api) => api.popular(filter),
   }),
+  genre: ({ section, genre, limit, offset }) => ({
+    key: ['genre', section, genre, limit, offset],
+    ask: async (api) => {
+      const { items } = await api.popular({ section, genre, limit, offset });
+      return { items, nextOffset: items.length > 0 ? offset + limit : null };
+    },
+  }),
   feed: (section) => ({ key: ['feed', section], ask: (api) => api.homeFeed({ section }) }),
   picks: (page) => ({ key: ['picks', page.section, page.offset, page.limit], ask: (api) => api.picks(page) }),
   watching: () => ({ key: ['watching'], ask: (api) => api.watching() }),
@@ -20,3 +27,6 @@ export const queries = {
 
 /** The kinds that change on the server when the user rates, saves or starts something. */
 export const PERSONAL_KINDS = ['feed', 'picks', 'watching', 'upcoming', 'watchlist', 'ratings'];
+
+/** The kinds that change when the user is an episode further in a show they had started. */
+export const PROGRESS_KINDS = ['watching'];

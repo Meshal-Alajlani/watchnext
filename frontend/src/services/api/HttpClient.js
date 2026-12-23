@@ -69,7 +69,7 @@ export class HttpClient {
       return { response, sentToken: Boolean(token) };
     } catch (error) {
       if (error?.name === 'AbortError') throw error;
-      throw new ApiError(0, "Can't reach WatchNext right now. Check your connection and try again.");
+      throw new ApiError(0, "Can't reach WatchNext. Check your connection.");
     }
   }
 

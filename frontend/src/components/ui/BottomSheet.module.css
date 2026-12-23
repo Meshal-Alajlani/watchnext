@@ -17,6 +17,22 @@
 
 .sheet::backdrop {
   background: var(--color-backdrop);
+  transition: opacity var(--duration) var(--ease-out);
+}
+
+.sheet.leaving {
+  animation: slide-away 200ms ease-in forwards; /* from where the finger left it */
+  pointer-events: none;
+}
+
+.leaving::backdrop {
+  opacity: 0;
+}
+
+@keyframes slide-away {
+  to {
+    transform: translateY(100%);
+  }
 }
 
 .content {
@@ -30,4 +46,77 @@
   from {
     transform: translateY(100%);
   }
+}
+
+/*
+  A menu needs no Cancel and doesn't darken the page. It opens below its button, and where that has no room above it,
+  beside it, or in the middle of the screen. Browsers that can't place it beside something always use the middle.
+*/
+@media (min-width: 761px) {
+  .anchored {
+    width: 384px;
+    max-height: calc(100vh - 32px);
+    margin: auto;
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-lg);
+  }
+
+  .anchored[open] {
+    animation-name: pop-in;
+  }
+
+  .anchored.leaving {
+    animation: fade-away 120ms ease-in forwards;
+  }
+
+  .anchored .cancel {
+    display: none;
+  }
+
+  @supports (position-area: bottom) {
+    .anchored {
+      margin: 8px 0;
+      position-anchor: --sheet;
+      position-area: bottom span-right;
+      /* No more than five: browsers don't look any further. */
+      position-try-fallbacks:
+        flip-block,
+        flip-inline,
+        --sheet-right,
+        --sheet-left,
+        --sheet-middle;
+    }
+
+    .anchored::backdrop {
+      background: none;
+    }
+  }
+}
+
+@keyframes fade-away {
+  to {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet.leaving {
+    animation-duration: 0ms;
+  }
+}
+
+@position-try --sheet-right {
+  position-area: right span-all;
+  margin: 0 8px;
+}
+
+@position-try --sheet-left {
+  position-area: left span-all;
+  margin: 0 8px;
+}
+
+@position-try --sheet-middle {
+  position-area: none;
+  margin: auto;
 }

@@ -52,7 +52,6 @@
 }
 
 /* Labeled pill buttons for the movie page and the hero. */
-.pills,
 .bar {
   display: flex;
   flex-wrap: wrap;
@@ -114,6 +113,16 @@
 }
 
 /* Pressed states */
+.pop {
+  animation: pop var(--duration-slow) var(--ease-spring);
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0.6);
+  }
+}
+
 .like[aria-pressed='true'] {
   border-color: transparent;
   background: var(--color-like);

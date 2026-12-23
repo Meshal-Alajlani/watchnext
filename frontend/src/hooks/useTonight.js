@@ -15,7 +15,7 @@ const NONE = [];
  * Brings together the titles for "Pick for tonight" and remembers which ones were shown. The rules are in domain/tonight.js.
  * choice: a section's key, or ANYTHING.
  * pick: { item, saved, details }, or null when there is nothing to choose from. details: undefined until they are here.
- * another: shows the next one, or null when there is only one.
+ * another: shows the next one, or null when there is only one. previous: the one before, or null at the first.
  */
 export function useTonight(choice) {
   const hideMature = Boolean(useProfile().profile?.hideMature);
@@ -39,14 +39,25 @@ export function useTonight(choice) {
     },
     seed,
   );
+  const sources = [watchlist, ...recommended];
+  const choosing = sources.some(({ loading }) => loading); // the order can still change
   const [current = line[0], next] = line.filter(({ item }) => !shown.includes(item.id));
 
-  const details = useApiQuery(queries.title(current?.item.id), { enabled: Boolean(current) });
-  useApiQuery(queries.title(next?.item.id), { enabled: Boolean(next) }); // ahead of time, so "Another one" is there at once
+  const details = useApiQuery(queries.title(current?.item.id), { enabled: Boolean(current) && !choosing });
+  useApiQuery(queries.title(next?.item.id), { enabled: Boolean(next) && !choosing }); // ahead of time, so "Another one" is there at once
   const tooEarly = Boolean(details.data) && !isOut(details.data.item);
   useEffect(() => {
     if (tooEarly) setNotOut([...notOut, current.item.id]); // the next one takes its place
   });
+
+  const nextPoster = next?.item.poster;
+  useEffect(() => {
+    if (nextPoster) new Image().src = nextPoster; // the browser keeps it
+  }, [nextPoster]);
+
+  // Right after starting again, the one before was in the order of the last round.
+  const back = round > 1 && shown.length === 1 ? -1 : shown.findLastIndex((id) => line.some(({ item }) => item.id === id));
+  const previous = () => setShown(shown.slice(0, back));
 
   const another = () => {
     const isLast = line.every(({ item }) => item.id === current.item.id || shown.includes(item.id));
@@ -54,17 +65,17 @@ export function useTonight(choice) {
     if (isLast) setRound(round + 1); // everything was shown: start again, in another order
   };
 
-  const sources = [watchlist, ...recommended];
   const failed = sources.filter(({ error }) => error);
   const nothingCame = sources.every(({ data }) => data === undefined);
   const checkingDate = Boolean(current) && details.loading && needsReleaseDate(current.item);
 
   return {
-    loading: sources.some(({ loading }) => loading) || checkingDate || tooEarly,
+    loading: choosing || checkingDate || tooEarly,
     error: nothingCame ? (failed[0]?.error ?? null) : null, // when only one of them fails, the others are enough
     reload: () => failed.forEach(({ reload }) => reload()),
     pick: current ? { ...current, details: details.data?.item } : null,
     another: line.length > 1 ? another : null,
+    previous: back >= 0 ? previous : null,
   };
 }
 

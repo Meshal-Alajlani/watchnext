@@ -10,11 +10,11 @@
 .toast {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 0 12px;
   max-width: calc(100vw - 32px);
   padding: 0 20px;
   border: 1px solid var(--glass-border);
-  border-radius: var(--radius-pill);
+  border-radius: 23px; /* round ends on one line, and still good on two */
   background: var(--glass-bg-strong);
   backdrop-filter: var(--glass-blur);
   box-shadow: var(--shadow-md);
@@ -23,20 +23,24 @@
   animation: rise var(--duration) var(--ease-out);
 }
 
-.message {
-  padding-block: 12px;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+/* On a phone, more than one button gets a line of its own. */
+.question {
+  flex-wrap: wrap;
+  justify-content: center;
 }
 
-.action {
+.message {
+  padding-block: 12px;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+.actions {
+  display: flex;
   flex: none;
-  min-height: 44px;
+  gap: 8px;
   margin-right: -12px;
-  padding: 0 12px;
-  color: var(--color-accent-text);
-  font-weight: var(--weight-semibold);
+  padding-block: 6px;
   pointer-events: auto; /* the message itself lets taps through to the page */
 }
 
@@ -47,7 +51,12 @@
 
 @media (max-width: 760px) {
   .region {
+    width: max-content;
     bottom: calc(var(--tabbar-height) + env(safe-area-inset-bottom) + 16px);
+  }
+
+  .question .actions {
+    margin: -6px 0 6px;
   }
 }
 

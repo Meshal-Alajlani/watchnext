@@ -32,7 +32,7 @@ export function ProfilePage() {
     setPendingMature(value); // flip the switch at once; the server catches up
     try {
       await update({ hideMature: value });
-      toast.show(value ? '18+ movies are now hidden' : '18+ movies are now shown');
+      toast.show(value ? '18+ titles are now hidden' : '18+ titles are now shown');
     } catch (error) {
       toast.show(error.message, 'error');
     } finally {
@@ -101,8 +101,8 @@ export function ProfilePage() {
           <span className={`${styles.itemIcon} ${styles.mature}`}>
             <Icon name="eyeOff" size={17} />
           </span>
-          <span className={styles.itemLabel}>Hide 18+ movies</span>
-          <Toggle checked={hideMature} onChange={changeMature} label="Hide 18+ movies" disabled={!profile} />
+          <span className={styles.itemLabel}>Hide 18+ titles</span>
+          <Toggle checked={hideMature} onChange={changeMature} label="Hide 18+ titles" disabled={!profile} />
         </div>
       </Group>
 

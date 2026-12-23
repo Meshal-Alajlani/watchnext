@@ -1,20 +1,24 @@
 import { Fragment } from 'react';
 import { Link } from 'react-router';
-import { Poster } from '../../components/movie/Poster.jsx';
+import { OpeningPoster } from '../../components/movie/OpeningPoster.jsx';
 import { RateButtons } from '../../components/movie/RateButtons.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { FoldedText } from '../../components/ui/FoldedText.jsx';
-import { Icon } from '../../components/ui/Icon.jsx';
+import { Rating } from '../../components/ui/Rating.jsx';
 import { useItemActions } from '../../context/library/useItemActions.js';
 import { genreLabel } from '../../domain/genres.js';
 import { seasonCount, seasonCountdown, seasonNews } from '../../domain/seasons.js';
 import { mainSeriesName } from '../../domain/series.js';
 import { usePlaceState } from '../../hooks/usePlaceState.js';
 import styles from './Movie.module.css';
-import { SeasonPicker } from './SeasonPicker.jsx';
+import { StoryLines } from './MovieSkeleton.jsx';
+import { WhereYouStopped } from './WhereYouStopped.jsx';
 
-/** The top of a title's page: what it is, the buttons, the story, and why it could be something for you. */
-export function MovieHeader({ item, similarLikes }) {
+/**
+ * The top of a title's page: what it is, the buttons, the story, and why it could be something for you.
+ * loading: the item is only what a card knows, so there may be no story yet.
+ */
+export function MovieHeader({ item, similarLikes, loading }) {
   const actions = useItemActions(item);
   const [storyOpen, setStoryOpen] = usePlaceState('story', false); // going back brings the page back as tall as it was
 
@@ -26,14 +30,15 @@ export function MovieHeader({ item, similarLikes }) {
         </div>
       )}
       <div className={`container ${styles.layout}`}>
-        <Poster src={item.poster} title={item.title} alt={`${item.title} poster`} eager className={styles.poster} />
+        <OpeningPoster item={item} opening alt={`${item.title} poster`} eager className={styles.poster} />
         <Heading item={item} />
-        <div className={styles.body}>
+        <div className={`${styles.body} ${item.seasons ? styles.withSeasons : ''}`}>
           <RateButtons {...actions} title={item.title} variant="bar" />
-          <SeasonPicker item={item} />
+          <WhereYouStopped item={item} />
           {item.plot && (
             <FoldedText text={item.plot} open={storyOpen} onOpen={() => setStoryOpen(true)} className={styles.plot} />
           )}
+          {loading && !item.plot && <StoryLines />}
           <SimilarLikes titles={similarLikes} />
           <Genres names={item.genres} />
           <OutsideLinks item={item} />
@@ -57,11 +62,7 @@ function Heading({ item }) {
         {item.ageRating && <span className={`${styles.age} ${item.mature ? styles.ageMature : ''}`}>{item.ageRating}</span>}
         {item.kind === 'tv' && item.seasons?.count > 0 && <span>{seasonCount(item.seasons)}</span>}
         {item.runtime && <span>{item.runtime}</span>}
-        {item.imdbRating && (
-          <span className={styles.rating}>
-            <Icon name="star" size={14} filled /> {item.imdbRating.toFixed(1)}
-          </span>
-        )}
+        <Rating value={item.imdbRating} />
       </div>
       {comingNext && (
         <p className={styles.news}>
@@ -95,9 +96,7 @@ function Genres({ names }) {
   return (
     <ul className={styles.genres} aria-label="Genres">
       {names.map((name) => (
-        <li key={name} className={styles.genre}>
-          {genreLabel(name)}
-        </li>
+        <li key={name}>{genreLabel(name)}</li>
       ))}
     </ul>
   );

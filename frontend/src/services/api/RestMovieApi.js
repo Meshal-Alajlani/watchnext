@@ -84,11 +84,11 @@ export class RestMovieApi {
     return data.results;
   }
 
-  async setSeason(id, season) {
-    await this.#http.put(`me/progress/${encodeURIComponent(id)}`, { season });
+  async setPlace(id, { season, episode }) {
+    await this.#http.put(`me/progress/${encodeURIComponent(id)}`, { season, episode });
   }
 
-  async clearSeason(id) {
+  async clearPlace(id) {
     await this.#http.delete(`me/progress/${encodeURIComponent(id)}`);
   }
 }

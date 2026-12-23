@@ -15,7 +15,7 @@
 
 .card,
 .skeleton {
-  height: 108px;
+  min-height: 108px;
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-md);
   background: var(--glass-bg);
@@ -51,7 +51,7 @@
 }
 
 .month {
-  color: var(--color-accent-text);
+  color: var(--color-text-secondary);
   font-size: var(--text-xs);
   font-weight: var(--weight-semibold);
 }

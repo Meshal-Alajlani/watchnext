@@ -17,7 +17,6 @@
   --text-xl: 1.75rem;
   --text-2xl: clamp(2rem, 4vw, 2.75rem);
   --text-hero: clamp(2.75rem, 7vw, 5rem);
-  --weight-regular: 400;
   --weight-medium: 500;
   --weight-semibold: 600;
   --weight-bold: 700;
@@ -25,7 +24,6 @@
   /* Colors (Apple's dark system palette) */
   --color-bg: #000000;
   --color-surface: #1c1c1e;
-  --color-surface-raised: #2c2c2e;
   --color-text: #f5f5f7;
   --color-text-secondary: rgba(235, 235, 245, 0.64);
   --color-text-tertiary: rgba(235, 235, 245, 0.54); /* the least that is still easy to read: 4.5 to 1 */
@@ -41,6 +39,8 @@
   --color-accent: #0a84ff;
   --color-accent-hover: #409cff;
   --color-accent-2: #5e5ce6;
+  --color-accent-fill: #0071e3; /* under white text: the accent itself is too light for that */
+  --color-accent-fill-hover: #0068d1;
   --color-accent-soft: rgba(10, 132, 255, 0.18);
   --color-accent-text: #4da3ff;
   --color-on-accent: #ffffff;
@@ -49,7 +49,7 @@
   --color-like: #30d158;
   --color-on-like: #000000;
   --color-dislike: #ff453a;
-  --color-on-dislike: #ffffff;
+  --color-on-dislike: #000000;
   --color-danger: #ff453a;
   --color-danger-soft: rgba(255, 69, 58, 0.16);
   --color-danger-text: #ff6961;
@@ -63,10 +63,11 @@
   /* Frosted glass, like iOS widgets */
   --glass-bg: rgba(255, 255, 255, 0.08);
   --glass-bg-hover: rgba(255, 255, 255, 0.14);
-  --glass-bg-strong: rgba(28, 28, 30, 0.72);
+  --glass-bg-strong: rgba(28, 28, 30, 0.86); /* any lighter, and a bright poster behind it makes small text hard to read */
   --glass-bg-solid: rgba(28, 28, 30, 0.88); /* for small parts on every card: blurring hundreds of them makes scrolling stutter */
   --glass-border: rgba(255, 255, 255, 0.12);
   --glass-border-strong: rgba(255, 255, 255, 0.26);
+  --glow-behind-text: blur(60px) saturate(1.6) brightness(0.3); /* a poster's own colors; even white ones keep text readable */
   --glass-blur: blur(28px) saturate(180%); /* only for the few things that float above the page */
 
   /* Shape */
@@ -84,13 +85,14 @@
 
   /* Motion */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.8, 0.5, 1); /* goes a little too far and comes back */
   --duration-fast: 150ms;
   --duration: 260ms;
   --duration-slow: 450ms;
 
   /* Layout */
   --page-max: 1760px;
-  --gutter: clamp(16px, 4vw, 64px);
+  --gutter: max(clamp(16px, 4vw, 64px), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)); /* never under the notch */
   --nav-height: 64px;
   --tabbar-height: 62px;
   --poster-ratio: 2 / 3;
@@ -102,7 +104,7 @@
   --columns: 2;
   --row-columns: 2.4;
   --wide-columns: 1.12;
-  --wide-height: 214px; /* tall enough for a season's news on two lines */
+  --wide-height: 13.375rem; /* tall enough for a season's news on two lines */
   --grid-gap: 12px;
 }
 
@@ -120,7 +122,7 @@
     --columns: 4;
     --row-columns: var(--columns);
     --wide-columns: 2;
-    --wide-height: 190px;
+    --wide-height: 11.875rem;
   }
 }
 

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { Icon } from '../ui/Icon.jsx';
 import styles from './Poster.module.css';
 
@@ -17,10 +17,16 @@ export function Poster({ src, title, alt = '', eager = false, className = '' }) 
   const hasImage = Boolean(src) && failedSrc !== src;
   const loaded = hasImage && loadedSrc === src;
   const known = shownBefore.has(src);
+  const image = useRef(null);
   const onLoad = () => {
     shownBefore.add(src);
     setLoadedSrc(src);
   };
+
+  // Loaded ahead of time: it's there in the first picture and has nothing to fade in from.
+  useLayoutEffect(() => {
+    if (image.current?.complete && image.current.naturalWidth > 0) setLoadedSrc(src);
+  }, [src]);
 
   return (
     <span className={`${styles.poster} ${className}`}>
@@ -36,6 +42,7 @@ export function Poster({ src, title, alt = '', eager = false, className = '' }) 
       </span>
       {hasImage && (
         <img
+          ref={image}
           src={src}
           alt={alt}
           className={loaded ? styles.loaded : undefined}

@@ -70,8 +70,8 @@ Each part below lists the code that does it. Paths are inside `frontend/src` unl
 | What | Code |
 |---|---|
 | Form validation on sign-up, sign-in and the profile name, with the message under each field | `pages/LoginPage.jsx`, `pages/ProfilePage.jsx` |
-| Search with sort (best match, newest, oldest) and decade filters; genre filters on the "pick movies" page | `pages/SearchPage.jsx`, `domain/searchFilters.js`, `pages/OnboardingPage.jsx` |
-| Data kept after refresh: likes and the watchlist in MySQL (backend); search filters in localStorage | `context/library/LibraryProvider.jsx`, `hooks/usePersistentState.js` |
+| Search with sort (best match, newest, oldest) and decade filters; genre filters on the "pick movies" page, and a page for every genre | `pages/search/`, `domain/searchFilters.js`, `pages/OnboardingPage.jsx` |
+| Data kept after refresh: likes and the watchlist in MySQL (backend); search filters in the page's address; your last searches in localStorage | `context/library/LibraryProvider.jsx`, `domain/searchFilters.js`, `services/memory/RecentSearches.js` |
 | One complete task: search for a movie, filter by decade, open it, add it to the watchlist, refresh: it's still there | All of the above |
 
 ### User interface
@@ -79,8 +79,9 @@ Each part below lists the code that does it. Paths are inside `frontend/src` unl
 | What | Code |
 |---|---|
 | One consistent design: all colors, sizes and fonts come from one file | `styles/tokens.css` |
-| Phone and desktop layouts, with an iOS-style tab bar on phones, and one bigger button on each poster for fingers instead of three small ones | `components/layout/TabBar.jsx`, `components/movie/CardActions.jsx`, `components/ui/BottomSheet.jsx` |
-| Feedback for every action: skeletons while loading, a toast after every like, dislike and watchlist change, with Undo when a title leaves the watchlist, error messages | `context/toast/ToastProvider.jsx`, `context/library/LibraryActions.js` |
+| Phone and desktop layouts. On phones: tabs that stay as you left them, a Back button, panels you can swipe away, and one bigger button on each poster for fingers instead of three small ones | `components/layout/TabBar.jsx`, `components/layout/BackButton.jsx`, `components/ui/BottomSheet.jsx`, `components/movie/CardActions.jsx` |
+| Opening a title shows its page at once, and the poster moves from the card to the page | `hooks/useOpenTitle.js`, `components/movie/OpeningPoster.jsx`, `pages/movie/MoviePage.jsx` |
+| Feedback for every action: skeletons while loading, a message with Undo after every like, dislike, watchlist and episode change (Ctrl + Z works too), and "Try again" when saving fails | `context/toast/`, `context/library/LibraryActions.js`, `hooks/useUndoKey.js` |
 | Labels on every field, alt text on every poster, full keyboard use and a skip link | `components/layout/Layout.jsx`, `components/movie/MovieCard.jsx`, `pages/LoginPage.jsx` |
 
 ### Code quality
@@ -106,7 +107,7 @@ Each part below lists the code that does it. Paths are inside `frontend/src` unl
 | A watchlist with tabs for movies, TV and anime, sorted by last added or highest rated | `domain/watchlist.js`, `pages/WatchlistPage.jsx`, `backend/lib/Library/Watchlist.php` |
 | "Pick for tonight": one title at a time from the watchlist and the picks, for when you can't decide | `domain/tonight.js`, `hooks/useTonight.js`, `pages/tonight/` |
 | "Coming up": the dates of new seasons, episodes and movies you liked or saved, soonest first | `backend/lib/Upcoming/`, `domain/upcoming.js`, `pages/upcoming/` |
-| "Where you stopped": choose the season you're on, and "Continue watching" keeps the shows you haven't finished. A new season brings a finished one back | `backend/lib/Library/SeasonProgress.php`, `backend/lib/Library/ContinueWatching.php`, `domain/progress.js`, `pages/movie/SeasonPicker.jsx` |
+| "Where you stopped": choose the season and episode you're on, and "Continue watching" keeps the shows you haven't finished, with one tap for the next episode. A new episode or season brings a finished one back | `backend/lib/Library/SeasonProgress.php`, `backend/lib/Library/ContinueWatching.php`, `domain/progress.js`, `components/progress/`, `components/movie/WatchingCard.jsx` |
 | Liking a movie redraws its own card and not the whole page | `context/library/LibraryStore.js` |
 
 ## Run it on your computer

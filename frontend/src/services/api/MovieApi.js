@@ -14,6 +14,7 @@
  * @property {'like'|'dislike'|null} myRating
  * @property {boolean} inWatchlist
  * @property {number|null} mySeason  The season the user is on (see domain/progress.js). Null: not watching.
+ * @property {number|null} myEpisode  The episode they are on. Null: they only said the season.
  * @property {Seasons|null} seasons  Only for series.
  * @property {{id: string, title: string}|null} [because]  The liked movie that led to this pick.
  *
@@ -24,6 +25,7 @@
  * @typedef {object} Seasons
  * @property {number|null} count  Seasons that have started. Null for endless shows, like One Piece.
  * @property {number} episodes   Episodes aired so far.
+ * @property {number[]|null} perSeason  How many of them are in season 1, 2 and so on. Null when count is.
  * @property {Season|null} latest
  * @property {(Season & {continues: boolean})|null} next  What's coming. No date: announced only. continues: the
  *   season already started, and date is its next episode.
@@ -84,7 +86,7 @@
  * @property {(id: string) => Promise<string|null>} removeFromWatchlist  Answers when it had been added.
  * @property {(options?: RequestOptions) => Promise<(MovieSummary & {section: SectionKey})[]>} watching  Shows and
  *   anime the user started and hasn't finished, last changed first.
- * @property {(id: string, season: number) => Promise<void>} setSeason  The season the user is on.
- * @property {(id: string) => Promise<void>} clearSeason  They aren't watching it.
+ * @property {(id: string, place: {season: number, episode: number|null}) => Promise<void>} setPlace  Where the user is.
+ * @property {(id: string) => Promise<void>} clearPlace  They aren't watching it.
  */
 export {};

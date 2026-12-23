@@ -114,7 +114,8 @@
 
 .forgot {
   display: block;
-  margin: 16px auto 0;
+  min-height: 44px;
+  margin: 6px auto -10px;
   color: var(--color-accent-text);
   font-size: var(--text-sm);
 }

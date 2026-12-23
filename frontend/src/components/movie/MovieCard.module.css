@@ -24,6 +24,14 @@
   }
 }
 
+/* A finger feels the poster give way. Not when it's on the button in the corner. */
+@media (hover: none) {
+  .media:has(.link:active) {
+    transform: scale(0.96);
+    transition-duration: var(--duration-fast);
+  }
+}
+
 .link {
   display: block;
   border-radius: var(--radius-md);
@@ -88,6 +96,17 @@
   text-overflow: ellipsis;
 }
 
+/* Two cards beside each other are narrow, so long names get a second line. */
+@media (max-width: 760px) {
+  .title {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    line-height: 1.3;
+    white-space: normal;
+  }
+}
+
 .meta {
   margin-top: 2px;
   overflow: hidden;
@@ -99,13 +118,7 @@
 
 .rating {
   margin-right: 6px;
-  color: var(--color-text);
   font-weight: var(--weight-semibold);
-}
-
-.rating svg {
-  color: var(--color-star);
-  vertical-align: -1px;
 }
 
 .because {

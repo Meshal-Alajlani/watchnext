@@ -45,7 +45,7 @@ try {
     $router->add('PUT', '/me/watchlist/{id}', fn(string $id) => $me->addToWatchlist($id));
     $router->add('DELETE', '/me/watchlist/{id}', fn(string $id) => $me->removeFromWatchlist($id));
     $router->add('GET', '/me/watching', fn() => $progress->watching());
-    $router->add('PUT', '/me/progress/{id}', fn(string $id) => $progress->set($id)); // {"season": 3}: the season you're on
+    $router->add('PUT', '/me/progress/{id}', fn(string $id) => $progress->set($id)); // {"season": 3, "episode": 5}: where you are
     $router->add('DELETE', '/me/progress/{id}', fn(string $id) => $progress->clear($id));
 
     Http::json($router->dispatch($_SERVER['REQUEST_METHOD'] ?? 'GET', Router::path()));

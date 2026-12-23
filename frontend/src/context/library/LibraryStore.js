@@ -1,10 +1,13 @@
+const STAYS_FOR = 420; // milliseconds
+
 /**
  * What the user rated, saved or started since the lists on screen were loaded. Observer pattern: components subscribe and
  * read only what they need, so liking one movie redraws its own card and not the hundred others on the page.
  * One store belongs to one user (see LibraryProvider).
  */
 export class LibraryStore {
-  #changes = new Map(); // item id => { myRating?, inWatchlist?, mySeason? }
+  #changes = new Map(); // item id => { myRating?, inWatchlist?, mySeason?, myEpisode? }
+  #justChanged = new Map(); // item id => the timer that ends it
   #listeners = new Set();
   #version = 0;
 
@@ -27,8 +30,24 @@ export class LibraryStore {
     return this.#changes.get(id);
   }
 
+  /** Whether an item changed a moment ago. Lists keep it that long, so the button is seen to answer before the card leaves. */
+  hasJustChanged(id) {
+    return this.#justChanged.has(id);
+  }
+
   record(id, change) {
     this.#changes.set(id, { ...this.#changes.get(id), ...change });
+    clearTimeout(this.#justChanged.get(id));
+    this.#justChanged.set(id, setTimeout(() => this.#settle(id), STAYS_FOR));
+    this.#tellAll();
+  }
+
+  #settle(id) {
+    this.#justChanged.delete(id);
+    this.#tellAll();
+  }
+
+  #tellAll() {
     this.#version += 1;
     this.#listeners.forEach((listener) => listener());
   }
@@ -40,5 +59,6 @@ export function withChange(item, change) {
     myRating: change && 'myRating' in change ? change.myRating : (item.myRating ?? null),
     inWatchlist: change && 'inWatchlist' in change ? change.inWatchlist : Boolean(item.inWatchlist),
     mySeason: change && 'mySeason' in change ? change.mySeason : (item.mySeason ?? null),
+    myEpisode: change && 'myEpisode' in change ? change.myEpisode : (item.myEpisode ?? null),
   };
 }

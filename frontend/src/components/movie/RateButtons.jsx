@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Icon } from '../ui/Icon.jsx';
 import styles from './RateButtons.module.css';
 
@@ -6,10 +7,11 @@ import styles from './RateButtons.module.css';
  * Purely presentational: it receives the state and callbacks as props (see useItemActions),
  * so it works with any data source and is easy to reuse.
  * variant "overlay" = round icons on a poster (shown on hover), "compact" = the same icons beside a text,
- * "pills" = labeled buttons for large layouts, "bar" = the same, but on a phone three equal ones across the screen,
+ * "bar" = labeled buttons for large layouts, on a phone three equal ones across the screen,
  * "list" = labeled buttons below each other, for a sheet.
  */
-export function RateButtons({ myRating, inWatchlist, onLike, onDislike, onToggleWatchlist, title, variant = 'pills' }) {
+export function RateButtons({ myRating, inWatchlist, onLike, onDislike, onToggleWatchlist, title, variant }) {
+  const [tapped, setTapped] = useState(null); // only a tap makes its icon jump, not opening the page
   const liked = myRating === 'like';
   const disliked = myRating === 'dislike';
   const controls = [
@@ -38,6 +40,10 @@ export function RateButtons({ myRating, inWatchlist, onLike, onDislike, onToggle
       description: inWatchlist ? `Remove ${title} from your watchlist` : `Add ${title} to your watchlist`,
     },
   ];
+  const press = (control) => () => {
+    setTapped(control.key);
+    control.onClick();
+  };
   const iconsOnly = variant === 'overlay' || variant === 'compact';
 
   return (
@@ -50,9 +56,14 @@ export function RateButtons({ myRating, inWatchlist, onLike, onDislike, onToggle
           aria-pressed={control.pressed}
           aria-label={iconsOnly ? control.description : undefined}
           title={iconsOnly ? control.description : undefined}
-          onClick={control.onClick}
+          onClick={press(control)}
         >
-          <Icon name={control.icon} size={iconsOnly ? 17 : 18} filled={control.pressed} />
+          <Icon
+            name={control.icon}
+            size={iconsOnly ? 17 : 18}
+            filled={control.pressed}
+            className={control.pressed && tapped === control.key ? styles.pop : undefined}
+          />
           {!iconsOnly && <span>{control.text}</span>}
         </button>
       ))}

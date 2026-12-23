@@ -6,6 +6,7 @@ import { FirebaseAuthService } from './auth/FirebaseAuthService.js';
 import { QueryCache } from './cache/QueryCache.js';
 import { DeviceMemory } from './memory/DeviceMemory.js';
 import { PageMemory } from './memory/PageMemory.js';
+import { RecentSearches } from './memory/RecentSearches.js';
 
 /**
  * Composition root: the one place that chooses the concrete classes and connects them.
@@ -20,7 +21,7 @@ export function createServices() {
   const device = new DeviceMemory(storage('localStorage'));
   const cache = new QueryCache(device, ['feed', 'watching']);
   emptyForTheNextUser(auth, cache, device);
-  return Object.freeze({ auth, api, cache, device, memory: createMemory() });
+  return Object.freeze({ auth, api, cache, device, memory: createMemory(), searches: new RecentSearches(device) });
 }
 
 /** What one user saw is never shown to the next one. */

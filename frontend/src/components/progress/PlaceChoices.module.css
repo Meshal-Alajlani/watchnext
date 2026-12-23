@@ -1,0 +1,35 @@
+.show {
+  overflow: hidden;
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.question {
+  margin-top: 2px;
+  font-size: var(--text-lg);
+}
+
+/* A long row runs on to the edges of the panel. */
+.seasons {
+  --edge: 16px;
+}
+
+.onlySeason {
+  align-self: flex-start;
+  margin-block: -4px;
+  margin-left: -10px;
+}
+
+.ends {
+  display: flex;
+  gap: 8px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-separator);
+}
+
+.ends > * {
+  flex: 1;
+  padding-inline: 8px;
+}

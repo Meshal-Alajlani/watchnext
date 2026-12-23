@@ -40,8 +40,15 @@ const PATHS = {
     </>
   ),
   star: <path d="m12 2.5 2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" />,
+  skip: (
+    <>
+      <path d="m5 5 11 7-11 7z" />
+      <path d="M20 5v14" />
+    </>
+  ),
   chevronDown: <path d="m6 9 6 6 6-6" />,
   chevronLeft: <path d="m15 18-6-6 6-6" />,
+  close: <path d="M18 6 6 18M6 6l12 12" />,
   chevronRight: <path d="m9 18 6-6-6-6" />,
   sparkles: (
     <>
@@ -84,7 +91,7 @@ const PATHS = {
   tv: (
     <>
       <rect x="2" y="7" width="20" height="14" rx="2.5" />
-      <path d="m7 2 5 5 5-5" />
+      <path d="m7 2 5 5 5-5" fill="none" />
     </>
   ),
   externalLink: (

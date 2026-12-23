@@ -1,13 +1,23 @@
+/* A finger's size. The disc that shows it is smaller, so it covers less of the poster. */
 .button {
+  position: relative;
+  isolation: isolate;
   display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
+  color: var(--color-text);
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.button::before {
+  position: absolute;
+  inset: 6px;
+  z-index: -1;
   border: 1px solid var(--glass-border);
   border-radius: 50%;
   background: var(--glass-bg-solid);
-  color: var(--color-text);
-  transition: transform var(--duration-fast) var(--ease-out);
+  content: '';
 }
 
 .button:active {
@@ -16,8 +26,8 @@
 
 .overlay {
   position: absolute;
-  right: 6px;
-  bottom: 6px;
+  right: 0;
+  bottom: 0;
 }
 
 /* What the choices are about. */

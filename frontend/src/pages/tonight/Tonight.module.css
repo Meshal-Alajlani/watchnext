@@ -26,7 +26,27 @@
   z-index: -1;
   background-position: center;
   background-size: cover;
-  filter: blur(60px) saturate(1.5) brightness(0.38);
+  filter: var(--glow-behind-text);
+}
+
+/* The next title comes in from the right, the one before from the left. */
+.arrives {
+  animation: arrive var(--duration-slow) var(--ease-out);
+}
+
+.right {
+  --from: 28px;
+}
+
+.left {
+  --from: -28px;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateX(var(--from));
+  }
 }
 
 .poster {
@@ -66,17 +86,6 @@
   font-weight: var(--weight-medium);
 }
 
-.rating {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  color: var(--color-text);
-}
-
-.rating svg {
-  color: var(--color-star);
-}
-
 .reason {
   display: inline-flex;
   align-items: center;
@@ -99,10 +108,14 @@
   grid-area: story;
 }
 
-.actions {
+.actions,
+.choose {
   display: flex;
-  grid-area: actions;
   gap: 10px;
+}
+
+.actions {
+  grid-area: actions;
 }
 
 @media (max-width: 760px) {
@@ -137,5 +150,9 @@
 
   .actions {
     flex-direction: column;
+  }
+
+  .choose > :last-child {
+    flex: 1;
   }
 }

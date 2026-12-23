@@ -7,6 +7,7 @@ export function NotFoundPage() {
   return (
     <div className="container">
       <StateMessage
+        level={1}
         icon="film"
         title="This page doesn't exist"
         message="The link may be broken, or the page was moved."

@@ -6,20 +6,24 @@ import { PICKS_UNLOCK_AT } from '../../domain/recommendations.js';
 import { likesIn } from '../../domain/sections.js';
 import { useApiQuery } from '../../hooks/useApiQuery.js';
 import { queries } from '../../services/cache/queries.js';
-import styles from './Home.module.css';
-import { HomeHero } from './HomeHero.jsx';
+import { HomeHero, HomeHeroSkeleton } from './HomeHero.jsx';
 import { StartCard } from './StartCard.jsx';
 import { useWatching } from './useWatching.js';
 
 const HERO_PICKS = 5; // how many top picks the hero card cycles through
 
-/** The signed-in user's picks in one section: the invitation to rate, the top picks and the rows. */
+/**
+ * The signed-in user's page of one section: the shows they are in the middle of, the top picks and the rows.
+ * Who hasn't liked anything yet is invited to first of all, the others after the top picks.
+ */
 export function RecommendationFeed({ section }) {
   const { profile } = useProfile();
   const feed = useApiQuery(queries.feed(section.key));
   const watching = useWatching(section);
   const withoutKnown = useWithoutKnown();
   const likes = likesIn(section, profile);
+  const invitation = profile && likes < PICKS_UNLOCK_AT && <StartCard section={section} likes={likes} target={PICKS_UNLOCK_AT} />;
+  const ready = Boolean(feed.data) && !watching.loading; // together, so nothing is pushed down by what comes later
   // Movies rated or saved on this page leave the rows (and the top picks) right away. New seasons are about
   // shows the user already likes, so those stay.
   const rows = (feed.data?.rows ?? []).map((row) => ({
@@ -33,18 +37,18 @@ export function RecommendationFeed({ section }) {
 
   return (
     <>
-      {profile && likes < PICKS_UNLOCK_AT && <StartCard section={section} likes={likes} target={PICKS_UNLOCK_AT} />}
-
-      {feed.loading && <FeedSkeleton />}
+      {likes === 0 && invitation}
+      {!ready && !feed.error && <FeedSkeleton />}
       {feed.error && (
         <div className="container">
           <ErrorMessage error={feed.error} onRetry={feed.reload} />
         </div>
       )}
-      {feed.data && (
+      {ready && (
         <>
+          <MovieRow title="Continue watching" items={watching.items} note="watching" />
           {picks.length > 0 && <HomeHero items={picks} moreTo={section.paths.picks} />}
-          <MovieRow title="Continue watching" items={watching} note="watching" />
+          {likes > 0 && invitation}
           {rows.map((row) => (
             <MovieRow
               key={row.key}
@@ -64,9 +68,7 @@ export function RecommendationFeed({ section }) {
 function FeedSkeleton() {
   return (
     <>
-      <div className="container">
-        <div className={styles.heroSkeleton} />
-      </div>
+      <HomeHeroSkeleton />
       <MovieRow title="Loading your picks" loading />
     </>
   );

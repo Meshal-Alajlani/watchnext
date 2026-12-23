@@ -21,18 +21,20 @@ final class ProgressController extends Controller
         return ['results' => array_map(static fn(array $card): array => $card + ['section' => $sections[$card['id']]], $cards)];
     }
 
-    // PUT /me/progress/tt2560140   {"season": 3}   (one more than the last season that is out means: seen everything)
+    // PUT /me/progress/tt2560140   {"season": 3, "episode": 5}   Without an episode, only the season is known.
+    // One more than the last season that is out means: seen everything. One more than its last episode: waiting for the next.
     public function set(string $id): array
     {
         $user = $this->auth->requireUser();
         $this->requireValidId($id);
-        $season = Http::body()['season'] ?? null;
-        $last = $this->lastSeason($id);
-        if (!is_int($season) || $season < 1 || $season > $last + 1) {
-            throw new ApiError(400, 'season must be a number from 1 to ' . ($last + 1));
+        ['season' => $season, 'episode' => $episode] = Http::body() + ['season' => null, 'episode' => null];
+        $perSeason = $this->episodesPerSeason($id);
+        self::requireBetween('season', $season, count($perSeason) + 1);
+        if ($episode !== null) {
+            self::requireBetween('episode', $episode, ($perSeason[$season - 1] ?? 0) + 1);
         }
-        $this->progress->set((int) $user['id'], $id, $season);
-        return ['id' => $id, 'mySeason' => $season];
+        $this->progress->set((int) $user['id'], $id, $season, $episode);
+        return ['id' => $id, 'mySeason' => $season, 'myEpisode' => $episode];
     }
 
     // DELETE /me/progress/tt2560140  -> not watching it
@@ -41,16 +43,20 @@ final class ProgressController extends Controller
         $user = $this->auth->requireUser();
         $this->requireValidId($id);
         $this->progress->clear((int) $user['id'], $id);
-        return ['id' => $id, 'mySeason' => null];
+        return ['id' => $id, 'mySeason' => null, 'myEpisode' => null];
     }
 
-    /** The newest season that is out. */
-    private function lastSeason(string $id): int
+    /** How many episodes are out in season 1, 2 and so on. @return non-empty-list<int> */
+    private function episodesPerSeason(string $id): array
     {
-        $seasons = $this->guide->of([$id])[$id] ?? null;
-        if (!isset($seasons['count'], $seasons['latest'])) {   // a movie, a show that isn't out yet, or one that only counts years
-            throw new ApiError(400, 'This title has no seasons to choose from');
+        // Nothing for a movie, a show that isn't out yet, or one that only counts years.
+        return ($this->guide->of([$id])[$id]['perSeason'] ?? null) ?: throw new ApiError(400, 'This title has no seasons to choose from');
+    }
+
+    private static function requireBetween(string $name, mixed $value, int $most): void
+    {
+        if (!is_int($value) || $value < 1 || $value > $most) {
+            throw new ApiError(400, "$name must be a number from 1 to $most");
         }
-        return $seasons['latest']['season'];
     }
 }

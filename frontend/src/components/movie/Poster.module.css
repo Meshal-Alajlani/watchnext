@@ -19,7 +19,7 @@
 
 .poster .loaded {
   opacity: 1;
-  transition: opacity var(--duration-slow) ease;
+  transition: opacity var(--duration) ease;
 }
 
 /* The title card under every poster image. --hue is set per movie. */

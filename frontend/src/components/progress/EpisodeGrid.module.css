@@ -1,0 +1,52 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  align-content: start;
+  gap: 6px;
+  height: min(var(--rows) * 50px, 272px, 38vh); /* half a row shows that there is more */
+  margin: -3px;
+  padding: 3px; /* room for the ring around a focused one */
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.grid::-webkit-scrollbar {
+  display: none;
+}
+
+.episode {
+  height: 44px;
+  border-radius: var(--radius-sm);
+  background: var(--color-fill);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+}
+
+.episode:focus-visible {
+  outline-offset: 1px;
+}
+
+.episode:active {
+  transform: scale(0.94);
+}
+
+.seen {
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+}
+
+@media (hover: hover) {
+  .episode:hover {
+    background: var(--color-fill-strong);
+  }
+}
+
+.episode[aria-current] {
+  background: var(--color-accent-fill);
+  color: var(--color-on-accent);
+}

@@ -123,10 +123,11 @@ The live API already serves the website. Do this only to run everything on your 
 **Teach it your taste.** New accounts go to **What do you like?** Tap movies you enjoyed (filter by genre at the top). After 5 likes, **See my picks** opens your personal home page.
 
 **Home page.**
-- The buttons next to the greeting show your likes, watchlist and "not for me" counts. Tap one to open that list.
+- On a computer, the buttons next to the greeting show your likes, watchlist and "not for me" counts. Click one to open that list. On a phone they're in the menu at the top right.
 - **Pick for tonight** opens a page that chooses for you.
 - **Coming up** opens the dates of what you're waiting for.
-- **Top picks** is a carousel of your 5 best matches: click one of the small posters (‹ › and dots on tablets), or use the arrow keys. **See all** opens every pick.
+- **Continue watching** comes first when you're in the middle of a show.
+- **Top picks** is a carousel of your 5 best matches: use ‹ ›, the small posters (dots on tablets), a swipe or the arrow keys. **See all** opens every pick.
 - Rows: **Picked for you**, **New releases for you** (this year's films, sorted by your taste), **Continue the series**, **Because you liked …**, **More from <director>**, **Popular with everyone**. Hover over a poster to rate it or save it. On a phone, the round button on each poster opens the same three choices with their names.
 
 **Anime page.** Works like the home page, for anime series and films, with its own picks. Like at least 5 anime there to unlock them: liking movies doesn't change your anime picks, and the other way round. With Hide 18+ on, anime rated TV-MA are hidden here too.
@@ -135,17 +136,19 @@ The live API already serves the website. Do this only to run everything on your 
 
 **Seasons.** Cards of series show how many seasons are out. **New seasons of shows you like** (and the same row for anime) lists the shows you liked that have a season coming, running now, or out in the last 12 months, with the date.
 
-**Where you stopped.** On the page of a show or an anime, choose the season you're on. It then appears in **Continue watching**: all of them on the home page, and each kind on its own page. Choose "Seen everything" and it leaves the row until a new season is out. "Not watching" or "Not for me" takes it out too. Started shows aren't suggested anymore, and "Coming up" follows them. Endless shows that only count years, like One Piece, have no seasons to choose from.
+**Where you stopped.** On the page of a show or an anime, choose the season and the episode you're on, or only the season. It then appears in **Continue watching**: all of them on the home page, and each kind on its own page. After an episode, tap **Next episode** on the card or the page. At the end of a season it moves you to the next one, and after the last episode the show leaves the row until something new is out: the next episode when the season is still running, otherwise the next season. "Seen everything" does the same in one tap. "Not watching" or "Not for me" takes it out too. Having seen a show doesn't count as a like, so if you haven't rated it, a message asks "Did you like it?". You can ignore it. Started shows aren't suggested anymore, and "Coming up" follows them. Endless shows that only count years, like One Piece, have no seasons to choose from.
 
-**Movie page.** Poster, rating and runtime, the three buttons, the story, genres, and links to IMDb and its Parents Guide. For shows, when the next season or episode comes. "Similar to Heat and Collateral, which you liked" appears when titles you liked are among the closest to this one. Right under it are the details: director, writers, cast, language and awards. On a phone the story shows three lines until you tap "more", and the details are one short list instead of cards. Below: earlier and next films in the series, more from the director, and "More like this" from the model.
+**Movie page.** It opens at once with what the card knew, and the rest follows. Poster, rating and runtime, the three buttons, the story, genres, and links to IMDb and its Parents Guide. For shows, when the next season or episode comes. "Similar to Heat and Collateral, which you liked" appears when titles you liked are among the closest to this one. Right under it are the details: director, writers, cast, language and awards. On a phone, ‹ at the top left goes back, the story shows three lines until you tap "more", and the details are one short list instead of cards. Below: earlier and next films in the series, more from the director, and "More like this" from the model.
 
-**Like, Not for me, Watchlist.** Each button shows a confirmation message and updates everywhere at once. Rated and saved movies are never suggested again. Undo by pressing the same button again. Rating a saved title also takes it off your watchlist. For six seconds the message has an Undo button that brings the title back to its old place.
+**Like, Not for me, Watchlist.** Each button shows a confirmation message and updates everywhere at once. Rated and saved movies are never suggested again. Rating a saved title also takes it off your watchlist. For six seconds the message has an Undo button that brings everything back, also to its old place in the list; Ctrl + Z does the same. The message waits while the mouse is on it. If saving fails, the change is taken back and the message has "Try again".
 
-**Search.** Type at least 2 letters. Sort by best match, newest or oldest, and filter by decade. Your sort and filter are remembered after a refresh.
+**Search.** Type at least 2 letters of a title. Sort by best match, newest or oldest, and filter by decade. Both are in the page's address, so going back or refreshing keeps them, and a new search starts without them. Before you type, the page shows your last searches and all genres of movies, TV and anime. A genre opens its titles, the most popular first. Your last searches stay on your device, and signing out deletes them.
+
+**Tabs on a phone.** A tab is there as you left it, also when you go to another one in between. Tap the one you're on to go to the top, and in Search once more to start again.
 
 **Watchlist.** Everything you saved, in tabs for movies, TV and anime with the number of titles in each. Sort by last added or highest rated. The tab and the order are in the page's address, so going back or refreshing keeps them.
 
-**Pick for tonight.** Can't decide? It shows one title at a time with its length, rating, story and the reason it came up. Choose anything, movies, TV or anime, and tap "Another one" until something fits. About two in three titles come from your watchlist and the rest from your picks; higher ratings and closer matches come up more often. Nothing repeats until you've seen them all, and titles that you rated or that aren't out yet stay out.
+**Pick for tonight.** Can't decide? It shows one title at a time with its length, rating, story and the reason it came up. Choose anything, movies, TV or anime, and tap "Another one" until something fits, or ‹ for the one before. For movies it also says when you'd be done if you start now. About two in three titles come from your watchlist and the rest from your picks; higher ratings and closer matches come up more often. Nothing repeats until you've seen them all, and titles that you rated or that aren't out yet stay out.
 
 **Coming up.** What's next for the titles you liked, saved or started, soonest first: new seasons, the next episode of a season that's running, and movies that aren't out yet. What was announced without a date comes last. Season dates come from TVmaze every day; movie dates come from OMDb and are asked again every week, because they move.
 
@@ -167,15 +170,15 @@ Base URL: `https://watchnext.alwaysdata.net`. Answers are JSON. Errors look like
 | `GET /me/picks?section=&offset=&limit=` | All model picks, best match first |
 | `GET /me/upcoming` | What's next for your liked, saved and started titles, soonest first |
 | `GET /me/watching` | Shows and anime you started and haven't finished, last changed first |
-| `PUT /me/progress/{id}` · `DELETE /me/progress/{id}` | The season you're on (`{"season": 3}`); not watching it anymore |
+| `PUT /me/progress/{id}` · `DELETE /me/progress/{id}` | The season and episode you're on (`{"season": 3, "episode": 5}`, or without the episode); not watching it anymore |
 | `GET /me/ratings?liked=1` · `PUT /me/ratings/{id}` · `DELETE /me/ratings/{id}` | Ratings; like (`{"liked": true}`) or dislike; clear |
 | `GET /me/watchlist` · `PUT /me/watchlist/{id}` · `DELETE /me/watchlist/{id}` | Watchlist, last added first; add; remove. Removing answers when it had been added (`addedAt`). Send that back with `PUT` to put the title in its old place |
 
 `section` is `movies` (used when it's left out), `tv` or `anime`.
 
-Series also have `seasons`: how many are out (`count`), `episodes`, the `latest` one and the `next` one with its date.
+Series also have `seasons`: how many are out (`count`), `episodes`, how many of them in season 1, 2 and so on (`perSeason`), the `latest` one and the `next` one with its date.
 
-Each movie card has: `id`, `title`, `year`, `poster`, `ageRating`, `mature`, `myRating` (`like`, `dislike` or `null`), `inWatchlist`, `mySeason` (the season you're on; one more than the last one that is out means seen everything; `null` when you aren't watching it), and `because` on recommendations. Cards of the watchlist also have `section` and `imdbRating`, and those of `/me/watching` have `section`. Cards of `/me/upcoming` have `coming`: `what` (`season`, `episode` or `movie`), `date` (`null` when it was only announced) and `season`.
+Each movie card has: `id`, `title`, `year`, `poster`, `ageRating`, `mature`, `myRating` (`like`, `dislike` or `null`), `inWatchlist`, `mySeason` (the season you're on; one more than the last one that is out means seen everything; `null` when you aren't watching it), `myEpisode` (the episode you're on; `null` when only the season is known), and `because` on recommendations. Cards of the watchlist also have `section` and `imdbRating`, and those of `/me/watching` have `section`. Cards of `/me/upcoming` have `coming`: `what` (`season`, `episode` or `movie`), `date` (`null` when it was only announced) and `season`.
 
 ## 7. Architecture
 
@@ -202,7 +205,7 @@ MySQL: movies, users, ratings, watchlist, and the model's output (item_neighbors
 - **TV shows** have no training either. What people who liked both chose is counted once. A new show borrows that from the known shows it is most like: what Wikipedia writes about both, the same readers, genres, years, language and country.
 - **A smooth page:** a like redraws only its own card (`LibraryStore`, Observer pattern), pictures load when they come near the screen, and the blur effect is used only on the bars and dialogs that float above the page.
 - **Going back:** a page returns to the exact spot, with its rows and answers as they were (`QueryCache`, `PageMemory`, `usePageScroll`). The last picks are kept on the device, so the site opens with them.
-- **Frontend design:** pages use the `AuthService` and `MovieApi` interfaces, never Firebase or `fetch` directly. `createServices.js` picks the real classes and passes them through React context. Logic sits in hooks (`useApiQuery`, `usePlaceState`, `useItemActions`, `usePersistentState`); components get data through props. All colors and sizes live in `tokens.css`.
+- **Frontend design:** pages use the `AuthService` and `MovieApi` interfaces, never Firebase or `fetch` directly. `createServices.js` picks the real classes and passes them through React context. Logic sits in hooks (`useApiQuery`, `usePlaceState`, `useItemActions`, `useOpenTitle`); components get data through props. All colors and sizes live in `tokens.css`.
 - **Backend design:** Adapter (`CatalogProvider` → `OmdbProvider`), Decorator (`CachedCatalog`), Strategy (`Recommender` → `NeighborRecommender`, `PopularityRecommender`; `SimilaritySource` → `CategorySource`, `ClickSource`), and a small router with one controller per area.
 
 More detail, including the model and its offline test results: [system-design.md](system-design.md).
@@ -214,7 +217,7 @@ More detail, including the model and its offline test results: [system-design.md
 - **Secrets** (database password, OMDb key) exist only in `config.php` on the server, outside the public folder. They're never committed and never sent to the browser.
 - **SQL injection:** every query uses prepared statements.
 - **CORS:** only the live site and `http://localhost:5173` may call the API from a browser.
-- **localStorage** holds only search filters, never tokens or personal data.
+- **localStorage** holds your last picks, your last searches and who was signed in, for the next visit. Never passwords or tokens. Signing out empties it.
 
 ## 9. Testing checklist
 
@@ -223,8 +226,8 @@ Checked on the live demo:
 - [x] Register, log in, log out; the session survives a refresh
 - [x] Opening `/watchlist` or `/profile` while logged out goes to sign-in, then back after login
 - [x] Movie data shows loading skeletons, and a clear error with "Try again" when the API can't be reached
-- [x] Search, sort and decade filter; the filter is still selected after a refresh
-- [x] Like, dislike and watchlist update instantly, show a message, and survive a refresh
+- [x] Search, sort and decade filter; the filter is still selected after a refresh, and going back from a title
+- [x] Like, dislike and watchlist update instantly, show a message with Undo, and survive a refresh
 - [x] Pick for tonight: nothing repeats before everything was shown, unreleased and hidden 18+ titles never come up, and going back shows the same title
 - [x] Coming up: soonest first, today's premieres included, nothing that's already out, and a title you unlike or remove leaves the list
 - [x] A movie that's rated or saved disappears from recommendations

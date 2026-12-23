@@ -1,7 +1,11 @@
+/* --edge: how far the row may run on past its own place, so on a phone it reaches the edges of the screen. */
 .chips {
+  --reach: 4px; /* how much more a finger can hit above and below each chip */
+
   display: flex;
   gap: 8px;
-  padding-bottom: 4px;
+  margin: calc(-1 * var(--reach)) calc(-1 * var(--edge, 0px));
+  padding: var(--reach) var(--edge, 0px);
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -11,8 +15,9 @@
 }
 
 .chip {
+  position: relative;
   flex: none;
-  height: 36px;
+  min-height: 36px;
   padding: 0 16px;
   border-radius: var(--radius-pill);
   background: var(--color-fill);
@@ -22,6 +27,12 @@
   transition:
     background-color var(--duration-fast) var(--ease-out),
     color var(--duration-fast) var(--ease-out);
+}
+
+.chip::after {
+  position: absolute;
+  inset: calc(-1 * var(--reach)) -3px;
+  content: '';
 }
 
 /* On a phone, four short chips with counts fit next to each other. */

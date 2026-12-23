@@ -1,0 +1,381 @@
+/* The arrows sit on the card's edges, like the ones of the rows below it. */
+.heroWrap {
+  --arrow-side: var(--gutter);
+  position: relative;
+  margin-top: 28px;
+}
+
+.heroGlow {
+  position: absolute;
+  inset: -90px 0;
+  z-index: -1;
+  background-position: center;
+  background-size: cover;
+  filter: blur(90px) saturate(1.7);
+  opacity: 0.3;
+  animation: glow-in 1.2s var(--ease-out);
+}
+
+@keyframes glow-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: clamp(170px, 12.5vw, 270px) 1fr;
+  gap: clamp(24px, 2.6vw, 48px);
+  padding: clamp(20px, 2.2vw, 40px) clamp(38px, 2.6vw, 48px); /* the sides leave room for the arrows */
+  overflow: hidden;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-xl);
+  touch-action: pan-y; /* sideways belongs to the swipe */
+}
+
+.heroBackdrop {
+  position: absolute;
+  inset: -60px;
+  z-index: -1;
+  background-position: center;
+  background-size: cover;
+  filter: var(--glow-behind-text);
+  transform: scale(1.2);
+  animation: fade-in var(--duration-slow) var(--ease-out);
+}
+
+.heroPoster {
+  display: block;
+  align-self: center;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  animation: slide-in var(--duration-slow) var(--ease-out);
+}
+
+.heroDetails {
+  animation: slide-in var(--duration-slow) var(--ease-out);
+}
+
+/* The pick follows the finger, and goes back by itself when the swipe was too short. */
+.heroPoster,
+.heroDetails > * {
+  translate: calc(var(--drag, 0px) * 0.7);
+}
+
+.hero:not([data-dragged]) :is(.heroPoster, .heroDetails > *) {
+  transition: translate var(--duration) var(--ease-out);
+}
+
+/* Eyebrow on the left, dots and "See all" on the right. */
+.heroTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.heroNav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dots {
+  display: flex;
+  align-items: center;
+}
+
+.dot {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 28px;
+}
+
+.dotMark {
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-pill);
+  background: var(--color-text-tertiary);
+  transition:
+    width var(--duration) var(--ease-out),
+    background-color var(--duration) var(--ease-out);
+}
+
+.dot:hover .dotMark {
+  background: var(--color-text-secondary);
+}
+
+.dotMark.dotActive {
+  width: 18px;
+  background: var(--color-text);
+}
+
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--slide-from, 28px));
+  }
+}
+
+/* Going back, the previous pick comes in from the left. */
+.heroBack {
+  --slide-from: -28px;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.heroInfo {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* The text on the left, the posters to choose from on the right. */
+.heroMain {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 40px;
+}
+
+.heroMain > :first-child {
+  flex: 1;
+  align-self: center;
+  min-width: 0;
+}
+
+.heroChoices {
+  display: none;
+  flex: none;
+  gap: 12px;
+}
+
+.heroChoice {
+  width: clamp(64px, 5.4vw, 116px);
+  border-radius: var(--radius-sm);
+  opacity: 0.5;
+  transition:
+    opacity var(--duration) var(--ease-out),
+    transform var(--duration) var(--ease-out),
+    box-shadow var(--duration) var(--ease-out);
+}
+
+.heroChoice > * {
+  border-radius: var(--radius-sm);
+}
+
+.heroChoice:hover {
+  opacity: 1;
+}
+
+.heroChoice[aria-current='true'] {
+  box-shadow: 0 0 0 3px var(--color-text);
+  opacity: 1;
+  transform: translateY(-6px);
+}
+
+@media (min-width: 1200px) {
+  .heroChoices {
+    display: flex;
+  }
+
+  .dots {
+    display: none;
+  }
+}
+
+.heroEyebrow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.heroTitle {
+  margin-top: 6px;
+  font-size: clamp(1.75rem, 3.2vw, 3.25rem);
+  letter-spacing: -0.03em;
+}
+
+.heroMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.heroPlot {
+  display: -webkit-box;
+  max-width: 60ch;
+  margin-top: 14px;
+  overflow: hidden;
+  color: var(--color-text);
+  opacity: 0.88;
+  line-height: 1.55;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+
+.because {
+  margin-top: 10px;
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+}
+
+.because a {
+  color: var(--color-text);
+  font-weight: var(--weight-semibold);
+}
+
+.because a:hover {
+  text-decoration: underline;
+}
+
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.heroSkeleton {
+  height: clamp(300px, 23.1vw, 485px); /* about the hero's own height, so nothing jumps */
+  margin-top: 28px;
+  border-radius: var(--radius-xl);
+  background: var(--color-skeleton);
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+/*
+  On a phone the poster stands beside the title, so the story and the buttons fit on the first screen too. The arrows
+  are at the bottom, on both sides of the small posters: together they switch the pick, and the thumb is already there.
+*/
+@media (max-width: 640px) {
+  .heroWrap {
+    --arrow-top: calc(100% - 46px);
+    --arrow-side: calc(var(--gutter) + 38px);
+  }
+
+  .heroWrap .heroArrow {
+    width: 44px;
+    height: 44px;
+    margin: -22px;
+  }
+
+  .hero {
+    grid-template:
+      'top top' auto
+      'poster heading' auto
+      'body body' auto
+      'choices choices' auto / 118px minmax(0, 1fr);
+    gap: 14px 16px;
+    padding: 14px 16px 18px;
+    border-radius: var(--radius-lg);
+  }
+
+  .heroInfo,
+  .heroMain,
+  .heroDetails {
+    display: contents;
+  }
+
+  .heroHeading,
+  .heroBody {
+    animation: slide-in var(--duration-slow) var(--ease-out);
+  }
+
+  .heroTop {
+    grid-area: top;
+  }
+
+  .dots,
+  .heroMore {
+    display: none;
+  }
+
+  .heroPoster {
+    grid-area: poster;
+  }
+
+  .heroHeading {
+    grid-area: heading;
+    align-self: center;
+    min-width: 0;
+  }
+
+  .heroTitle {
+    display: -webkit-box;
+    margin-top: 0;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    font-size: clamp(1.25rem, 6vw, 1.75rem);
+    overflow-wrap: break-word;
+  }
+
+  .heroMeta {
+    gap: 4px 10px;
+  }
+
+  .heroBody {
+    grid-area: body;
+  }
+
+  /* Always as tall as two lines, so the buttons stay under the finger from pick to pick. */
+  .heroPlot {
+    min-height: 2lh;
+    margin-top: 0;
+    font-size: var(--text-sm);
+    line-height: 1.5;
+    -webkit-line-clamp: 2;
+  }
+
+  .heroActions {
+    display: block;
+    margin-top: 14px;
+  }
+
+  .heroChoices {
+    display: flex;
+    grid-area: choices;
+    justify-content: center;
+    gap: 8px;
+    padding: 6px 52px 0;
+  }
+
+  .heroChoice {
+    flex: 1 1 0;
+    width: auto;
+    max-width: 44px;
+  }
+
+  .heroChoice,
+  .heroChoice > * {
+    border-radius: var(--radius-xs);
+  }
+
+  .heroChoice[aria-current='true'] {
+    box-shadow: 0 0 0 2px var(--color-text);
+    transform: translateY(-4px);
+  }
+
+  .heroSkeleton {
+    height: 480px;
+  }
+}

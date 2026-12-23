@@ -1,39 +1,56 @@
+import { useState } from 'react';
 import { Link } from 'react-router';
-import { Poster } from '../../components/movie/Poster.jsx';
+import { OpeningPoster } from '../../components/movie/OpeningPoster.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { Icon } from '../../components/ui/Icon.jsx';
+import { Rating } from '../../components/ui/Rating.jsx';
+import { endTime } from '../../domain/format.js';
 import { seasonCount } from '../../domain/seasons.js';
+import { useOpenTitle } from '../../hooks/useOpenTitle.js';
 import styles from './Tonight.module.css';
 
-/** How one title for tonight looks. pick and onAnother: from useTonight. */
-export function TonightCard({ pick, onAnother }) {
+/** How one title for tonight looks. pick, onAnother and onPrevious: from useTonight. */
+export function TonightCard({ pick, onAnother, onPrevious }) {
   const { item, details } = pick;
-  const address = `/movie/${item.id}`;
+  const { opening, link } = useOpenTitle(item);
+  const [from, setFrom] = useState(null); // the side the title comes from; none for the first one
+  const go = (side, change) => () => {
+    setFrom(side);
+    change();
+  };
+  const arrives = from ? `${styles.arrives} ${styles[from]}` : '';
 
   return (
     <article className={styles.card}>
       {item.poster && (
         <div key={item.id} className={styles.glow} style={{ backgroundImage: `url("${item.poster}")` }} aria-hidden="true" />
       )}
-      <Link key={`poster-${item.id}`} to={address} className={styles.poster} tabIndex={-1} aria-hidden="true">
-        <Poster src={item.poster} title={item.title} eager />
+      <Link key={`poster-${item.id}`} {...link} className={`${styles.poster} ${arrives}`} tabIndex={-1} aria-hidden="true">
+        <OpeningPoster item={item} opening={opening} eager />
       </Link>
       <div className={styles.about} aria-live="polite">
-        <h2 className={styles.title}>{item.title}</h2>
-        <Facts item={item} details={details} />
-        <p className={styles.reason}>
-          <Icon name={pick.saved ? 'bookmark' : 'sparkles'} size={14} strokeWidth={2.4} />
-          {reasonFor(pick)}
-        </p>
+        <div key={item.id} className={arrives}>
+          <h2 className={styles.title}>{item.title}</h2>
+          <Facts item={item} details={details} />
+          <p className={styles.reason}>
+            <Icon name={pick.saved ? 'bookmark' : 'sparkles'} size={14} strokeWidth={2.4} />
+            {reasonFor(pick)}
+          </p>
+        </div>
       </div>
-      <p className={styles.story}>{details?.plot}</p>
+      <p key={`story-${item.id}`} className={`${styles.story} ${arrives}`}>
+        {details?.plot}
+      </p>
       <div className={styles.actions}>
         {onAnother && (
-          <Button variant="primary" icon="refresh" onClick={onAnother}>
-            Another one
-          </Button>
+          <div className={styles.choose}>
+            <Button icon="chevronLeft" aria-label="Previous one" disabled={!onPrevious} onClick={go('left', () => onPrevious())} />
+            <Button variant="primary" icon="refresh" onClick={go('right', onAnother)}>
+              Another one
+            </Button>
+          </div>
         )}
-        <Button to={address} icon="chevronRight">
+        <Button {...link} icon="chevronRight">
           Open its page
         </Button>
       </div>
@@ -52,15 +69,12 @@ export function TonightSkeleton() {
 
 function Facts({ item, details }) {
   const length = item.kind === 'tv' ? seasonCount(item.seasons) : details?.runtime;
-  const rating = details?.imdbRating ?? item.imdbRating;
+  const end = item.kind === 'movie' && endTime(details?.runtime);
   return (
     <p className={styles.facts}>
       {[item.year, item.ageRating, length].filter(Boolean).join(' · ')}
-      {rating && (
-        <span className={styles.rating}>
-          <Icon name="star" size={14} filled /> {rating.toFixed(1)}
-        </span>
-      )}
+      <Rating value={details?.imdbRating ?? item.imdbRating} />
+      {end && <span>Start now, done by {end}</span>}
     </p>
   );
 }

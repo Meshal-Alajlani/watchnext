@@ -31,6 +31,14 @@ export function todayLabel(date = new Date()) {
   return date.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
 }
 
+/** When a movie of "119 min" is over if it starts now: "10:52 PM". Null when its length isn't known. */
+export function endTime(runtime, now = new Date()) {
+  const minutes = Number(/^(\d+) min$/.exec(runtime ?? '')?.[1]);
+  if (!minutes) return null;
+  const end = new Date(now.getTime() + minutes * 60_000);
+  return end.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(/\s/, '\u00a0'); // stays on one line
+}
+
 /** "12 movies", "1 movie" */
 export function countLabel(count, noun) {
   return `${count} ${noun}${count === 1 ? '' : 's'}`;

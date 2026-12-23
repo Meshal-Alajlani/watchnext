@@ -1,8 +1,10 @@
 import { Link, NavLink, useLocation } from 'react-router';
 import { useAuth } from '../../context/auth/AuthContext.js';
 import { loginPath } from '../../domain/navigation.js';
+import { tabAt } from '../../domain/tabs.js';
 import { Button } from '../ui/Button.jsx';
 import { Logo } from '../ui/Logo.jsx';
+import { BackButton } from './BackButton.jsx';
 import styles from './NavBar.module.css';
 import { SearchField } from './SearchField.jsx';
 import { UserMenu } from './UserMenu.jsx';
@@ -19,6 +21,7 @@ export function NavBar() {
   return (
     <header className={styles.nav}>
       <div className={`container ${styles.inner}`}>
+        {!tabAt(location.pathname) && <BackButton />}
         <Link to="/" className={styles.brand} aria-label="WatchNext home">
           <Logo size={30} />
           <span>WatchNext</span>

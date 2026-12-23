@@ -1,5 +1,6 @@
 import { Outlet, useLocation } from 'react-router';
 import { useAuth } from '../../context/auth/AuthContext.js';
+import { usePageFocus } from '../../hooks/usePageFocus.js';
 import { usePageScroll } from '../../hooks/usePageScroll.js';
 import { ErrorBoundary } from '../ui/ErrorBoundary.jsx';
 import styles from './Layout.module.css';
@@ -10,6 +11,7 @@ import { TabBar } from './TabBar.jsx';
 export function Layout() {
   const { pathname } = useLocation();
   const { user } = useAuth();
+  const main = usePageFocus();
   usePageScroll();
 
   return (
@@ -18,7 +20,7 @@ export function Layout() {
         Skip to content
       </a>
       <NavBar />
-      <main id="main" className={styles.main}>
+      <main id="main" ref={main} tabIndex={-1} className={styles.main}>
         {/* A crash on one page shows a friendly message. Another page, or another user, starts fresh. */}
         <ErrorBoundary key={`${pathname} ${user?.id}`}>
           <Outlet />
@@ -40,7 +42,7 @@ export function Layout() {
           </p>
         </div>
       </footer>
-      <TabBar />
+      <TabBar key={user?.id} /> {/* the next user starts with fresh tabs */}
     </div>
   );
 }

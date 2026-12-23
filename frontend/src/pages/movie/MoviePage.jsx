@@ -1,64 +1,67 @@
-import { useParams } from 'react-router';
-import { MovieRow } from '../../components/movie/MovieRow.jsx';
+import { useState } from 'react';
+import { useLocation, useParams } from 'react-router';
 import { Button } from '../../components/ui/Button.jsx';
 import { ErrorMessage, StateMessage } from '../../components/ui/StateMessage.jsx';
-import { useWithoutKnown } from '../../context/library/useWithoutKnown.js';
 import { useApiQuery } from '../../hooks/useApiQuery.js';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
+import { useNoDoubleTap } from '../../hooks/useNoDoubleTap.js';
 import { queries } from '../../services/cache/queries.js';
+import styles from './Movie.module.css';
 import { MovieFacts } from './MovieFacts.jsx';
 import { MovieHeader } from './MovieHeader.jsx';
 import { MovieSkeleton } from './MovieSkeleton.jsx';
+import { RelatedRows } from './RelatedRows.jsx';
 
+const NOT_ON_CARDS = { genres: [], series: [], directors: [], writers: [], actors: [] };
+
+/** A title's page. A new title is a new page, also when it's opened from another title. */
 export function MoviePage() {
   const { id } = useParams();
+  return <TitlePage key={id} id={id} />;
+}
+
+/** The card that opened the page (see useOpenTitle) knows the poster, the name and the buttons, so those are there at once. */
+function TitlePage({ id }) {
+  const card = useLocation().state?.card;
+  const ignoreDoubleTap = useNoDoubleTap();
   const query = useApiQuery(queries.title(id));
-  const withoutKnown = useWithoutKnown();
-  useDocumentTitle(query.data?.item.title);
+  const [late] = useState(query.loading); // what the card didn't know fades in
+  const item = query.data?.item ?? (card?.id === id ? { ...NOT_ON_CARDS, ...card } : null);
+  useDocumentTitle(query.error ? 'Title not found' : item?.title);
 
-  if (query.loading) return <MovieSkeleton />;
-  if (query.error) {
-    return (
-      <div className="container">
-        {query.error.status === 404 || query.error.status === 400 ? (
-          <StateMessage
-            title="We couldn't find that title"
-            message="The link may be wrong, or it isn't in our catalog."
-            action={
-              <Button variant="primary" to="/">
-                Go home
-              </Button>
-            }
-          />
-        ) : (
-          <ErrorMessage error={query.error} onRetry={query.reload} />
-        )}
-      </div>
-    );
-  }
-
-  const { item, related } = query.data;
+  if (query.error) return <NoTitle error={query.error} onRetry={query.reload} />;
+  if (!item) return <MovieSkeleton />;
 
   return (
-    <article>
-      <MovieHeader key={item.id} item={item} similarLikes={related.similarLikes} />
-      <MovieFacts item={item} />
-      {/* Series rows show the order of the series, so rated films stay. The API lists earlier films closest first. */}
-      <MovieRow title="Earlier in the series" items={[...related.earlier].reverse()} />
-      <MovieRow title="Next in the series" items={related.next} />
-      {/* Suggestions drop anything rated or saved, including on this page. */}
-      {item.directors.length > 0 && (
-        <MovieRow
-          title={`More from ${item.directors[0]}`}
-          items={withoutKnown(related.sameDirector)}
-          size={related.sameDirector.length}
-        />
+    <article aria-busy={query.loading} onClickCapture={ignoreDoubleTap}>
+      <MovieHeader item={item} similarLikes={query.data?.related.similarLikes ?? []} loading={query.loading} />
+      {query.data && (
+        <div className={late ? styles.late : undefined}>
+          <MovieFacts item={item} />
+          <RelatedRows item={item} related={query.data.related} />
+        </div>
       )}
-      <MovieRow title="More like this" items={withoutKnown(related.moreLikeThis)} size={related.moreLikeThis.length} />
-      <MovieRow title="Shows like this" items={withoutKnown(related.shows)} size={related.shows.length} />
-      {/* Filled for anime only. The story row shows the watch order, so rated ones stay. */}
-      <MovieRow title="More from this story" items={related.sameStory} />
-      <MovieRow title="Anime like this" items={withoutKnown(related.moreAnime)} size={related.moreAnime.length} />
     </article>
+  );
+}
+
+function NoTitle({ error, onRetry }) {
+  return (
+    <div className="container">
+      {error.status === 404 || error.status === 400 ? (
+        <StateMessage
+          level={1}
+          title="We couldn't find that title"
+          message="The link may be wrong, or it isn't in our catalog."
+          action={
+            <Button variant="primary" to="/">
+              Go home
+            </Button>
+          }
+        />
+      ) : (
+        <ErrorMessage level={1} error={error} onRetry={onRetry} />
+      )}
+    </div>
   );
 }

@@ -2,10 +2,12 @@ import { memo } from 'react';
 import { Link } from 'react-router';
 import { useItemActions } from '../../context/library/useItemActions.js';
 import { summaryLine } from '../../domain/format.js';
+import { useOpenTitle } from '../../hooks/useOpenTitle.js';
 import { Icon } from '../ui/Icon.jsx';
+import { Rating } from '../ui/Rating.jsx';
 import { CardActions } from './CardActions.jsx';
 import styles from './MovieCard.module.css';
-import { Poster } from './Poster.jsx';
+import { OpeningPoster } from './OpeningPoster.jsx';
 
 /**
  * A poster card with quick like, dislike and watchlist buttons.
@@ -14,13 +16,14 @@ import { Poster } from './Poster.jsx';
  */
 export const MovieCard = memo(function MovieCard({ item, note = null }) {
   const actions = useItemActions(item);
+  const { opening, link } = useOpenTitle(item);
   const label = item.year ? `${item.title} (${item.year})` : item.title;
 
   return (
     <article className={styles.card}>
       <div className={styles.media}>
-        <Link to={`/movie/${item.id}`} className={styles.link} aria-label={label}>
-          <Poster src={item.poster} title={item.title} alt={`Poster of ${item.title}`} />
+        <Link {...link} className={styles.link} aria-label={label}>
+          <OpeningPoster item={item} opening={opening} alt={`Poster of ${item.title}`} />
         </Link>
         <div className={styles.badges} aria-hidden="true">
           <span className={styles.state}>
@@ -49,11 +52,7 @@ export const MovieCard = memo(function MovieCard({ item, note = null }) {
           {item.title}
         </h3>
         <p className={styles.meta}>
-          {note === 'rating' && item.imdbRating && (
-            <span className={styles.rating}>
-              <Icon name="star" size={11} filled /> {item.imdbRating.toFixed(1)}
-            </span>
-          )}
+          {note === 'rating' && <Rating value={item.imdbRating} className={styles.rating} />}
           {summaryLine(item)}
         </p>
         {note === 'because' && item.because && (

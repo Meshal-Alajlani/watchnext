@@ -10,7 +10,7 @@ import { OnboardingPage } from './pages/OnboardingPage.jsx';
 import { PicksPage } from './pages/PicksPage.jsx';
 import { ProfilePage } from './pages/ProfilePage.jsx';
 import { RatingsPage } from './pages/RatingsPage.jsx';
-import { SearchPage } from './pages/SearchPage.jsx';
+import { SearchPage } from './pages/search/SearchPage.jsx';
 import { SectionPage } from './pages/SectionPage.jsx';
 import { TonightPage } from './pages/tonight/TonightPage.jsx';
 import { UpcomingPage } from './pages/upcoming/UpcomingPage.jsx';

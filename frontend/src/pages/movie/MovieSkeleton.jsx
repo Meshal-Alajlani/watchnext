@@ -1,5 +1,16 @@
 import styles from './Movie.module.css';
 
+/** Three grey lines in the place of the story. */
+export function StoryLines() {
+  return (
+    <div className={styles.storyLines}>
+      {['100%', '94%', '72%'].map((width) => (
+        <div key={width} className={styles.skeletonLine} style={{ width }} />
+      ))}
+    </div>
+  );
+}
+
 /** The shape of the page while its title is loading. It uses the page's own layout, so nothing jumps. */
 export function MovieSkeleton() {
   return (

@@ -14,7 +14,7 @@ import { TonightCard, TonightSkeleton } from './TonightCard.jsx';
 export function TonightPage() {
   useDocumentTitle('Pick for tonight');
   const [choice, setChoice] = usePlaceState('choice', ANYTHING);
-  const { loading, error, reload, pick, another } = useTonight(choice);
+  const { loading, error, reload, pick, another, previous } = useTonight(choice);
 
   return (
     <div className={`container ${page.page}`}>
@@ -27,7 +27,7 @@ export function TonightPage() {
       </div>
       {loading && <TonightSkeleton />}
       {!loading && error && <ErrorMessage error={error} onRetry={reload} />}
-      {!loading && !error && (pick ? <TonightCard pick={pick} onAnother={another} /> : <NothingToPick section={SECTIONS[choice]} />)}
+      {!loading && !error && (pick ? <TonightCard pick={pick} onAnother={another} onPrevious={previous} /> : <NothingToPick section={SECTIONS[choice]} />)}
     </div>
   );
 }

@@ -6,6 +6,7 @@ import styles from './Home.module.css';
 export function StartCard({ section, likes, target }) {
   const first = likes === 0;
   const remaining = target - likes;
+  const missing = `${remaining} more ${remaining === 1 ? section.noun : section.plural}`;
 
   return (
     <section className="container">
@@ -15,7 +16,7 @@ export function StartCard({ section, likes, target }) {
         </span>
         <div className={styles.startText}>
           <h2 className={styles.startTitle}>
-            {first ? "Let's learn your taste" : `Like ${remaining} more ${section.plural}`}
+            {first ? "Let's learn your taste" : `Like ${missing}`}
           </h2>
           <p className={styles.startBody}>
             {first
@@ -23,7 +24,7 @@ export function StartCard({ section, likes, target }) {
               : `Your picks get better with every ${section.noun} you rate.`}
           </p>
         </div>
-        <Button variant="primary" to={section.paths.start}>
+        <Button variant={first ? 'primary' : 'secondary'} to={section.paths.start}>
           {first ? 'Start' : `Rate ${section.plural}`}
         </Button>
       </div>

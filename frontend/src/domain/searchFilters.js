@@ -16,14 +16,24 @@ export const DECADE_OPTIONS = [
   { value: 'older', label: 'Before 1980' },
 ];
 
-const isOption = (options, value) => options.some((option) => option.value === value);
+const [BEST_MATCH] = SORT_OPTIONS;
+const [ANY_YEAR] = DECADE_OPTIONS;
 
-/** Keeps saved filters valid, for example after an option is renamed. */
-export function normalizeFilters({ sort, decade } = {}) {
+/** What the page's address asks for. Anything unknown means the first choice. */
+export function readFilters(params) {
   return {
-    sort: isOption(SORT_OPTIONS, sort) ? sort : 'match',
-    decade: isOption(DECADE_OPTIONS, decade) ? decade : 'any',
+    sort: valueIn(SORT_OPTIONS, params.get('sort')),
+    decade: valueIn(DECADE_OPTIONS, params.get('decade')),
   };
+}
+
+/** The same choices for the address. The first ones are left out. */
+export function toParams({ sort, decade }) {
+  return { ...(sort !== BEST_MATCH.value && { sort }), ...(decade !== ANY_YEAR.value && { decade }) };
+}
+
+function valueIn(options, value) {
+  return (options.find((option) => option.value === value) ?? options[0]).value;
 }
 
 function inDecade(year, decade) {
@@ -35,8 +45,7 @@ function inDecade(year, decade) {
 }
 
 /** The results that match the filters, in the chosen order. "Best match" keeps the API's order. */
-export function applySearchFilters(items, filters) {
-  const { sort, decade } = normalizeFilters(filters);
+export function applySearchFilters(items, { sort, decade }) {
   const matching = items.filter((item) => inDecade(item.year, decade));
   if (sort === 'newest') return [...matching].sort((a, b) => (b.year ?? 0) - (a.year ?? 0));
   if (sort === 'oldest') return [...matching].sort((a, b) => (a.year ?? 9999) - (b.year ?? 9999));

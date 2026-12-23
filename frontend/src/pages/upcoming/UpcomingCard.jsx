@@ -1,16 +1,19 @@
 import { Link } from 'react-router';
-import { Poster } from '../../components/movie/Poster.jsx';
+import { OpeningPoster } from '../../components/movie/OpeningPoster.jsx';
 import { calendarDay, countdown } from '../../domain/dates.js';
 import { whatIsComing } from '../../domain/upcoming.js';
+import { useOpenTitle } from '../../hooks/useOpenTitle.js';
 import styles from './Upcoming.module.css';
 
 /** One title that has something coming: its day, what it is and how long to wait. Opens the title's page. */
 export function UpcomingCard({ item }) {
   const { coming } = item;
+  const { opening, link } = useOpenTitle(item);
+
   return (
-    <Link to={`/movie/${item.id}`} className={styles.card}>
+    <Link {...link} className={styles.card}>
       {coming.date && <CalendarDay date={coming.date} />}
-      <Poster src={item.poster} title={item.title} className={styles.poster} />
+      <OpeningPoster item={item} opening={opening} className={styles.poster} />
       <span className={styles.text}>
         <span className={styles.title}>{item.title}</span>
         <span className={styles.what}>{whatIsComing(coming)}</span>

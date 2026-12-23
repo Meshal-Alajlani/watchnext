@@ -1,5 +1,6 @@
 .form {
   position: relative;
+  isolation: isolate;
   display: flex;
   align-items: center;
 }
@@ -33,12 +34,51 @@
   background: var(--color-fill-strong);
 }
 
+/* A small round x, as on an iPhone, that answers to a finger's size. */
+.clear {
+  position: absolute;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 100%;
+  color: var(--color-bg);
+}
+
+.clear::before {
+  position: absolute;
+  z-index: -1;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--color-text-secondary);
+  content: '';
+}
+
+.large .clear {
+  width: 56px;
+}
+
+.large .clear::before {
+  width: 24px;
+  height: 24px;
+}
+
 .nav .input {
   width: 220px;
   max-width: 100%;
   height: 36px;
   padding: 0 14px 0 36px;
   font-size: var(--text-sm);
+}
+
+/* Room for the x. */
+.nav .input:not(:placeholder-shown) {
+  padding-right: 38px;
+}
+
+.large .input:not(:placeholder-shown) {
+  padding-right: 56px;
 }
 
 .nav .input:focus {
@@ -51,7 +91,7 @@
 
 .large .input {
   height: 56px;
-  padding: 0 20px 0 52px;
+  padding: 0 14px 0 52px;
   border-radius: var(--radius-lg);
   font-size: var(--text-lg);
 }

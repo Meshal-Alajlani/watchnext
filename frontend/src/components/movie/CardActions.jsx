@@ -31,11 +31,11 @@ function ActionsButton({ item, actions, variant }) {
         aria-haspopup="dialog"
         onClick={() => setOpen(true)}
       >
-        <Icon name="more" size={24} strokeWidth={3.2} />
+        <Icon name="more" size={20} strokeWidth={3.2} />
       </button>
       {open && (
         <BottomSheet label={label} onClose={() => setOpen(false)}>
-          <Choices item={item} actions={actions} onChosen={() => setOpen(false)} />
+          {(leave) => <Choices item={item} actions={actions} onChosen={leave} />}
         </BottomSheet>
       )}
     </>

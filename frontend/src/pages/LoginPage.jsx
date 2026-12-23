@@ -18,6 +18,14 @@ const MODES = [
   { value: 'signup', label: 'Create account' },
 ];
 
+/** What signing in is for. The address says what the visitor wanted to do (see loginPath). */
+const REASONS = {
+  rate: 'rate titles and get picks made for you',
+  save: 'save titles for later',
+  place: 'keep your place in a show',
+  page: 'open that page',
+};
+
 function validate(mode, form) {
   const errors = {};
   const name = form.name.trim();
@@ -44,9 +52,13 @@ export function LoginPage() {
 
   useEffect(() => auth.prepareGoogle(), [auth]);
 
-  // Once signed in, leave: new accounts go to "pick movies you like", others back to where they were.
+  const signup = mode === 'signup';
+  const reason = params.get('for');
+  const cameForTitle = ['rate', 'save', 'place'].includes(reason);
+
+  // Once signed in, leave: back to where they were. New accounts go to "pick movies you like", unless they came for a title.
   if (ready && user) {
-    return <Navigate to={mode === 'signup' ? '/start' : safeNextPath(params.get('next'))} replace />;
+    return <Navigate to={signup && !cameForTitle ? '/start' : safeNextPath(params.get('next'))} replace />;
   }
 
   const setField = (field) => (event) => {
@@ -108,8 +120,6 @@ export function LoginPage() {
     }
   };
 
-  const signup = mode === 'signup';
-
   return (
     <div className={styles.wrap}>
       <div className={styles.glow} aria-hidden="true" />
@@ -117,7 +127,7 @@ export function LoginPage() {
         <Logo size={56} className={styles.logo} />
         <h1 className={styles.heading}>{signup ? 'Create your account' : 'Welcome back'}</h1>
         <p className={styles.sub}>
-          {signup ? 'Rate movies you love and get picks made for you.' : 'Sign in to see your picks.'}
+          {signup ? 'Create an account' : 'Sign in'} to {REASONS[reason] ?? (signup ? REASONS.rate : 'see your picks')}.
         </p>
 
         <div className={styles.segment}>

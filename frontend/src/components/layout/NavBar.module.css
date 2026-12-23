@@ -2,7 +2,8 @@
   position: sticky;
   top: 0;
   z-index: 50;
-  height: var(--nav-height);
+  height: calc(var(--nav-height) + env(safe-area-inset-top, 0px));
+  padding-top: env(safe-area-inset-top, 0px);
   border-bottom: 1px solid var(--glass-border);
   background: var(--glass-bg-strong);
   backdrop-filter: var(--glass-blur);
@@ -18,6 +19,7 @@
 .brand {
   display: flex;
   align-items: center;
+  min-height: 44px;
   gap: 10px;
   font-family: var(--font-display);
   font-size: 1.125rem;
@@ -68,6 +70,11 @@
 @media (max-width: 760px) {
   .inner {
     gap: 12px;
+  }
+
+  /* On the pages inside, the Back button takes the logo's place. */
+  button + .brand > :first-child {
+    display: none;
   }
 
   .links,

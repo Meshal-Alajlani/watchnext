@@ -99,7 +99,7 @@ function PickPage({ section, genre, offset }) {
 }
 
 function PickCard({ item }) {
-  const { myRating, onLike } = useItemActions(item);
+  const { myRating, onLike } = useItemActions(item, { quiet: true }); // the frame, the tick and the counter say it
   const liked = myRating === 'like';
 
   return (

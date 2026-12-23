@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { PERSONAL_KINDS } from '../../services/cache/queries.js';
+import { PERSONAL_KINDS, PROGRESS_KINDS } from '../../services/cache/queries.js';
 import { useAuth } from '../auth/AuthContext.js';
 import { useProfile } from '../profile/ProfileContext.js';
 import { useServices } from '../services/ServicesContext.js';
@@ -9,7 +9,7 @@ import { LibraryContext } from './LibraryContext.js';
 import { LibraryStore } from './LibraryStore.js';
 
 /**
- * Keeps the user's thumbs, watchlist choices and seasons in one place, so a movie shows the same state in every row and page.
+ * Keeps the user's thumbs, watchlist choices and places in shows together, so a movie shows the same state in every row and page.
  * It only connects the parts: LibraryStore remembers the choices, LibraryActions changes them.
  */
 export function LibraryProvider({ children }) {
@@ -21,13 +21,23 @@ export function LibraryProvider({ children }) {
 
   const library = useMemo(() => {
     const store = new LibraryStore(userId); // a new user starts with an empty one
-    const onSaved = () => {
+    const onSaved = (before, after) => {
+      if (isOneStepFurther(before, after)) {
+        cache.markOld(PROGRESS_KINDS);
+        return;
+      }
       cache.markOld(PERSONAL_KINDS);
       refreshProfile();
     };
-    const { setRating, setInWatchlist, setSeason } = new LibraryActions({ store, api, toast, onSaved });
-    return { store, setRating, setInWatchlist, setSeason };
+    const { setRating, setInWatchlist, setPlace } = new LibraryActions({ store, api, toast, onSaved });
+    return { store, setRating, setInWatchlist, setPlace };
   }, [api, cache, refreshProfile, toast, userId]);
 
   return <LibraryContext value={library}>{children}</LibraryContext>;
+}
+
+/** Another episode of a show that was started before. The picks and the user's numbers stay the same, so nothing else is asked again. */
+function isOneStepFurther(before, after) {
+  const samePicks = before.myRating === after.myRating && before.inWatchlist === after.inWatchlist;
+  return samePicks && before.mySeason !== null && after.mySeason !== null;
 }
