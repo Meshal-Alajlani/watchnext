@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 // Builds the rows of one section's page for one user. It doesn't know which rows there are: the section's
 // rules say that. What it takes care of, for every section: each movie appears in one row only, movies the
-// user already rated or saved never appear, and Hide 18+ is respected.
+// user already knows never appear, and Hide 18+ is respected.
 final class HomeFeed
 {
     public const TOP_CARD = 5;                 // how many of the 'picked' row the page shows in its big top card
@@ -19,16 +19,9 @@ final class HomeFeed
     {
         $taste = Taste::of($this->db, (int) $user['id'], $section);
         $plan = array_merge(...array_map(static fn(RowRule $rule): array => $rule->rows($taste), $section->rules));
-        $rows = $this->fill($plan, $taste->rated + $this->saved((int) $user['id']), (bool) $user['hide_mature']);
+        $known = (new KnownTitles($this->db))->of((int) $user['id']);
+        $rows = $this->fill($plan, $known, (bool) $user['hide_mature']);
         return ['likes' => $taste->count(), 'rows' => $this->present(self::ordered($rows, $section->display), $taste)];
-    }
-
-    /** What is on the user's watchlist. @return array<string, true>  ids, as keys */
-    private function saved(int $userId): array
-    {
-        $saved = $this->db->prepare('SELECT item_id FROM watchlist WHERE user_id = ?');
-        $saved->execute([$userId]);
-        return array_fill_keys($saved->fetchAll(PDO::FETCH_COLUMN), true);
     }
 
     /**

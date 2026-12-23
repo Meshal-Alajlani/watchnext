@@ -112,6 +112,7 @@
 - `items`: IMDb id, kind (movie or tv), title, year, genres, director, series, popularity, plus cached metadata (age_rating, poster_url, plot, runtime, imdb_rating, actors, full JSON, fetched time).
 - `ratings`: user, item, liked (1 or 0), rated_at.
 - `watchlist`: user, item, added_at.
+- `season_progress`: user, item, the season they are on, updated_at. Somebody who has seen everything is on the season after the last one. So a new season puts the show back in "Continue watching", and nothing has to be updated for it.
 - `item_neighbors`: item, neighbour, method (ease, new_films, next_in_series, same_director, anime_ease, anime_series, new_anime, new_anime_series, tv_similar), score.
 - `shows`: one row per TV show: genres and number of IMDb votes.
 - `anime_airing`: which TVmaze show an anime series or TV show is, whether it has ended, its next episode, and when we last read it.
@@ -128,7 +129,8 @@ Sign-in required (Firebase ID token in `Authorization: Bearer`, verified in PHP 
 - `GET /me`, `PATCH /me` (`hideMature`, `displayName`), `DELETE /me`.
 - `GET /me/recommendations?section=` returns the rows of the home page (`movies`, the default), the TV page (`tv`) or the anime page (`anime`).
 - `GET /me/picks?section=&offset=&limit=` returns all of the model's picks, best match first ("See all picks").
-- `GET /me/upcoming` returns what's next for the liked and saved titles, soonest first.
+- `GET /me/upcoming` returns what's next for the liked, saved and started titles, soonest first.
+- `GET /me/watching` returns the started shows and anime with something left to watch. `PUT /me/progress/{id}` and `DELETE /me/progress/{id}` change the season.
 - `GET /me/ratings`, `PUT /me/ratings/{id}` with `{"liked": true|false}`, `DELETE /me/ratings/{id}`.
 - `GET /me/watchlist`, `PUT /me/watchlist/{id}`, `DELETE /me/watchlist/{id}`. Each saved title says its section and IMDb rating. The list comes in one answer (up to 5,000 titles, about 200 KB), so the tabs and the sorting work without asking again.
 
@@ -144,6 +146,7 @@ Stories: OMDb gives IMDb's own short story. It cuts the longer ones in the middl
 - Decorator (recommendations): `FilteredRecommender` wraps any `Recommender` and keeps one kind of title, such as anime films or short series.
 - Observer (frontend): `LibraryStore` holds likes and the watchlist, and each card listens to its own title only. A like redraws one card and not the page. `LibraryActions` makes the changes: screen first, then the server, back again if it fails, and Undo.
 - One job per class (watchlist): `Watchlist` reads and writes the table, `TitleSections` decides which section a title belongs to, `domain/watchlist.js` has the tabs and the sorting, and `GrowingGrid` draws a long list in parts.
+- One job per class (where you stopped): `SeasonProgress` reads and writes the table, `ContinueWatching` decides what is unfinished, `KnownTitles` says what isn't a suggestion anymore, `domain/progress.js` has the choices and the texts, and `SeasonPicker` draws them. "Continue watching" has its own request, so it can be up to date after going back while the rest of the page stays as it was.
 - One job per file (Pick for tonight): `domain/tonight.js` has the rules (what can come up, how often, in what order) as pure functions, `hooks/useTonight.js` gets the titles and remembers which ones were shown, `TonightPage` has the choices and `TonightCard` shows one title. The server has nothing for it: it uses the watchlist, the picks and the title details that were already there.
 - Strategy (Coming up): each `UpcomingSource` knows one kind of date: `SeasonDates` for shows and anime, `MovieDates` for movies. `UpcomingList` puts them in one list without knowing which ones there are, and `FollowedTitles` says which titles count. Another kind of date is one new class, added in `public/index.php`. On the website, `domain/upcoming.js` has the grouping and the texts, `domain/dates.js` reads the days (`domain/seasons.js` uses it too), and `UpcomingPage` and `UpcomingCard` draw them.
 - Factory: `Sections` builds the movie, the TV and the anime section. A new section is one new method there and one entry in `domain/sections.js`.

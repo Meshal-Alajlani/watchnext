@@ -39,12 +39,12 @@ foreach (array_chunk($ids, 20) as $batch) {
 $left = (int) $db->query('SELECT COUNT(*) FROM items WHERE details_fetched_at IS NULL')->fetchColumn();
 echo "\nTitles still without details: $left" . ($left === 0 ? " - everything is cached.\n" : "\n");
 
-/** Everything on everybody's movie, TV and anime pages, and on their watchlists. @return list<string> ids */
+/** Everything on everybody's movie, TV and anime pages, on their watchlists and in "Continue watching". @return list<string> ids */
 function onPeoplesPages(PDO $db, CachedCatalog $catalog, array $config): array
 {
     $sections = new Sections($db, $config['similar_methods'] ?? ['ease'], (float) ($config['recent_decay'] ?? 0.9));
     $feed = new HomeFeed($db, $catalog);
-    $ids = $db->query('SELECT DISTINCT item_id FROM watchlist')->fetchAll(PDO::FETCH_COLUMN);
+    $ids = $db->query('SELECT item_id FROM watchlist UNION SELECT item_id FROM season_progress')->fetchAll(PDO::FETCH_COLUMN);
     foreach ($db->query('SELECT * FROM users')->fetchAll() as $user) {
         foreach ($sections->all() as $section) {
             foreach ($feed->build($user, $section)['rows'] as $row) {

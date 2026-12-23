@@ -1,0 +1,67 @@
+/* As high and round as the buttons above it. */
+.picker {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  width: max-content;
+  max-width: 100%;
+  height: 44px;
+  margin-top: 10px;
+  padding: 0 14px 0 18px;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-pill);
+  background: var(--glass-bg);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+.picker:focus-within {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.value {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--color-text-secondary);
+}
+
+.chosen .value {
+  color: var(--color-accent-text);
+}
+
+.select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  font-size: 16px; /* iPhones zoom the page in for anything smaller */
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .picker:hover {
+    background: var(--glass-bg-hover);
+  }
+}
+
+@media (max-width: 760px) {
+  .picker {
+    width: auto;
+    height: 48px;
+    margin-top: 8px;
+    border-radius: var(--radius-md);
+  }
+}
+
+/* The smallest phones: still one line. */
+@media (max-width: 340px) {
+  .picker {
+    font-size: var(--text-xs);
+  }
+}

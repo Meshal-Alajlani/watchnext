@@ -56,7 +56,7 @@ final class ShowCatalog
         return $this->count() - $before;
     }
 
-    /** Takes the whole section out again. Titles somebody rated or saved stay. @return int  how many titles were deleted */
+    /** Takes the whole section out again. Titles somebody rated, saved or started stay. @return int  how many titles were deleted */
     public function remove(): int
     {
         $this->db->beginTransaction();
@@ -68,6 +68,7 @@ final class ShowCatalog
              WHERE i.in_model = 0
                AND NOT EXISTS (SELECT 1 FROM ratings r WHERE r.item_id = i.id)
                AND NOT EXISTS (SELECT 1 FROM watchlist w WHERE w.item_id = i.id)
+               AND NOT EXISTS (SELECT 1 FROM season_progress p WHERE p.item_id = i.id)
                AND NOT EXISTS (SELECT 1 FROM item_neighbors n WHERE n.item_id = i.id AND n.method = 'new_films')"
         );
         $this->db->exec('DELETE FROM shows');

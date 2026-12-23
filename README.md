@@ -106,6 +106,7 @@ Each part below lists the code that does it. Paths are inside `frontend/src` unl
 | A watchlist with tabs for movies, TV and anime, sorted by last added or highest rated | `domain/watchlist.js`, `pages/WatchlistPage.jsx`, `backend/lib/Library/Watchlist.php` |
 | "Pick for tonight": one title at a time from the watchlist and the picks, for when you can't decide | `domain/tonight.js`, `hooks/useTonight.js`, `pages/tonight/` |
 | "Coming up": the dates of new seasons, episodes and movies you liked or saved, soonest first | `backend/lib/Upcoming/`, `domain/upcoming.js`, `pages/upcoming/` |
+| "Where you stopped": choose the season you're on, and "Continue watching" keeps the shows you haven't finished. A new season brings a finished one back | `backend/lib/Library/SeasonProgress.php`, `backend/lib/Library/ContinueWatching.php`, `domain/progress.js`, `pages/movie/SeasonPicker.jsx` |
 | Liking a movie redraws its own card and not the whole page | `context/library/LibraryStore.js` |
 
 ## Run it on your computer

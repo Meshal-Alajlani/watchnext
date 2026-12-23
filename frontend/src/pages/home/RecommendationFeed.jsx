@@ -9,6 +9,7 @@ import { queries } from '../../services/cache/queries.js';
 import styles from './Home.module.css';
 import { HomeHero } from './HomeHero.jsx';
 import { StartCard } from './StartCard.jsx';
+import { useWatching } from './useWatching.js';
 
 const HERO_PICKS = 5; // how many top picks the hero card cycles through
 
@@ -16,6 +17,7 @@ const HERO_PICKS = 5; // how many top picks the hero card cycles through
 export function RecommendationFeed({ section }) {
   const { profile } = useProfile();
   const feed = useApiQuery(queries.feed(section.key));
+  const watching = useWatching(section);
   const withoutKnown = useWithoutKnown();
   const likes = likesIn(section, profile);
   // Movies rated or saved on this page leave the rows (and the top picks) right away. New seasons are about
@@ -42,6 +44,7 @@ export function RecommendationFeed({ section }) {
       {feed.data && (
         <>
           {picks.length > 0 && <HomeHero items={picks} moreTo={section.paths.picks} />}
+          <MovieRow title="Continue watching" items={watching} note="watching" />
           {rows.map((row) => (
             <MovieRow
               key={row.key}

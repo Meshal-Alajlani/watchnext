@@ -4,6 +4,8 @@ declare(strict_types=1);
 // Shared by all controllers: database, catalog, current user, and turning item rows into movie cards.
 abstract class Controller
 {
+    private const NO_STATE = ['myRating' => null, 'inWatchlist' => false, 'mySeason' => null];
+
     public function __construct(
         protected PDO $db,
         protected CachedCatalog $catalog,
@@ -11,7 +13,7 @@ abstract class Controller
     ) {
     }
 
-    // Movie cards in the same order as $rows, each with the signed-in user's thumbs and watchlist state,
+    // Movie cards in the same order as $rows, each with the signed-in user's own state (see userState),
     // and for series their seasons.
     protected function cards(array $rows): array
     {
@@ -20,7 +22,7 @@ abstract class Controller
         $seasons = (new SeasonGuide($this->db))->of(array_column($series, 'id'));
         $cards = [];
         foreach ($rows as $row) {
-            $cards[] = ItemPresenter::summary($row) + ($state[$row['id']] ?? ['myRating' => null, 'inWatchlist' => false])
+            $cards[] = ItemPresenter::summary($row) + ($state[$row['id']] ?? self::NO_STATE)
                 + ['seasons' => $seasons[$row['id']] ?? null];
         }
         return $cards;
@@ -39,18 +41,11 @@ abstract class Controller
             : $this->catalog->cards($ids);
     }
 
-    /** Movies the signed-in user already rated or saved to the watchlist, as id => true. Empty when signed out. */
+    /** Titles the signed-in user already rated, saved or started, as id => true. Empty when signed out. */
     protected function knownIds(): array
     {
         $user = $this->auth->user();
-        if ($user === null) {
-            return [];
-        }
-        $stmt = $this->db->prepare(
-            'SELECT item_id FROM ratings WHERE user_id = ? UNION SELECT item_id FROM watchlist WHERE user_id = ?'
-        );
-        $stmt->execute([$user['id'], $user['id']]);
-        return array_fill_keys($stmt->fetchAll(PDO::FETCH_COLUMN), true);
+        return $user === null ? [] : (new KnownTitles($this->db))->of((int) $user['id']);
     }
 
     protected function requireValidId(string $id): void
@@ -60,7 +55,7 @@ abstract class Controller
         }
     }
 
-    /** @return array<string, array{myRating: ?string, inWatchlist: bool}> */
+    /** The user's thumb, watchlist choice and season for each title. @return array<string, array{myRating: ?string, inWatchlist: bool, mySeason: ?int}> */
     protected function userState(array $ids): array
     {
         $user = $this->auth->user();
@@ -68,10 +63,7 @@ abstract class Controller
             return [];
         }
         $in = implode(',', array_fill(0, count($ids), '?'));
-        $state = [];
-        foreach ($ids as $id) {
-            $state[$id] = ['myRating' => null, 'inWatchlist' => false];
-        }
+        $state = array_fill_keys($ids, self::NO_STATE);
         $ratings = $this->db->prepare("SELECT item_id, liked FROM ratings WHERE user_id = ? AND item_id IN ($in)");
         $ratings->execute([$user['id'], ...$ids]);
         foreach ($ratings as $r) {
@@ -81,6 +73,9 @@ abstract class Controller
         $watchlist->execute([$user['id'], ...$ids]);
         foreach ($watchlist->fetchAll(PDO::FETCH_COLUMN) as $id) {
             $state[$id]['inWatchlist'] = true;
+        }
+        foreach (array_intersect_key((new SeasonProgress($this->db))->of((int) $user['id']), $state) as $id => $season) {
+            $state[$id]['mySeason'] = $season;
         }
         return $state;
     }

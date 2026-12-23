@@ -60,7 +60,7 @@ final class ItemsController extends Controller
     private function related(string $id): array
     {
         $links = new TitleLinks($this->db, $id);
-        // Recommendations skip titles the user already rated or saved to the watchlist.
+        // Recommendations skip titles the user already rated, saved or started.
         // The series rows keep them, because they show the order of the series rather than suggestions.
         // Shows and anime that most people found weak aren't suggested either.
         $known = $this->knownIds();

@@ -135,6 +135,8 @@ The live API already serves the website. Do this only to run everything on your 
 
 **Seasons.** Cards of series show how many seasons are out. **New seasons of shows you like** (and the same row for anime) lists the shows you liked that have a season coming, running now, or out in the last 12 months, with the date.
 
+**Where you stopped.** On the page of a show or an anime, choose the season you're on. It then appears in **Continue watching**: all of them on the home page, and each kind on its own page. Choose "Seen everything" and it leaves the row until a new season is out. "Not watching" or "Not for me" takes it out too. Started shows aren't suggested anymore, and "Coming up" follows them. Endless shows that only count years, like One Piece, have no seasons to choose from.
+
 **Movie page.** Poster, rating and runtime, the three buttons, the story, genres, and links to IMDb and its Parents Guide. For shows, when the next season or episode comes. "Similar to Heat and Collateral, which you liked" appears when titles you liked are among the closest to this one. Right under it are the details: director, writers, cast, language and awards. On a phone the story shows three lines until you tap "more", and the details are one short list instead of cards. Below: earlier and next films in the series, more from the director, and "More like this" from the model.
 
 **Like, Not for me, Watchlist.** Each button shows a confirmation message and updates everywhere at once. Rated and saved movies are never suggested again. Undo by pressing the same button again. Rating a saved title also takes it off your watchlist. For six seconds the message has an Undo button that brings the title back to its old place.
@@ -145,7 +147,7 @@ The live API already serves the website. Do this only to run everything on your 
 
 **Pick for tonight.** Can't decide? It shows one title at a time with its length, rating, story and the reason it came up. Choose anything, movies, TV or anime, and tap "Another one" until something fits. About two in three titles come from your watchlist and the rest from your picks; higher ratings and closer matches come up more often. Nothing repeats until you've seen them all, and titles that you rated or that aren't out yet stay out.
 
-**Coming up.** What's next for the titles you liked or saved, soonest first: new seasons, the next episode of a season that's running, and movies that aren't out yet. What was announced without a date comes last. Season dates come from TVmaze every day; movie dates come from OMDb and are asked again every week, because they move.
+**Coming up.** What's next for the titles you liked, saved or started, soonest first: new seasons, the next episode of a season that's running, and movies that aren't out yet. What was announced without a date comes last. Season dates come from TVmaze every day; movie dates come from OMDb and are asked again every week, because they move.
 
 **Ratings.** Everything you liked or rejected, newest first.
 
@@ -163,7 +165,9 @@ Base URL: `https://watchnext.alwaysdata.net`. Answers are JSON. Errors look like
 | `GET /me` · `PATCH /me` · `DELETE /me` | Profile (`displayName`, `hideMature`, counts); update; delete account data |
 | `GET /me/recommendations?section=` | The rows of the home page, the TV page or the anime page |
 | `GET /me/picks?section=&offset=&limit=` | All model picks, best match first |
-| `GET /me/upcoming` | What's next for your liked and saved titles, soonest first |
+| `GET /me/upcoming` | What's next for your liked, saved and started titles, soonest first |
+| `GET /me/watching` | Shows and anime you started and haven't finished, last changed first |
+| `PUT /me/progress/{id}` · `DELETE /me/progress/{id}` | The season you're on (`{"season": 3}`); not watching it anymore |
 | `GET /me/ratings?liked=1` · `PUT /me/ratings/{id}` · `DELETE /me/ratings/{id}` | Ratings; like (`{"liked": true}`) or dislike; clear |
 | `GET /me/watchlist` · `PUT /me/watchlist/{id}` · `DELETE /me/watchlist/{id}` | Watchlist, last added first; add; remove. Removing answers when it had been added (`addedAt`). Send that back with `PUT` to put the title in its old place |
 
@@ -171,7 +175,7 @@ Base URL: `https://watchnext.alwaysdata.net`. Answers are JSON. Errors look like
 
 Series also have `seasons`: how many are out (`count`), `episodes`, the `latest` one and the `next` one with its date.
 
-Each movie card has: `id`, `title`, `year`, `poster`, `ageRating`, `mature`, `myRating` (`like`, `dislike` or `null`), `inWatchlist`, and `because` on recommendations. Cards of the watchlist also have `section` and `imdbRating`. Cards of `/me/upcoming` have `coming`: `what` (`season`, `episode` or `movie`), `date` (`null` when it was only announced) and `season`.
+Each movie card has: `id`, `title`, `year`, `poster`, `ageRating`, `mature`, `myRating` (`like`, `dislike` or `null`), `inWatchlist`, `mySeason` (the season you're on; one more than the last one that is out means seen everything; `null` when you aren't watching it), and `because` on recommendations. Cards of the watchlist also have `section` and `imdbRating`, and those of `/me/watching` have `section`. Cards of `/me/upcoming` have `coming`: `what` (`season`, `episode` or `movie`), `date` (`null` when it was only announced) and `season`.
 
 ## 7. Architecture
 

@@ -78,4 +78,17 @@ export class RestMovieApi {
     const data = await this.#http.delete(`me/watchlist/${encodeURIComponent(id)}`);
     return data.addedAt;
   }
+
+  async watching({ signal } = {}) {
+    const data = await this.#http.get('me/watching', { signal });
+    return data.results;
+  }
+
+  async setSeason(id, season) {
+    await this.#http.put(`me/progress/${encodeURIComponent(id)}`, { season });
+  }
+
+  async clearSeason(id) {
+    await this.#http.delete(`me/progress/${encodeURIComponent(id)}`);
+  }
 }

@@ -13,6 +13,7 @@
  * @property {boolean} mature        True for R, NC-17, X and TV-MA.
  * @property {'like'|'dislike'|null} myRating
  * @property {boolean} inWatchlist
+ * @property {number|null} mySeason  The season the user is on (see domain/progress.js). Null: not watching.
  * @property {Seasons|null} seasons  Only for series.
  * @property {{id: string, title: string}|null} [because]  The liked movie that led to this pick.
  *
@@ -81,5 +82,9 @@
  * @property {(id: string, place?: {addedAt?: string|null}) => Promise<void>} addToWatchlist  addedAt, from
  *   removeFromWatchlist, puts a title back in its old place.
  * @property {(id: string) => Promise<string|null>} removeFromWatchlist  Answers when it had been added.
+ * @property {(options?: RequestOptions) => Promise<(MovieSummary & {section: SectionKey})[]>} watching  Shows and
+ *   anime the user started and hasn't finished, last changed first.
+ * @property {(id: string, season: number) => Promise<void>} setSeason  The season the user is on.
+ * @property {(id: string) => Promise<void>} clearSeason  They aren't watching it.
  */
 export {};

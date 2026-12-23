@@ -18,7 +18,7 @@ export function createServices() {
   const http = new HttpClient(config.apiUrl, (forceRefresh) => auth.getToken(forceRefresh));
   const api = new RestMovieApi(http);
   const device = new DeviceMemory(storage('localStorage'));
-  const cache = new QueryCache(device, ['feed']);
+  const cache = new QueryCache(device, ['feed', 'watching']);
   emptyForTheNextUser(auth, cache, device);
   return Object.freeze({ auth, api, cache, device, memory: createMemory() });
 }

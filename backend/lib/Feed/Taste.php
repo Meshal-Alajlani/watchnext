@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-// What a user rated, seen from one section: their likes there, and everything they already rated.
+// What a user likes, seen from one section.
 // Likes from another section can help out (liked movies on the TV page). They come after the section's own, and
 // an older like counts less, so they fill the page at first and fade as the user likes more shows.
 final readonly class Taste
@@ -11,26 +11,23 @@ final readonly class Taste
 
     /**
      * @param array<string, array{title: string, director: ?string}> $liked  the section's own first, newest first
-     * @param array<string, true> $rated  every rated id, from all sections
      */
-    private function __construct(public array $liked, public array $rated)
+    private function __construct(public array $liked)
     {
     }
 
     public static function of(PDO $db, int $userId, Section $section): self
     {
         $history = $db->prepare(
-            "SELECT r.item_id, r.liked AND ($section->countsWhen) AS counts, r.liked AND ($section->helpsWhen) AS helps, i.director,
+            "SELECT r.item_id, ($section->countsWhen) AS counts, ($section->helpsWhen) AS helps, i.director,
                     COALESCE(JSON_VALUE(i.omdb_json, '$.Title'), i.title) AS title
              FROM ratings r JOIN items i ON i.id = r.item_id
-             WHERE r.user_id = ? ORDER BY r.rated_at DESC, r.item_id"
+             WHERE r.user_id = ? AND r.liked = 1 ORDER BY r.rated_at DESC, r.item_id"
         );
         $history->execute([$userId]);
         $own = [];
         $helping = [];
-        $rated = [];
         foreach ($history as $row) {
-            $rated[$row['item_id']] = true;
             $title = ['title' => $row['title'], 'director' => $row['director']];
             if ((int) $row['counts'] === 1) {
                 $own[$row['item_id']] = $title;
@@ -38,7 +35,7 @@ final readonly class Taste
                 $helping[$row['item_id']] = $title;
             }
         }
-        return new self($own + $helping, $rated);
+        return new self($own + $helping);
     }
 
     public function count(): int

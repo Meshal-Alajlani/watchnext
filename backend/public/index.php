@@ -19,12 +19,13 @@ try {
     $items = new ItemsController($db, $catalog, $auth, $sections);
     $me = new UserController($db, $catalog, $auth, $sections);
     $dates = new UpcomingList([new SeasonDates(new SeasonGuide($db)), new MovieDates($db)]);
+    $progress = new ProgressController($db, $catalog, $auth, new SeasonProgress($db), new SeasonGuide($db));
     $upcoming = new UpcomingController($db, $catalog, $auth, new FollowedTitles($db), $dates);
 
     $router = new Router();
     $router->add('GET', '/', fn() => ['name' => 'WatchNext API', 'status' => 'ok']);
 
-    // Anyone can use these. When signed in, each movie also shows your thumbs and watchlist state.
+    // Anyone can use these. When signed in, each title also shows your thumbs, watchlist state and season.
     // Routes marked (section) also take ?section=tv or ?section=anime; without it they answer about movies.
     $router->add('GET', '/search', fn() => $items->search());                  // ?q=inception
     $router->add('GET', '/popular', fn() => $items->popular());                // ?genre=Comedy&limit=20&offset=0 (section)
@@ -43,6 +44,9 @@ try {
     $router->add('GET', '/me/watchlist', fn() => $me->watchlist());
     $router->add('PUT', '/me/watchlist/{id}', fn(string $id) => $me->addToWatchlist($id));
     $router->add('DELETE', '/me/watchlist/{id}', fn(string $id) => $me->removeFromWatchlist($id));
+    $router->add('GET', '/me/watching', fn() => $progress->watching());
+    $router->add('PUT', '/me/progress/{id}', fn(string $id) => $progress->set($id)); // {"season": 3}: the season you're on
+    $router->add('DELETE', '/me/progress/{id}', fn(string $id) => $progress->clear($id));
 
     Http::json($router->dispatch($_SERVER['REQUEST_METHOD'] ?? 'GET', Router::path()));
 } catch (ApiError $e) {

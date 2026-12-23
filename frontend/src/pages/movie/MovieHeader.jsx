@@ -11,6 +11,7 @@ import { seasonCount, seasonCountdown, seasonNews } from '../../domain/seasons.j
 import { mainSeriesName } from '../../domain/series.js';
 import { usePlaceState } from '../../hooks/usePlaceState.js';
 import styles from './Movie.module.css';
+import { SeasonPicker } from './SeasonPicker.jsx';
 
 /** The top of a title's page: what it is, the buttons, the story, and why it could be something for you. */
 export function MovieHeader({ item, similarLikes }) {
@@ -29,6 +30,7 @@ export function MovieHeader({ item, similarLikes }) {
         <Heading item={item} />
         <div className={styles.body}>
           <RateButtons {...actions} title={item.title} variant="bar" />
+          <SeasonPicker item={item} />
           {item.plot && (
             <FoldedText text={item.plot} open={storyOpen} onOpen={() => setStoryOpen(true)} className={styles.plot} />
           )}

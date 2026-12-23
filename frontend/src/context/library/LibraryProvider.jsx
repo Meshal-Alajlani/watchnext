@@ -9,7 +9,7 @@ import { LibraryContext } from './LibraryContext.js';
 import { LibraryStore } from './LibraryStore.js';
 
 /**
- * Keeps the user's thumbs and watchlist choices in one place, so a movie shows the same state in every row and page.
+ * Keeps the user's thumbs, watchlist choices and seasons in one place, so a movie shows the same state in every row and page.
  * It only connects the parts: LibraryStore remembers the choices, LibraryActions changes them.
  */
 export function LibraryProvider({ children }) {
@@ -25,8 +25,8 @@ export function LibraryProvider({ children }) {
       cache.markOld(PERSONAL_KINDS);
       refreshProfile();
     };
-    const { setRating, setInWatchlist } = new LibraryActions({ store, api, toast, onSaved });
-    return { store, setRating, setInWatchlist };
+    const { setRating, setInWatchlist, setSeason } = new LibraryActions({ store, api, toast, onSaved });
+    return { store, setRating, setInWatchlist, setSeason };
   }, [api, cache, refreshProfile, toast, userId]);
 
   return <LibraryContext value={library}>{children}</LibraryContext>;

@@ -1,10 +1,10 @@
 /**
- * What the user rated or saved since the lists on screen were loaded. Observer pattern: components subscribe and
+ * What the user rated, saved or started since the lists on screen were loaded. Observer pattern: components subscribe and
  * read only what they need, so liking one movie redraws its own card and not the hundred others on the page.
  * One store belongs to one user (see LibraryProvider).
  */
 export class LibraryStore {
-  #changes = new Map(); // item id => { myRating?, inWatchlist? }
+  #changes = new Map(); // item id => { myRating?, inWatchlist?, mySeason? }
   #listeners = new Set();
   #version = 0;
 
@@ -39,5 +39,6 @@ export function withChange(item, change) {
   return {
     myRating: change && 'myRating' in change ? change.myRating : (item.myRating ?? null),
     inWatchlist: change && 'inWatchlist' in change ? change.inWatchlist : Boolean(item.inWatchlist),
+    mySeason: change && 'mySeason' in change ? change.mySeason : (item.mySeason ?? null),
   };
 }

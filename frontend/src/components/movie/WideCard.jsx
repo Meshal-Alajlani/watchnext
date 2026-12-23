@@ -1,7 +1,9 @@
 import { memo } from 'react';
 import { Link } from 'react-router';
 import { useItemActions } from '../../context/library/useItemActions.js';
+import { useMySeason } from '../../context/library/useMySeason.js';
 import { summaryLine } from '../../domain/format.js';
+import { isWatching, whereIStopped } from '../../domain/progress.js';
 import { seasonCountdown, seasonNews } from '../../domain/seasons.js';
 import { CardActions } from './CardActions.jsx';
 import { Poster } from './Poster.jsx';
@@ -9,11 +11,10 @@ import styles from './WideCard.module.css';
 
 /**
  * A poster with its text beside it, for rows too short to fill the page with posters. Takes MovieCard's props,
- * and note 'season': what is new in this show.
+ * and note 'season': what is new in this show, or 'watching': where the user stopped.
  */
 export const WideCard = memo(function WideCard({ item, note = null }) {
   const actions = useItemActions(item);
-  const countdown = note === 'season' ? seasonCountdown(item.seasons) : null;
 
   return (
     <article className={styles.card}>
@@ -30,12 +31,8 @@ export const WideCard = memo(function WideCard({ item, note = null }) {
           {summaryLine(item)}
           {item.mature && <span className={styles.mature}> · 18+</span>}
         </p>
-        {note === 'season' && (
-          <p className={styles.news}>
-            {seasonNews(item.seasons)}
-            {countdown && <span className={styles.countdown}>{countdown}</span>}
-          </p>
-        )}
+        {note === 'season' && <News seasons={item.seasons} />}
+        {note === 'watching' && <WhereIStopped item={item} />}
         {note === 'because' && item.because && <p className={styles.because}>Because you liked {item.because.title}</p>}
         <div className={styles.actions}>
           <CardActions item={item} actions={actions} variant="compact" />
@@ -44,3 +41,18 @@ export const WideCard = memo(function WideCard({ item, note = null }) {
     </article>
   );
 });
+
+function News({ seasons }) {
+  const countdown = seasonCountdown(seasons);
+  return (
+    <p className={styles.news}>
+      {seasonNews(seasons)}
+      {countdown && <span className={styles.countdown}>{countdown}</span>}
+    </p>
+  );
+}
+
+function WhereIStopped({ item }) {
+  const { mySeason } = useMySeason(item);
+  return isWatching(item.seasons, mySeason) && <p className={styles.news}>{whereIStopped(item.seasons, mySeason)}</p>;
+}

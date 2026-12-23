@@ -69,7 +69,7 @@ final class UserController extends Controller
     }
 
     // GET /me/picks?section=tv&offset=0&limit=24  -> all of the model's picks for you, best match first ("See all picks")
-    // Skips movies already rated or in the watchlist, and 18+ movies when Hide 18+ is on.
+    // Skips titles already rated, saved or started, and 18+ ones when Hide 18+ is on.
     public function picks(): array
     {
         $user = $this->auth->requireUser();

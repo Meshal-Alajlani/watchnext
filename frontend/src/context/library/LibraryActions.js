@@ -1,7 +1,8 @@
+import { progressMessage } from '../../domain/progress.js';
 import { withChange } from './LibraryStore.js';
 
 /**
- * Rates and saves titles for the user. The screen changes at once and the server follows. If the server refuses, the
+ * Rates and saves titles for the user, and remembers where they stopped. The screen changes at once and the server follows. If the server refuses, the
  * screen goes back and a message says why. Whatever took a title off the watchlist can be undone.
  */
 export class LibraryActions {
@@ -23,10 +24,17 @@ export class LibraryActions {
     this.#onSaved = onSaved;
   }
 
-  /** rating: 'like', 'dislike', or null to take it away. A title that gets rated was watched, so it leaves the watchlist. */
+  /**
+   * rating: 'like', 'dislike', or null to take it away. A title that gets rated was watched, so it leaves the watchlist.
+   * Nobody goes on with a show that isn't for them, so a dislike also ends "Continue watching".
+   */
   setRating = (item, rating) => {
     const before = this.#stateOf(item);
-    const after = { myRating: rating, inWatchlist: before.inWatchlist && rating === null };
+    const after = {
+      myRating: rating,
+      inWatchlist: before.inWatchlist && rating === null,
+      mySeason: rating === 'dislike' ? null : before.mySeason,
+    };
     return this.#change(item, before, after, ratingMessage(item, rating, before.inWatchlist));
   };
 
@@ -34,6 +42,12 @@ export class LibraryActions {
     const before = this.#stateOf(item);
     const message = inWatchlist ? 'Added to your watchlist' : 'Removed from your watchlist';
     return this.#change(item, before, { ...before, inWatchlist }, message);
+  };
+
+  /** season: the one the user is on, or null when they aren't watching (see domain/progress.js) */
+  setSeason = (item, season) => {
+    const before = this.#stateOf(item);
+    return this.#change(item, before, { ...before, mySeason: season }, progressMessage(item.seasons, season));
   };
 
   #stateOf(item) {
@@ -71,6 +85,10 @@ export class LibraryActions {
         removed = await this.#sendWatchlist(id, after.inWatchlist, addedAt);
         saved = { ...saved, inWatchlist: after.inWatchlist };
       }
+      if (after.mySeason !== before.mySeason) {
+        await this.#sendSeason(id, after.mySeason);
+        saved = { ...saved, mySeason: after.mySeason };
+      }
       return { saved, removed, error: null };
     } catch (error) {
       return { saved, removed, error };
@@ -79,6 +97,10 @@ export class LibraryActions {
 
   #sendRating(id, rating) {
     return rating === null ? this.#api.clearRating(id) : this.#api.rate(id, rating === 'like');
+  }
+
+  #sendSeason(id, season) {
+    return season === null ? this.#api.clearSeason(id) : this.#api.setSeason(id, season);
   }
 
   /** @returns {Promise<string|null>} when the title had been added, if this took it off the list */

@@ -30,6 +30,7 @@ if (isset($options['remove'])) {
          WHERE i.in_model = 0
            AND NOT EXISTS (SELECT 1 FROM ratings r WHERE r.item_id = i.id)
            AND NOT EXISTS (SELECT 1 FROM watchlist w WHERE w.item_id = i.id)
+           AND NOT EXISTS (SELECT 1 FROM season_progress p WHERE p.item_id = i.id)
            AND NOT EXISTS (SELECT 1 FROM item_neighbors n WHERE n.item_id = i.id AND n.method = 'new_films')"
     );
     $db->exec('DELETE FROM anime_seasons');
