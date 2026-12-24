@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 // Builds the rows of one section's page for one user. It doesn't know which rows there are: the section's
 // rules say that. What it takes care of, for every section: each movie appears in one row only, movies the
-// user already knows never appear, and Hide 18+ is respected.
+// user already knows and hidden ones never appear, and Hide 18+ is respected.
 final class HomeFeed
 {
     public const TOP_CARD = 5;                 // how many of the 'picked' row the page shows in its big top card
@@ -19,8 +19,8 @@ final class HomeFeed
     {
         $taste = Taste::of($this->db, (int) $user['id'], $section);
         $plan = array_merge(...array_map(static fn(RowRule $rule): array => $rule->rows($taste), $section->rules));
-        $known = (new KnownTitles($this->db))->of((int) $user['id']);
-        $rows = $this->fill($plan, $known, (bool) $user['hide_mature']);
+        $exclude = (new KnownTitles($this->db))->of((int) $user['id']) + $this->catalog->hidden->ids();
+        $rows = $this->fill($plan, $exclude, (bool) $user['hide_mature']);
         return ['likes' => $taste->count(), 'rows' => $this->present(self::ordered($rows, $section->display), $taste)];
     }
 

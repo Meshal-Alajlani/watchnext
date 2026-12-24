@@ -2,6 +2,7 @@ import { memo } from 'react';
 import { Link } from 'react-router';
 import { useItemActions } from '../../context/library/useItemActions.js';
 import { summaryLine } from '../../domain/format.js';
+import { showLength } from '../../domain/seasons.js';
 import { useOpenTitle } from '../../hooks/useOpenTitle.js';
 import { Icon } from '../ui/Icon.jsx';
 import { Rating } from '../ui/Rating.jsx';
@@ -11,7 +12,7 @@ import { OpeningPoster } from './OpeningPoster.jsx';
 
 /**
  * A poster card with quick like, dislike and watchlist buttons.
- * note: 'because' adds why it was picked, 'rating' its IMDb rating, null nothing.
+ * note: 'because' adds why it was picked, 'length' how long the whole show takes, 'rating' its IMDb rating, null nothing.
  * memo: when a page redraws, cards that show the same item stay as they are.
  */
 export const MovieCard = memo(function MovieCard({ item, note = null }) {
@@ -55,6 +56,7 @@ export const MovieCard = memo(function MovieCard({ item, note = null }) {
           {note === 'rating' && <Rating value={item.imdbRating} className={styles.rating} />}
           {summaryLine(item)}
         </p>
+        {note === 'length' && <p className={styles.length}>{showLength(item.seasons)}</p>}
         {note === 'because' && item.because && (
           <p className={styles.because} title={`Because you liked ${item.because.title}`}>
             Because you liked {item.because.title}

@@ -56,7 +56,7 @@ final class Sections
     private function movies(): Section
     {
         $picks = $this->neighbors($this->movieMethods);
-        $catalog = 'SELECT id, popularity, genres FROM items WHERE in_model = 1';
+        $catalog = 'SELECT i.id, i.popularity, i.genres FROM items i WHERE i.in_model = 1 AND ' . HiddenTitles::SHOWN;
         $rules = [
             new PersonalRow('series', 'Continue the series', 'rule', $this->neighbors(['next_in_series']), minimum: 1, allLikes: true),
         ];
@@ -101,13 +101,14 @@ final class Sections
                     new NewSeasonRecommender(new SeasonGuide($this->db)), minimum: 1, allLikes: true, showBecause: false),
                 new PersonalRow('new', 'New shows for you', 'new', new NewReleaseRecommender($picks, $this->db)),
                 new PersonalRow('picked', 'Picked for you', 'model', $picks, needsFullTaste: true),
+                self::weekend($only(WeekendShows::withVotes(25_000))),
                 new TasteRows($links, $picks),
                 new PersonalRow('short', 'One season, complete', 'filter',
                     $only('t.ended AND (SELECT COUNT(*) FROM anime_seasons n WHERE n.item_id = i.id) = 1')),
                 new PersonalRow('gems', 'Hidden gems for you', 'filter', $only('i.imdb_rating >= 8.2 AND s.popularity < 50000')),
                 new PopularRow(new PopularityRecommender($this->db, $catalog), 'Popular with everyone', 'Popular shows'),
             ],
-            display: ['picked', 'seasons', 'new', 'taste', 'short', 'gems', 'popular'],
+            display: ['picked', 'seasons', 'new', 'weekend', 'taste', 'short', 'gems', 'popular'],
         );
     }
 
@@ -115,7 +116,7 @@ final class Sections
     {
         $picks = $this->wellRated($this->neighbors(self::ANIME_METHODS));
         $only = fn(string $condition): Recommender => new FilteredRecommender($picks, $this->db,
-            'items i JOIN anime a ON a.item_id = i.id', $condition);
+            'items i JOIN anime a ON a.item_id = i.id LEFT JOIN anime_airing t ON t.item_id = i.id', $condition);
         $catalog = self::wellRatedFrom('anime');
         return new Section(
             key: self::ANIME,
@@ -130,14 +131,20 @@ final class Sections
                     $this->wellRated($this->neighbors(self::STORY_METHODS)), minimum: 1, allLikes: true),
                 new PersonalRow('new', 'New anime for you', 'new', new NewReleaseRecommender($picks, $this->db)),
                 new PersonalRow('picked', 'Picked for you', 'model', $picks, needsFullTaste: true),
+                self::weekend($only(WeekendShows::withVotes(5_000))),   // even famous anime get few votes on IMDb
                 new BecauseRows($picks),
                 new PersonalRow('films', 'Anime films for you', 'filter', $only("a.format = 'MOVIE'")),
                 new PersonalRow('short', 'Short series for you', 'filter', $only("a.format <> 'MOVIE' AND a.episodes BETWEEN 2 AND 13")),
                 new PersonalRow('gems', 'Hidden gems for you', 'filter', $only('a.score >= 7.7 AND a.popularity_rank > 300')),
                 new PopularRow(new PopularityRecommender($this->db, $catalog), 'Popular with anime fans', 'Popular anime'),
             ],
-            display: ['picked', 'seasons', 'new', 'series', 'because', 'films', 'short', 'gems', 'popular'],
+            display: ['picked', 'seasons', 'new', 'weekend', 'series', 'because', 'films', 'short', 'gems', 'popular'],
         );
+    }
+
+    private static function weekend(Recommender $fitting): RowRule
+    {
+        return new PersonalRow('weekend', 'Finish it this weekend', 'weekend', $fitting, showBecause: false);
     }
 
     private function neighbors(array $methods): NeighborRecommender
@@ -150,9 +157,10 @@ final class Sections
         return new WellRatedRecommender($recommender, $this->weak);
     }
 
-    /** The catalog of a section: everything in its table, except the weak titles. */
+    /** The catalog of a section: everything in its table, except the weak and the hidden titles. */
     private static function wellRatedFrom(string $table): string
     {
-        return "SELECT c.item_id AS id, c.popularity, c.genres FROM $table c JOIN items i ON i.id = c.item_id WHERE " . WeakTitles::GOOD_ENOUGH;
+        return "SELECT c.item_id AS id, c.popularity, c.genres FROM $table c JOIN items i ON i.id = c.item_id WHERE " . WeakTitles::GOOD_ENOUGH
+            . ' AND ' . HiddenTitles::SHOWN;
     }
 }

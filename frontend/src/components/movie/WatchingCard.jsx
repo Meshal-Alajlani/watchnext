@@ -1,6 +1,7 @@
 import { memo } from 'react';
 import { useMyPlace } from '../../context/library/useMyPlace.js';
 import { placeLines, seasonProgress } from '../../domain/progress.js';
+import { NextBest } from '../progress/NextBest.jsx';
 import { NextEpisodeButton } from '../progress/NextEpisodeButton.jsx';
 import { PlacePicker } from '../progress/PlacePicker.jsx';
 import { Icon } from '../ui/Icon.jsx';
@@ -22,6 +23,7 @@ export const WatchingCard = memo(function WatchingCard({ item }) {
           <Icon name="chevronDown" size={15} strokeWidth={2.6} />
         </span>
       </PlacePicker>
+      <NextBest item={item} place={place} className={styles.best} />
       <div className={styles.goOn}>
         <ProgressLine value={seasonProgress(item.seasons, place)} />
         <NextEpisodeButton item={item} place={place} onChange={moveTo} className={styles.next} />

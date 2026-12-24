@@ -29,6 +29,10 @@
     color var(--duration-fast) var(--ease-out);
 }
 
+.chip:focus-visible {
+  outline-offset: 1px; /* the row would cut off a wider ring */
+}
+
 .chip::after {
   position: absolute;
   inset: calc(-1 * var(--reach)) -3px;
@@ -60,4 +64,14 @@
 .active:hover {
   background: var(--color-text);
   color: var(--color-on-primary);
+}
+
+/* With the high contrast colors of Windows, backgrounds are gone. The selected one keeps its own. */
+@media (forced-colors: active) {
+  .active,
+  .active:hover {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
 }

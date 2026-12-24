@@ -22,7 +22,7 @@ final readonly class Taste
             "SELECT r.item_id, ($section->countsWhen) AS counts, ($section->helpsWhen) AS helps, i.director,
                     COALESCE(JSON_VALUE(i.omdb_json, '$.Title'), i.title) AS title
              FROM ratings r JOIN items i ON i.id = r.item_id
-             WHERE r.user_id = ? AND r.liked = 1 ORDER BY r.rated_at DESC, r.item_id"
+             WHERE r.user_id = ? AND r.liked = 1 AND " . HiddenTitles::SHOWN . " ORDER BY r.rated_at DESC, r.item_id"
         );
         $history->execute([$userId]);
         $own = [];

@@ -11,6 +11,7 @@ import { StartCard } from './StartCard.jsx';
 import { useWatching } from './useWatching.js';
 
 const HERO_PICKS = 5; // how many top picks the hero card cycles through
+const NOTES = { season: 'season', weekend: 'length' }; // what the cards of a row say, by its source. The others: why it was picked
 
 /**
  * The signed-in user's page of one section: the shows they are in the middle of, the top picks and the rows.
@@ -55,7 +56,7 @@ export function RecommendationFeed({ section }) {
               title={row.title}
               items={row.items.filter((item) => !pickIds.has(item.id))}
               size={row === topRow ? row.size - HERO_PICKS : row.size}
-              note={row.source === 'season' ? 'season' : 'because'}
+              note={NOTES[row.source] ?? 'because'}
               moreTo={row.key === 'picked' ? section.paths.picks : null}
             />
           ))}

@@ -9,21 +9,23 @@ final class SeasonStore
     }
 
     /**
-     * Remembers which TVmaze show each of our series is, and borrows its poster, summary and episode length until OMDb gives us its own.
+     * Remembers which TVmaze show each of our series is and how long its episodes are, and borrows its poster, summary
+     * and episode length until OMDb gives us its own.
      * @param array<string, array> $matches  from AnimeShows or TvShows
      */
     public function link(array $matches): int
     {
         $link = $this->db->prepare(
-            'INSERT INTO anime_airing (item_id, tvmaze_id) VALUES (?, ?)
-             ON DUPLICATE KEY UPDATE read_at = IF(tvmaze_id = VALUES(tvmaze_id), read_at, 0), tvmaze_id = VALUES(tvmaze_id)'
+            'INSERT INTO anime_airing (item_id, tvmaze_id, episode_minutes) VALUES (?, ?, ?)
+             ON DUPLICATE KEY UPDATE read_at = IF(tvmaze_id = VALUES(tvmaze_id), read_at, 0), tvmaze_id = VALUES(tvmaze_id),
+                 episode_minutes = VALUES(episode_minutes)'
         );
         $borrow = $this->db->prepare(
             'UPDATE items SET poster_url = COALESCE(poster_url, ?), plot = COALESCE(plot, ?), runtime = COALESCE(runtime, ?) WHERE id = ?'
         );
         $this->db->beginTransaction();
         foreach ($matches as $id => $show) {
-            $link->execute([$id, $show['id']]);
+            $link->execute([$id, $show['id'], $show['minutes']]);
             $borrow->execute([$show['poster'], $show['plot'], $show['runtime'], $id]);
         }
         $this->db->commit();

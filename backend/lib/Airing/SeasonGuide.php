@@ -14,9 +14,9 @@ final class SeasonGuide
 
     /**
      * @param list<string> $ids
-     * @return array<string, array{count: ?int, episodes: int, perSeason: ?list<int>, latest: ?array, next: ?array}>  series TVmaze knows, by id.
+     * @return array<string, array{count: ?int, episodes: int, minutes: ?int, perSeason: ?list<int>, latest: ?array, next: ?array}>  series TVmaze knows, by id.
      *         count and perSeason are null for endless shows like One Piece, whose "seasons" are just the years.
-     *         perSeason is how many episodes are out in season 1, 2 and so on.
+     *         perSeason is how many episodes are out in season 1, 2 and so on, and minutes how long all of them take.
      *         latest and next are {season, name, date}; next has no date when it was only announced, and
      *         "continues" when a season that already started has more episodes coming.
      */
@@ -27,19 +27,22 @@ final class SeasonGuide
         }
         $in = implode(',', array_fill(0, count($ids), '?'));
         $rows = $this->db->prepare(
-            "SELECT s.item_id, s.number, s.name, s.starts_on, s.episodes, a.ended, a.next_episode_on, a.next_episode_season
-             FROM anime_seasons s JOIN anime_airing a ON a.item_id = s.item_id WHERE s.item_id IN ($in) ORDER BY s.item_id, s.number"
+            'SELECT s.item_id, s.number, s.name, s.starts_on, s.episodes, t.ended, t.next_episode_on, t.next_episode_season, '
+                . ShowLength::EPISODE . " AS minutes
+             FROM anime_seasons s JOIN anime_airing t ON t.item_id = s.item_id JOIN items i ON i.id = s.item_id
+             WHERE s.item_id IN ($in) ORDER BY s.item_id, s.number"
         );
         $rows->execute(array_values($ids));
         $today = date('Y-m-d');
         $guide = [];
         foreach ($rows as $row) {
             $show = &$guide[$row['item_id']];
-            $show ??= ['count' => 0, 'episodes' => 0, 'perSeason' => [], 'latest' => null, 'next' => null];
+            $show ??= ['count' => 0, 'episodes' => 0, 'minutes' => $row['minutes'] === null ? null : 0, 'perSeason' => [], 'latest' => null, 'next' => null];
             $season = ['season' => (int) $row['number'], 'name' => $row['name'], 'date' => $row['starts_on']];
             if ($row['starts_on'] !== null && $row['starts_on'] <= $today) {
                 $show['count']++;
                 $show['episodes'] += (int) $row['episodes'];
+                $show['minutes'] = $row['minutes'] === null ? null : $show['episodes'] * (int) $row['minutes'];
                 $show['perSeason'][$season['season']] = (int) $row['episodes'];
                 $show['latest'] = $season;
                 if ($row['next_episode_on'] > $today && (int) $row['next_episode_season'] === $season['season']) {

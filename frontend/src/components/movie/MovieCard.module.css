@@ -133,6 +133,13 @@
   -webkit-box-orient: vertical;
 }
 
+.length {
+  margin-top: 4px;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  line-height: 1.4;
+}
+
 /* A card on its way. The empty lines of text keep it as tall as the real one, so nothing jumps. */
 .skeleton {
   aspect-ratio: var(--poster-ratio);

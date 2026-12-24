@@ -10,6 +10,15 @@ export function seasonCount(seasons) {
   return `${seasons.count} season${seasons.count === 1 ? '' : 's'}`;
 }
 
+/** How long the whole show takes, to the nearest half hour: "6½ h · 8 episodes", or null when nobody knows */
+export function showLength(seasons) {
+  if (!seasons?.minutes) return null;
+  const halves = Math.max(1, Math.round(seasons.minutes / 30));
+  const hours = `${Math.floor(halves / 2) || ''}${halves % 2 ? '½' : ''}`;
+  const episodes = `${seasons.episodes}\u00a0episode${seasons.episodes === 1 ? '' : 's'}`; // the number stays with its word
+  return `${hours}\u00a0h · ${episodes}`;
+}
+
 /** What's new, in a few words: "Season 4 · Jan 9, 2027", "Airing now · Season 3", "Season 3 out · Jan 2026" */
 export function seasonNews(seasons, now = new Date()) {
   const { next, latest } = seasons ?? {};

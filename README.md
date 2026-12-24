@@ -100,6 +100,10 @@ Each part below lists the code that does it. Paths are inside `frontend/src` unl
 | New films are recommended without retraining the model, through Wikipedia categories and reader clicks | `backend/lib/Similar/`, `backend/scripts/build_similar.php` |
 | Anime seasons that stay current: how many are out, and when the next season of a show you like starts | `backend/lib/Airing/`, `domain/seasons.js` |
 | IMDb ratings from IMDb's own daily file, and posters from Wikipedia, for the titles OMDb hasn't answered yet | `backend/lib/Catalog/ImdbRatings.php`, `backend/lib/Catalog/WikipediaPosters.php` |
+| The IMDb rating of every episode, season by season, so you see where a show gets good or falls off | `backend/lib/Episodes/`, `pages/movie/EpisodeRatings.jsx`, `domain/episodeRatings.js` |
+| "One of its best episodes is 4 away", for the shows you're watching | `backend/lib/Episodes/BestEpisodes.php`, `domain/bestEpisodes.js`, `components/progress/NextBest.jsx` |
+| "Finish it this weekend": shows and anime rated 8 or more that take 8 hours or less in total and that many people rated, sorted by your taste | `backend/lib/Recommend/WeekendShows.php`, `backend/lib/Airing/ShowLength.php` |
+| Topics the site leaves out everywhere, by one rule plus a list checked by hand | `backend/lib/Hidden/`, `backend/scripts/hide_titles.php` |
 | The site updates itself: the first visit of each day starts the daily jobs in the background | `backend/lib/DailyJobs.php`, `backend/scripts/daily.php` |
 | Rows that explain themselves: "New releases for you", "Because you liked …", "Continue the series", "More from <director>" | `backend/lib/Feed/` |
 | An anime section with its own model and rows. A section is only a list of settings and row rules, so another one can be added without touching the pages | `backend/lib/Feed/Sections.php`, `domain/sections.js`, `pages/SectionPage.jsx`, `colab/Anime_Model.ipynb` |

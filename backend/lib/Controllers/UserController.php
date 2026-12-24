@@ -82,7 +82,7 @@ final class UserController extends Controller
             return ['results' => [], 'nextOffset' => null];
         }
 
-        $ranked = $section->picks->recommend($taste->recentLikes(), $this->knownIds(), min($offset + $limit, self::MAX_PICKS));
+        $ranked = $section->picks->recommend($taste->recentLikes(), $this->notToSuggest(), min($offset + $limit, self::MAX_PICKS));
         $page = array_slice($ranked, $offset, $limit, true);
         if ((bool) $user['hide_mature']) {
             // An unknown age rating is left out rather than risk showing an 18+ film.
@@ -215,7 +215,7 @@ final class UserController extends Controller
         $sections = $this->sections->all();
         $sums = array_map(static fn(Section $s): string => "COALESCE(SUM($s->countsWhen), 0) AS $s->key", $sections);
         $stmt = $this->db->prepare(
-            'SELECT ' . implode(', ', $sums) . ' FROM ratings r JOIN items i ON i.id = r.item_id WHERE r.user_id = ? AND r.liked = 1'
+            'SELECT ' . implode(', ', $sums) . ' FROM ratings r JOIN items i ON i.id = r.item_id WHERE r.user_id = ? AND r.liked = 1 AND ' . HiddenTitles::SHOWN
         );
         $stmt->execute([$userId]);
         return array_map('intval', $stmt->fetch());
@@ -224,9 +224,9 @@ final class UserController extends Controller
     private function meFor(array $user): array
     {
         $counts = $this->db->prepare(
-            'SELECT (SELECT COUNT(*) FROM ratings WHERE user_id = ? AND liked = 1) AS likes,
-                    (SELECT COUNT(*) FROM ratings WHERE user_id = ? AND liked = 0) AS dislikes,
-                    (SELECT COUNT(*) FROM watchlist WHERE user_id = ?) AS watchlist'
+            'SELECT (SELECT COUNT(*) FROM ratings r JOIN items i ON i.id = r.item_id WHERE r.user_id = ? AND r.liked = 1 AND ' . HiddenTitles::SHOWN . ') AS likes,
+                    (SELECT COUNT(*) FROM ratings r JOIN items i ON i.id = r.item_id WHERE r.user_id = ? AND r.liked = 0 AND ' . HiddenTitles::SHOWN . ') AS dislikes,
+                    (SELECT COUNT(*) FROM watchlist w JOIN items i ON i.id = w.item_id WHERE w.user_id = ? AND ' . HiddenTitles::SHOWN . ') AS watchlist'
         );
         $counts->execute([$user['id'], $user['id'], $user['id']]);
         $c = $counts->fetch();

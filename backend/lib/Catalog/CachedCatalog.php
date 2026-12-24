@@ -2,10 +2,12 @@
 declare(strict_types=1);
 
 // Decorator: wraps any CatalogProvider and keeps every answer in the MySQL `items` table,
-// so each movie costs one API call ever. The rest of the app only talks to this class.
+// so each movie costs one API call ever. The rest of the app only talks to this class, so it is also where hidden
+// titles stop: no list, search or page can get them.
 final class CachedCatalog implements CatalogProvider
 {
     public bool $providerUnavailable = false;    // set when the provider failed during this request
+    public readonly HiddenTitles $hidden;
     private int $fetched = 0;
     private array $postponed = [];               // ids to ask the provider about after the answer was sent
 
@@ -14,6 +16,7 @@ final class CachedCatalog implements CatalogProvider
         private CatalogProvider $provider,
         private int $maxFetchPerRequest = 60,     // protects the daily limit: one page can never use more calls
     ) {
+        $this->hidden = new HiddenTitles($db);
     }
 
     public static function isValidId(string $id): bool
@@ -21,7 +24,7 @@ final class CachedCatalog implements CatalogProvider
         return (bool) preg_match('/^tt\d{7,10}$/D', $id);
     }
 
-    // Each of these three gives rows of the items table, keyed by id, in the order given. Unknown ids are left out.
+    // Each of these three gives rows of the items table, keyed by id, in the order given. Unknown and hidden ids are left out.
 
     /** Only what is saved already. */
     public function saved(array $ids): array
@@ -66,12 +69,12 @@ final class CachedCatalog implements CatalogProvider
         $this->fetch($ids);
     }
 
-    /** Our own catalog first. If that finds few, OMDb's search fills the rest. */
+    /** Our own catalog first. If that finds few, OMDb's search fills the rest, unless somebody looks for what the site doesn't show. */
     public function search(string $query, int $limit = 12): array
     {
         $query = trim($query);
         $ids = $this->findSaved($query, $limit);
-        if (count($ids) < $limit && mb_strlen($query) >= 3 && !$this->providerUnavailable) {
+        if (count($ids) < $limit && mb_strlen($query) >= 3 && !$this->providerUnavailable && !$this->isForHidden($query)) {
             $ids = [...$ids, ...$this->findNew($query, $ids, $limit - count($ids))];
         }
         return $this->cards($ids);
@@ -97,6 +100,7 @@ final class CachedCatalog implements CatalogProvider
                        SELECT m.id, m.title, m.year, m.in_model, m.popularity
                        FROM anime n JOIN items m ON m.id = n.item_id WHERE n.other_title LIKE ?) i
                  LEFT JOIN shows s ON s.item_id = i.id LEFT JOIN anime a ON a.item_id = i.id
+                 WHERE ' . HiddenTitles::SHOWN . '
              ) found
              ORDER BY closeness, section = 4,
                       ROW_NUMBER() OVER (PARTITION BY closeness, section ORDER BY popularity DESC, year DESC, id),
@@ -105,6 +109,14 @@ final class CachedCatalog implements CatalogProvider
         );
         $stmt->execute([$query, $query, "$escaped%", "$escaped%", "%$escaped%", "%$escaped%"]);
         return $stmt->fetchAll(PDO::FETCH_COLUMN);
+    }
+
+    /** Is this the name of a hidden title, or the start of it? Then OMDb would only find other titles like it. */
+    private function isForHidden(string $query): bool
+    {
+        $hidden = $this->db->prepare('SELECT 1 FROM items i JOIN hidden_titles h ON h.item_id = i.id WHERE h.hidden AND i.title LIKE ? LIMIT 1');
+        $hidden->execute([addcslashes($query, '%_\\') . '%']);
+        return HiddenTopics::inWords($query, $query) || $hidden->fetchColumn() !== false;
     }
 
     /** Asks the provider, and saves what it finds. @param list<string> $known  ids we have already  @return list<string> ids */
@@ -117,8 +129,8 @@ final class CachedCatalog implements CatalogProvider
             return [];
         }
         $found = array_column($found, null, 'id');
-        $new = array_slice(array_filter(array_diff_key($found, array_flip($known)),
-            static fn(array $title): bool => self::isValidId($title['id'])), 0, $limit);
+        $new = array_slice(array_filter(array_diff_key($found, array_flip($known), $this->hidden->ids()),
+            static fn(array $title): bool => self::isValidId($title['id']) && !HiddenTopics::inWords($title['title'], null)), 0, $limit);
         $insert = $this->db->prepare('INSERT IGNORE INTO items (id, kind, title, year, poster_url) VALUES (?, ?, ?, ?, ?)');
         foreach ($new as $title) {
             $insert->execute([$title['id'], $title['kind'], mb_substr($title['title'], 0, 255), $title['year'], $title['poster_url']]);
@@ -129,7 +141,7 @@ final class CachedCatalog implements CatalogProvider
     /** @param callable(?array): bool $worthAsking  for titles the provider was never asked about: ask now, or show what we have? */
     private function rows(array $ids, callable $worthAsking): array
     {
-        $ids = array_values(array_unique(array_filter($ids, 'is_string')));
+        $ids = array_values(array_diff(array_unique(array_filter($ids, 'is_string')), array_keys($this->hidden->ids())));
         if (!$ids) {
             return [];
         }
@@ -137,7 +149,7 @@ final class CachedCatalog implements CatalogProvider
         $missing = array_filter($ids, static fn(string $id): bool =>
             ($rows[$id]['details_fetched_at'] ?? null) === null && $worthAsking($rows[$id] ?? null));
         if ($missing && $this->fetch(array_values($missing))) {
-            $rows = $this->load($ids);
+            $rows = array_diff_key($this->load($ids), $this->hidden->ids());   // the new details can show that a title has to be hidden
         }
         return array_intersect_key(array_replace(array_flip($ids), $rows), $rows);   // in the order asked for
     }
@@ -206,6 +218,9 @@ final class CachedCatalog implements CatalogProvider
             self::cut($f['actors'], 500),
             $f['raw'] ?? null,
         ]);
+        if (HiddenTopics::inWords($f['title'], $f['plot']) || HiddenTopics::inGenres($f['genres'])) {
+            $this->hidden->hide([$id]);
+        }
     }
 
     // The provider says this id does not exist: remember that, so we do not ask again on every page.

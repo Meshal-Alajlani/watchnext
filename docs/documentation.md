@@ -113,7 +113,7 @@ The live API already serves the website. Do this only to run everything on your 
 
 - **Website (GitHub Pages):** build in `frontend` (`npm run build`), copy `dist/index.html` to `dist/404.html` (so links like `/movie/…` work), add an empty `dist/.nojekyll`, and push the `dist` folder to the `gh-pages` branch.
 - **API (alwaysdata):** upload `backend/lib`, `backend/scripts` and `backend/sql` to the home folder and `backend/public` to `~/www`. Create `~/config.php` on the server (it's never committed), import the data, and add the website's address to `allowed_origins`.
-- **Staying up to date:** nothing to set up. The first visit of each day starts `scripts/daily.php` in the background: IMDb ratings, seasons and 700 titles from OMDb every day (first the ones on people's pages), new anime, new TV shows, posters and the release dates of movies you're waiting for every week, new films every month. Its last output is in `~/cache/daily.log`.
+- **Staying up to date:** nothing to set up. The first visit of each day starts `scripts/daily.php` in the background: IMDb ratings of titles and episodes, seasons, hidden titles and 900 titles from OMDb every day (first the ones on people's pages), new anime, new TV shows, posters and the release dates of movies you're waiting for every week, new films every month. When OMDb's daily limit is used up, that part is tried again with the first visit after 4 hours. Its last output is in `~/cache/daily.log`.
 - **Firebase:** add the website's domain under Authentication → Settings → Authorized domains.
 
 ## 5. User guide
@@ -136,7 +136,19 @@ The live API already serves the website. Do this only to run everything on your 
 
 **Seasons.** Cards of series show how many seasons are out. **New seasons of shows you like** (and the same row for anime) lists the shows you liked that have a season coming, running now, or out in the last 12 months, with the date.
 
+**Finish it this weekend** (on the TV page and the anime page) has shows rated 8 or more on IMDb that take between 2 and 8 hours in total. At least 25,000 people must have rated a show, because a high rating from a few people says little; for anime it's 5,000, since even famous ones get fewer votes on IMDb. The ones closest to your taste come first. Each card says how long: "6½ h · 8 episodes". A show whose season is still running waits until it's complete. The time is right to about half an hour.
+
+**Hidden titles.** The site doesn't show titles that are mainly about sex or LGBTQ themes: not in the rows, the search, the lists or on a page of their own. A side character isn't a reason to hide a show. To hide a title or bring one back, add a line to `backend/lib/Hidden/hidden_titles.csv` with its IMDb id and `hide` or `show`, and run:
+
+```
+php backend/scripts/hide_titles.php
+```
+
+That list always wins over the rule. Nobody's ratings or watchlist are deleted: a title that comes back is where it was.
+
 **Where you stopped.** On the page of a show or an anime, choose the season and the episode you're on, or only the season. It then appears in **Continue watching**: all of them on the home page, and each kind on its own page. After an episode, tap **Next episode** on the card or the page. At the end of a season it moves you to the next one, and after the last episode the show leaves the row until something new is out: the next episode when the season is still running, otherwise the next season. "Seen everything" does the same in one tap. "Not watching" or "Not for me" takes it out too. Having seen a show doesn't count as a like, so if you haven't rated it, a message asks "Did you like it?". You can ignore it. Started shows aren't suggested anymore, and "Coming up" follows them. Endless shows that only count years, like One Piece, have no seasons to choose from.
+
+When one of the show's best episodes is 10 or fewer away, it says so with its rating, but never which one or why: "One of its best episodes is 4 away ★ 9.7". On small cards that's "★ 9.7 in 4 episodes". The best ones are the top tenth of the show's episodes on IMDb, with 8.5 or more and clearly above the show's average. Where IMDb cuts the seasons up in another way than we do, it says nothing rather than count wrong.
 
 **Movie page.** It opens at once with what the card knew, and the rest follows. Poster, rating and runtime, the three buttons, the story, genres, and links to IMDb and its Parents Guide. For shows, when the next season or episode comes. "Similar to Heat and Collateral, which you liked" appears when titles you liked are among the closest to this one. Right under it are the details: director, writers, cast, language and awards. On a phone, ‹ at the top left goes back, the story shows three lines until you tap "more", and the details are one short list instead of cards. Below: earlier and next films in the series, more from the director, and "More like this" from the model.
 
@@ -176,9 +188,11 @@ Base URL: `https://watchnext.alwaysdata.net`. Answers are JSON. Errors look like
 
 `section` is `movies` (used when it's left out), `tv` or `anime`.
 
-Series also have `seasons`: how many are out (`count`), `episodes`, how many of them in season 1, 2 and so on (`perSeason`), the `latest` one and the `next` one with its date.
+Series also have `seasons`: how many are out (`count`), `episodes`, how many of them in season 1, 2 and so on (`perSeason`), the `minutes` all of them take together (`null` when nobody knows), the `latest` one and the `next` one with its date.
 
-Each movie card has: `id`, `title`, `year`, `poster`, `ageRating`, `mature`, `myRating` (`like`, `dislike` or `null`), `inWatchlist`, `mySeason` (the season you're on; one more than the last one that is out means seen everything; `null` when you aren't watching it), `myEpisode` (the episode you're on; `null` when only the season is known), and `because` on recommendations. Cards of the watchlist also have `section` and `imdbRating`, and those of `/me/watching` have `section`. Cards of `/me/upcoming` have `coming`: `what` (`season`, `episode` or `movie`), `date` (`null` when it was only announced) and `season`.
+`GET /items/{imdbId}` also has `episodeRatings`: for each season its `episodes` with their `number` and IMDb `rating`. The rating is `null` when fewer than 20 people voted. The list is empty for movies, and for series nobody rated enough. The numbers are IMDb's, so a few anime have other seasons there than in `seasons`. `bestEpisodes` has the few that stand out (`season`, `episode`, `rating`), only from seasons that both number the same way.
+
+Each movie card has: `id`, `title`, `year`, `poster`, `ageRating`, `mature`, `myRating` (`like`, `dislike` or `null`), `inWatchlist`, `mySeason` (the season you're on; one more than the last one that is out means seen everything; `null` when you aren't watching it), `myEpisode` (the episode you're on; `null` when only the season is known), and `because` on recommendations. Cards of the watchlist also have `section` and `imdbRating`, and those of `/me/watching` have `section` and `bestEpisodes`. Cards of `/me/upcoming` have `coming`: `what` (`season`, `episode` or `movie`), `date` (`null` when it was only announced) and `season`.
 
 ## 7. Architecture
 
@@ -231,6 +245,9 @@ Checked on the live demo:
 - [x] Like, dislike and watchlist update instantly, show a message with Undo, and survive a refresh
 - [x] Pick for tonight: nothing repeats before everything was shown, unreleased and hidden 18+ titles never come up, and going back shows the same title
 - [x] Coming up: soonest first, today's premieres included, nothing that's already out, and a title you unlike or remove leaves the list
+- [x] "One of its best episodes is 4 away" counts down with every episode, also into the next season
+- [x] Hidden titles appear nowhere: rows, "See all", popular lists, search, title pages, watchlist, ratings, "Continue watching" and "Coming up"
+- [x] Finish it this weekend: enough votes, only 2 to 8 hours in total, also for the short shows whose length IMDb gives as a whole (Chernobyl), and nothing whose season is still running
 - [x] A movie that's rated or saved disappears from recommendations
 - [x] Works on a phone-sized screen (five tabs at the bottom, your account at the top right, nothing smaller than a fingertip on the posters) and on large monitors
 

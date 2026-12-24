@@ -75,6 +75,10 @@
   border-radius: 0;
 }
 
+.best {
+  margin-top: 10px;
+}
+
 @media (hover: hover) {
   .card:hover {
     background: var(--glass-bg-hover);

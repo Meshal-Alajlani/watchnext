@@ -25,6 +25,7 @@
  * @typedef {object} Seasons
  * @property {number|null} count  Seasons that have started. Null for endless shows, like One Piece.
  * @property {number} episodes   Episodes aired so far.
+ * @property {number|null} minutes  How long all of those take. Null when nobody knows.
  * @property {number[]|null} perSeason  How many of them are in season 1, 2 and so on. Null when count is.
  * @property {Season|null} latest
  * @property {(Season & {continues: boolean})|null} next  What's coming. No date: announced only. continues: the
@@ -38,8 +39,15 @@
  *   directors: string[], writers: string[], actors: string[], language: string|null,
  *   country: string|null, awards: string|null, imdbRating: number|null, series: string[],
  *   imdbUrl: string|null, parentsGuideUrl: string|null,
- *   anime: {format: string, episodes: number|null, otherTitle: string|null}|null
- * }} MovieDetails
+ *   anime: {format: string, episodes: number|null, otherTitle: string|null}|null,
+ *   episodeRatings: RatedSeason[], bestEpisodes: BestEpisode[]
+ * }} MovieDetails  episodeRatings is empty for movies, and for series hardly anybody rated.
+ *
+ * @typedef {{season: number, episodes: {number: number, rating: number|null}[]}} RatedSeason  IMDb's ratings and season
+ *   numbers. No rating: too few people voted for that episode.
+ *
+ * @typedef {{season: number, episode: number, rating: number}} BestEpisode  One of the few that stand out, with our
+ *   season numbers. A show's list is in the order they are watched. Empty when IMDb cuts the show up in another way.
  *
  * @typedef {object} MoviePage
  * @property {MovieDetails} item
@@ -61,7 +69,7 @@
  * @typedef {object} FeedRow
  * @property {string} key
  * @property {string} title
- * @property {'model'|'new'|'season'|'filter'|'rule'|'popularity'} source
+ * @property {'model'|'new'|'season'|'weekend'|'filter'|'rule'|'popularity'} source
  * @property {MovieSummary[]} items
  *
  * @typedef {{signal?: AbortSignal}} RequestOptions
@@ -84,7 +92,7 @@
  * @property {(id: string, place?: {addedAt?: string|null}) => Promise<void>} addToWatchlist  addedAt, from
  *   removeFromWatchlist, puts a title back in its old place.
  * @property {(id: string) => Promise<string|null>} removeFromWatchlist  Answers when it had been added.
- * @property {(options?: RequestOptions) => Promise<(MovieSummary & {section: SectionKey})[]>} watching  Shows and
+ * @property {(options?: RequestOptions) => Promise<(MovieSummary & {section: SectionKey, bestEpisodes: BestEpisode[]})[]>} watching  Shows and
  *   anime the user started and hasn't finished, last changed first.
  * @property {(id: string, place: {season: number, episode: number|null}) => Promise<void>} setPlace  Where the user is.
  * @property {(id: string) => Promise<void>} clearPlace  They aren't watching it.

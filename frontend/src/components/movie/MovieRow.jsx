@@ -19,7 +19,8 @@ const ROOMY = 5; // from this many columns, a short row would leave a hole
  * A row that can't fill the page with posters uses wide cards instead, so there is never an empty half.
  * Renders nothing when there are no items, so callers can pass any row safely.
  * moreTo: a page with the full list, shown as a "See all" link. note: what each card says besides
- * its title: 'because' (why it was picked), 'season' (what's new), 'watching' (where the user stopped) or null.
+ * its title: 'because' (why it was picked), 'season' (what's new), 'length' (how long the whole show takes),
+ * 'watching' (where the user stopped) or null.
  * size: how many the API sent, when some are left out here. It decides the look of the row, so rating a movie
  * doesn't change it.
  */

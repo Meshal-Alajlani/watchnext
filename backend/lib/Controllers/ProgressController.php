@@ -11,14 +11,18 @@ final class ProgressController extends Controller
         parent::__construct($db, $catalog, $auth);
     }
 
-    // GET /me/watching  -> started and not finished, last changed first. Each card also has its section, so every page can show its own.
+    // GET /me/watching  -> started and not finished, last changed first. Each card also has its section, so every page can
+    // show its own, and the show's best episodes, to say how far the next one is.
     public function watching(): array
     {
         $user = $this->auth->requireUser();
         $ids = array_slice((new ContinueWatching($this->progress, $this->guide))->of((int) $user['id']), 0, self::MOST);
         $sections = (new TitleSections($this->db))->of($ids);
-        $cards = $this->cards($this->visible($ids));
-        return ['results' => array_map(static fn(array $card): array => $card + ['section' => $sections[$card['id']]], $cards)];
+        $rated = (new EpisodeRatings($this->db))->of($ids);
+        return ['results' => array_map(static fn(array $card): array => $card + [
+            'section' => $sections[$card['id']],
+            'bestEpisodes' => BestEpisodes::of($rated[$card['id']] ?? [], $card['seasons']['perSeason'] ?? null),
+        ], $this->cards($this->visible($ids)))];
     }
 
     // PUT /me/progress/tt2560140   {"season": 3, "episode": 5}   Without an episode, only the season is known.

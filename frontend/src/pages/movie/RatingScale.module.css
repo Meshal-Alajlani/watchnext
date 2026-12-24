@@ -1,0 +1,21 @@
+.scale {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--color-text-tertiary);
+  font-size: var(--text-xs);
+}
+
+.scale > :first-child {
+  margin-right: 5px;
+}
+
+.scale > :last-child {
+  margin-left: 5px;
+}
+
+.step {
+  width: 18px;
+  height: 10px;
+  border-radius: 3px;
+}

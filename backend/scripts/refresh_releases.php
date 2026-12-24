@@ -23,6 +23,6 @@ foreach (array_chunk($ids, 20) as $batch) {
 }
 if ($catalog->providerUnavailable) {
     echo "OMDb didn't answer (probably the daily limit).\n";
-    exit(1);                            // so daily.php tries again tomorrow
+    exit(DailyJobs::TRY_AGAIN_SOON);
 }
 echo count($ids) . " movies asked again\n";

@@ -34,6 +34,7 @@ CREATE TABLE IF NOT EXISTS items (
     plot                TEXT         NULL,
     runtime             VARCHAR(20)  NULL,
     imdb_rating         DECIMAL(3,1) NULL,
+    imdb_votes          INT UNSIGNED NULL,           -- how many people that rating is from (scripts/refresh_ratings.php)
     actors              VARCHAR(500) NULL,
     omdb_json           LONGTEXT     NULL,           -- the full OMDb answer, so new fields need no new API calls
     details_fetched_at  TIMESTAMP    NULL,           -- NULL means "not fetched from OMDb yet"
@@ -42,6 +43,14 @@ CREATE TABLE IF NOT EXISTS items (
     KEY idx_items_title (title, year, in_model, popularity),   -- all that a search sorts by, so it never opens the big rows
     KEY idx_items_popularity (popularity),
     KEY idx_items_rating (imdb_rating)                         -- finds the weak titles (lib/Recommend/WeakTitles.php)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Titles the site never shows (lib/Hidden, scripts/hide_titles.php). A title that isn't in this table is shown.
+-- It can hold titles that aren't in items yet, so a search can't bring them in.
+CREATE TABLE IF NOT EXISTS hidden_titles (
+    item_id  VARCHAR(32)  NOT NULL,
+    hidden   TINYINT(1)   NOT NULL,                  -- 0 = checked by hand and shown, whatever the rule says
+    PRIMARY KEY (item_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- What makes an item an anime, from the anime model's anime_items.csv (scripts/import_anime.php). All seasons of a
@@ -78,6 +87,7 @@ CREATE TABLE IF NOT EXISTS anime_airing (
     ended                TINYINT(1)   NOT NULL DEFAULT 1,   -- 1 = no more seasons are planned
     next_episode_on      DATE         NULL,
     next_episode_season  SMALLINT UNSIGNED NULL,
+    episode_minutes      SMALLINT UNSIGNED NULL,            -- one episode on average, with ads (see lib/Airing/ShowLength.php)
     read_at              INT UNSIGNED NOT NULL DEFAULT 0,   -- the show's "last changed" time on TVmaze; 0 = never read
     PRIMARY KEY (item_id),
     CONSTRAINT fk_airing_item FOREIGN KEY (item_id) REFERENCES items (id) ON DELETE CASCADE
@@ -93,6 +103,15 @@ CREATE TABLE IF NOT EXISTS anime_seasons (
     episodes   SMALLINT UNSIGNED NOT NULL DEFAULT 0, -- aired so far
     PRIMARY KEY (item_id, number),
     CONSTRAINT fk_seasons_item FOREIGN KEY (item_id) REFERENCES items (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- What IMDb's voters gave each episode (scripts/refresh_episodes.php). One row per season, with IMDb's season numbers.
+CREATE TABLE IF NOT EXISTS episode_ratings (
+    item_id   VARCHAR(32)  NOT NULL,
+    season    SMALLINT UNSIGNED NOT NULL,
+    episodes  MEDIUMTEXT   NOT NULL,                 -- [[1,9.2],[2,null]]: episode and rating; null = too few votes
+    PRIMARY KEY (item_id, season),
+    CONSTRAINT fk_episode_ratings_item FOREIGN KEY (item_id) REFERENCES items (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Thumbs up (liked = 1) or thumbs down (liked = 0). One answer per person per item; changing it updates rated_at.

@@ -41,11 +41,11 @@ abstract class Controller
             : $this->catalog->cards($ids);
     }
 
-    /** Titles the signed-in user already rated, saved or started, as id => true. Empty when signed out. */
-    protected function knownIds(): array
+    /** Titles that can't be suggested, as id => true: the hidden ones, and what the signed-in user already rated, saved or started. */
+    protected function notToSuggest(): array
     {
         $user = $this->auth->user();
-        return $user === null ? [] : (new KnownTitles($this->db))->of((int) $user['id']);
+        return $this->catalog->hidden->ids() + ($user === null ? [] : (new KnownTitles($this->db))->of((int) $user['id']));
     }
 
     protected function requireValidId(string $id): void

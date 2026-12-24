@@ -1,0 +1,24 @@
+.best {
+  container-type: inline-size;
+  overflow: hidden;
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs);
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* One of the two shows: the short one where the sentence doesn't fit on one line. */
+.short {
+  display: none;
+}
+
+@container (max-width: 15.5rem) {
+  .sentence {
+    display: none;
+  }
+
+  .short {
+    display: inline;
+  }
+}

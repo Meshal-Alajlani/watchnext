@@ -162,6 +162,12 @@
   gap: 14px;
 }
 
+@media (min-width: 1360px) {
+  .facts {
+    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  }
+}
+
 .fact {
   padding: 16px 18px;
   border: 1px solid var(--glass-border);

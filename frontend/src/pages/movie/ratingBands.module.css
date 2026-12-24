@@ -1,0 +1,45 @@
+/* The colors of the bands in domain/episodeRatings.js, for the boxes and for the scale that explains them. */
+.great,
+.good,
+.fine {
+  color: var(--color-on-rating-bright);
+}
+
+.weak,
+.poor {
+  color: var(--color-on-rating-dim);
+}
+
+.unrated {
+  background: var(--color-fill);
+  color: var(--color-text-secondary);
+}
+
+.great {
+  background: var(--color-rating-great);
+}
+
+.good {
+  background: var(--color-rating-good);
+}
+
+.fine {
+  background: var(--color-rating-fine);
+}
+
+.weak {
+  background: var(--color-rating-weak);
+}
+
+.poor {
+  background: var(--color-rating-poor);
+}
+
+/* The colors are the message here, so they stay with the high contrast colors of Windows. */
+.great,
+.good,
+.fine,
+.weak,
+.poor {
+  forced-color-adjust: none;
+}

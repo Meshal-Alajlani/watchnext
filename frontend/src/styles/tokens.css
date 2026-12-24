@@ -56,6 +56,15 @@
   --color-star: #ffd60a;
   --color-mature: #ff9f0a;
 
+  /* How good an episode is: one green that gets brighter, so the order shows without telling colors apart */
+  --color-rating-great: #6bf598;
+  --color-rating-good: #2ec855;
+  --color-rating-fine: #22a045;
+  --color-rating-weak: #19753a;
+  --color-rating-poor: #175030;
+  --color-on-rating-bright: #000000;
+  --color-on-rating-dim: #f5f5f7;
+
   --color-google: #ffffff;
   --color-google-hover: #f1f3f4;
   --color-on-google: #1f1f1f;

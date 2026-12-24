@@ -34,12 +34,13 @@ foreach (array_chunk($ids, 20) as $batch) {
     $done += count(array_filter($rows, fn(array $r) => $r['details_fetched_at'] !== null));
     echo "\r  cached $done of " . count($ids);
     if ($catalog->providerUnavailable) {
-        echo "\nOMDb stopped answering (probably the daily limit). Run again tomorrow.\n";
+        echo "\nOMDb stopped answering (probably the daily limit). Run again in a few hours.\n";
         break;
     }
 }
-$left = (int) $db->query('SELECT COUNT(*) FROM items WHERE details_fetched_at IS NULL')->fetchColumn();
+$left = (int) $db->query('SELECT COUNT(*) FROM items i WHERE i.details_fetched_at IS NULL AND ' . HiddenTitles::SHOWN)->fetchColumn();
 echo "\nTitles still without details: $left" . ($left === 0 ? " - everything is cached.\n" : "\n");
+exit($catalog->providerUnavailable ? DailyJobs::TRY_AGAIN_SOON : 0);
 
 /** Everything on people's movie, TV and anime pages, on their watchlists and in "Continue watching". @return list<string> ids */
 function onPeoplesPages(PDO $db, CachedCatalog $catalog, array $config): array
@@ -87,7 +88,7 @@ function waitingLine(PDO $db, string $only, int $limit): array
              FROM items i LEFT JOIN anime a ON a.item_id = i.id LEFT JOIN shows s ON s.item_id = i.id
              LEFT JOIN (SELECT n.neighbor_id, COUNT(*) AS likes FROM ratings r JOIN item_neighbors n ON n.item_id = r.item_id
                         WHERE r.liked = 1 GROUP BY n.neighbor_id) close_to ON close_to.neighbor_id = i.id
-             WHERE i.details_fetched_at IS NULL
+             WHERE i.details_fetched_at IS NULL AND " . HiddenTitles::SHOWN . "
          ) waiting
          WHERE section = ? OR ? = 'all'
          ORDER BY (good OR section = 'movies') DESC, close_to_likes DESC, year = YEAR(CURDATE()) DESC,

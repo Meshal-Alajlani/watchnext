@@ -78,6 +78,7 @@ final class TvMazeClient
             'fame' => max(1, (int) $show['weight']),
             'poster' => $show['image']['medium'] ?? null,
             'plot' => self::plainText($show['summary']),
+            'minutes' => $show['averageRuntime'] ?: null,        // of one episode
             'runtime' => $show['averageRuntime'] ? $show['averageRuntime'] . ' min' : null,
         ];
     }

@@ -1,12 +1,15 @@
 import { latestSeason, seasonCount } from '../../domain/seasons.js';
 import styles from './Movie.module.css';
 
+const IN_ONE_ROW = 7; // more than this take two rows, as even as possible
+
 /** The details, right under the story: people first, then seasons, language and awards. Cards on a large screen, a short list on a phone. */
 export function MovieFacts({ item }) {
   const facts = factsOf(item);
   if (facts.length === 0) return null;
+  const columns = facts.length > IN_ONE_ROW ? Math.ceil(facts.length / 2) : facts.length;
   return (
-    <section className={`container ${styles.facts}`} aria-label="Details">
+    <section className={`container ${styles.facts}`} style={{ '--columns': columns }} aria-label="Details">
       {facts.map((fact) => (
         <div key={fact.label} className={styles.fact}>
           <p className={styles.factLabel}>{fact.label}</p>

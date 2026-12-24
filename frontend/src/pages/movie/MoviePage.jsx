@@ -6,6 +6,7 @@ import { useApiQuery } from '../../hooks/useApiQuery.js';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
 import { useNoDoubleTap } from '../../hooks/useNoDoubleTap.js';
 import { queries } from '../../services/cache/queries.js';
+import { EpisodeRatings } from './EpisodeRatings.jsx';
 import styles from './Movie.module.css';
 import { MovieFacts } from './MovieFacts.jsx';
 import { MovieHeader } from './MovieHeader.jsx';
@@ -38,6 +39,7 @@ function TitlePage({ id }) {
       {query.data && (
         <div className={late ? styles.late : undefined}>
           <MovieFacts item={item} />
+          {item.episodeRatings?.length > 0 && <EpisodeRatings item={item} />}
           <RelatedRows item={item} related={query.data.related} />
         </div>
       )}
