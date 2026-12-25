@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { Navigate, useSearchParams } from 'react-router';
 import { Button } from '../components/ui/Button.jsx';
 import { Logo } from '../components/ui/Logo.jsx';
@@ -43,7 +44,10 @@ export function LoginPage() {
   const { api, auth } = useServices();
   const { refresh } = useProfile();
   const toast = useToast();
-  const [mode, setMode] = useState(params.get('mode') === 'signup' ? 'signup' : 'signin');
+  const reason = params.get('for');
+  const cameForTitle = ['rate', 'save', 'place'].includes(reason);
+  // Whoever wants to save something and isn't signed in most likely has no account yet. "Sign in" in the header opens the other one.
+  const [mode, setMode] = useState(cameForTitle || params.get('mode') === 'signup' ? 'signup' : 'signin');
   const [form, setForm] = useState({ name: '', email: '', password: '' });
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState('');
@@ -53,8 +57,6 @@ export function LoginPage() {
   useEffect(() => auth.prepareGoogle(), [auth]);
 
   const signup = mode === 'signup';
-  const reason = params.get('for');
-  const cameForTitle = ['rate', 'save', 'place'].includes(reason);
 
   // Once signed in, leave: back to where they were. New accounts go to "pick movies you like", unless they came for a title.
   if (ready && user) {
@@ -76,8 +78,12 @@ export function LoginPage() {
   const submit = async (event) => {
     event.preventDefault();
     const found = validate(mode, form);
-    setErrors(found);
-    if (Object.keys(found).length > 0) return;
+    flushSync(() => setErrors(found)); // on the page first, so a screen reader reads the error with the field
+    const [wrong] = Object.keys(found);
+    if (wrong) {
+      event.currentTarget.elements[wrong].focus();
+      return;
+    }
 
     setBusy(true);
     setFormError('');

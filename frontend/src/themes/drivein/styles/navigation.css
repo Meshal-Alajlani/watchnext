@@ -1,0 +1,33 @@
+/* The bar at the top, the tabs on phones, and what comes and goes above the page. */
+:root[data-pixel][data-theme='drivein'] {
+  --px-tabs-above: 28px; /* see tabRidge.js */
+  --px-sheet-edge-size: 194px 18px; /* a sheet comes up like a hill */
+
+  .NavBar__link {
+    position: relative;
+  }
+
+  .NavBar__active {
+    background: none;
+    color: var(--color-text);
+  }
+
+  .NavBar__active::after {
+    position: absolute;
+    bottom: -14px;
+    left: calc(50% - 22px);
+    width: 44px;
+    height: 18px;
+    background: var(--dv-nav-peak);
+    content: '';
+  }
+
+  /* The ridge is drawn by tabRidge.js. */
+  .TabBar__active {
+    color: #ffd778;
+  }
+
+  .TabBar__active svg {
+    transform: translateY(-2px);
+  }
+}

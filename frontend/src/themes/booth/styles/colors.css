@@ -1,0 +1,61 @@
+/* Projection Booth: its colors. What starts with --bo- or --px- comes from signs.js. */
+:root[data-pixel][data-theme='booth'] {
+  --beam: #fff4d6;
+  --brass: #e8c872;
+  --brass-dark: #9a7a3a;
+  --ink: #08080a; /* on anything lit */
+
+  --color-bg: var(--px-ground-0);
+  --color-surface: var(--px-panel);
+  --color-text: var(--beam);
+  --color-text-secondary: #a8a0ae;
+  --color-text-tertiary: #a29aa8;
+  --color-text-on-glow: #a8a0ae;
+  --color-separator: var(--px-raised);
+  --color-fill: var(--px-raised);
+  --color-fill-strong: var(--px-line);
+  --color-segment-selected: var(--px-line);
+  --color-skeleton: #17151c;
+  --color-backdrop: rgba(4, 4, 6, 0.8);
+  --color-selection: #5c4a22;
+
+  --color-accent: var(--brass);
+  --color-accent-hover: var(--beam);
+  --color-accent-fill: var(--brass);
+  --color-accent-text: var(--brass);
+  --color-on-accent: var(--ink);
+  --color-on-primary: var(--ink);
+
+  --color-like: #6fbf8b;
+  --color-on-like: var(--ink);
+  --color-dislike: #d9777a;
+  --color-on-dislike: var(--ink);
+  --color-danger: #d9777a;
+  --color-danger-soft: #5e2430;
+  --color-danger-text: #f7b3ae;
+  --color-star: var(--brass);
+  --color-mature: var(--brass);
+
+  --color-rating-great: #a5e6b9;
+  --color-rating-good: #6fbf8b;
+  --color-rating-fine: #4f9a70;
+  --color-rating-weak: #2c5a45;
+  --color-rating-poor: #1c3a30;
+  --color-on-rating-bright: var(--ink);
+  --color-on-rating-dim: var(--beam);
+
+  --px-text-lit: var(--beam); /* on a chosen chip */
+  --px-text-off: #7a7486; /* on a button that is off */
+
+  --glass-bg: var(--px-raised);
+  --glass-bg-hover: var(--px-up);
+  --glass-bg-strong: var(--px-panel);
+  --glass-bg-solid: var(--px-raised);
+  --glass-border: var(--px-line);
+  --glass-border-strong: #5b5666;
+
+  /* The heading stands on the lit screen, see titleOnScreen in hall/plan.js. */
+  &[data-lit-title] h1 {
+    color: var(--ink);
+  }
+}

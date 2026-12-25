@@ -7,6 +7,8 @@ export class ApiError extends Error {
   }
 }
 
+const PATIENCE = 20_000; // milliseconds. A stalled connection would otherwise show loading shapes for minutes.
+
 /**
  * The only place in the app that calls fetch. It adds the base URL, the sign-in token and
  * JSON handling, and turns every failure into an ApiError with a readable message.
@@ -59,17 +61,25 @@ export class HttpClient {
     const token = await this.#getToken(forceRefresh);
     if (token) headers.Authorization = `Bearer ${token}`;
     if (body !== undefined) headers['Content-Type'] = 'application/json';
+    const request = new AbortController(); // ends when the caller no longer needs it, or when it takes too long
+    const stop = () => request.abort();
+    signal?.addEventListener('abort', stop);
+    if (signal?.aborted) stop();
+    const timer = setTimeout(stop, PATIENCE);
     try {
       const response = await fetch(url, {
         method,
         headers,
-        signal,
+        signal: request.signal,
         body: body === undefined ? undefined : JSON.stringify(body),
       });
       return { response, sentToken: Boolean(token) };
     } catch (error) {
-      if (error?.name === 'AbortError') throw error;
+      if (signal?.aborted) throw error;
       throw new ApiError(0, "Can't reach WatchNext. Check your connection.");
+    } finally {
+      clearTimeout(timer);
+      signal?.removeEventListener('abort', stop);
     }
   }
 

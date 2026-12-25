@@ -1,9 +1,22 @@
 // Small text helpers shared by several components.
 import { seasonCount } from './seasons.js';
 
-/** "2008 · PG-13", "2013 · 4 seasons · TV-MA" */
-export function summaryLine(item) {
-  return [item.year, item.kind === 'tv' && (seasonCount(item.seasons) ?? 'Series'), item.ageRating].filter(Boolean).join(' · ');
+const NO_RATING = /^(not rated|unrated)$/i;
+
+/** What a card says about a title, the most useful first: 2013, 18+, 4 seasons. A title's own page has the exact age rating. */
+export function cardFacts(item) {
+  const age = NO_RATING.test(item.ageRating ?? '') ? null : item.ageRating;
+  return [
+    { text: item.year },
+    { text: item.mature ? '18+' : age, mature: item.mature },
+    { text: item.kind === 'tv' && (seasonCount(item.seasons) ?? 'Series') },
+  ].filter(({ text }) => text);
+}
+
+/** What only the details know: "152 min · Crime, Drama, Thriller", "49 min episodes · Drama" */
+export function titleDetailsLine({ kind, runtime, genres }) {
+  const length = runtime && kind === 'tv' ? `${runtime} episodes` : runtime;
+  return [length, genres.slice(0, 3).join(', ')].filter(Boolean).join(' · ');
 }
 
 /** The best name to greet someone with. */
@@ -24,11 +37,6 @@ export function greeting(date = new Date()) {
   if (hour >= 5 && hour < 12) return 'Good morning';
   if (hour >= 12 && hour < 18) return 'Good afternoon';
   return 'Good evening';
-}
-
-/** "Saturday, November 15" */
-export function todayLabel(date = new Date()) {
-  return date.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
 }
 
 /** When a movie of "119 min" is over if it starts now: "10:52 PM". Null when its length isn't known. */

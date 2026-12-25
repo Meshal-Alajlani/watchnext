@@ -1,5 +1,5 @@
 .top {
-  --color-text-secondary: rgba(235, 235, 245, 0.74); /* a bit stronger here, because it lies on the poster's colors */
+  --color-text-secondary: var(--color-text-on-glow);
 
   position: relative;
   isolation: isolate;
@@ -158,8 +158,8 @@
 
 .facts {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 22px 24px;
 }
 
 @media (min-width: 1360px) {
@@ -169,10 +169,8 @@
 }
 
 .fact {
-  padding: 16px 18px;
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-lg);
-  background: var(--glass-bg);
+  padding-top: 14px;
+  border-top: 1px solid var(--color-separator);
 }
 
 .factLabel {
@@ -250,7 +248,7 @@
     font-size: 1rem;
   }
 
-  /* Cards would push the rows far down, so here the details are one short list: name on the left, value on the right. */
+  /* Columns don't fit, so here the details are one short list: name on the left, value on the right. */
   .facts {
     display: block;
     margin-top: 12px;
@@ -262,10 +260,6 @@
     gap: 12px;
     align-items: baseline;
     padding: 9px 0;
-    border: 0;
-    border-top: 1px solid var(--color-separator);
-    border-radius: 0;
-    background: none;
   }
 
   .factValue {

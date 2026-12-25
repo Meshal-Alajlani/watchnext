@@ -10,7 +10,8 @@
  * @property {number|null} year
  * @property {string|null} poster    Image URL.
  * @property {string|null} ageRating For example "PG-13".
- * @property {boolean} mature        True for R, NC-17, X and TV-MA.
+ * @property {boolean} mature        True for R, NC-17, X, TV-MA and 18+.
+ * @property {number|null} imdbRating
  * @property {'like'|'dislike'|null} myRating
  * @property {boolean} inWatchlist
  * @property {number|null} mySeason  The season the user is on (see domain/progress.js). Null: not watching.
@@ -18,7 +19,7 @@
  * @property {Seasons|null} seasons  Only for series.
  * @property {{id: string, title: string}|null} [because]  The liked movie that led to this pick.
  *
- * @typedef {MovieSummary & {section: SectionKey, imdbRating: number|null}} SavedTitle  A title on the watchlist.
+ * @typedef {MovieSummary & {section: SectionKey}} ListedTitle  A title on the watchlist, or one the user rated.
  *
  * @typedef {{season: number, name: string|null, date: string|null}} Season  date is its first day, "2026-01-08".
  *
@@ -37,7 +38,7 @@
  * @typedef {MovieSummary & {
  *   genres: string[], plot: string|null, runtime: string|null, released: string|null,
  *   directors: string[], writers: string[], actors: string[], language: string|null,
- *   country: string|null, awards: string|null, imdbRating: number|null, series: string[],
+ *   country: string|null, awards: string|null, series: string[],
  *   imdbUrl: string|null, parentsGuideUrl: string|null,
  *   anime: {format: string, episodes: number|null, otherTitle: string|null}|null,
  *   episodeRatings: RatedSeason[], bestEpisodes: BestEpisode[]
@@ -85,10 +86,10 @@
  * @property {(page?: {section?: SectionKey, offset?: number, limit?: number}, options?: RequestOptions) => Promise<{items: MovieSummary[], nextOffset: number|null}>} picks
  *   All of the model's picks, best match first, one page at a time.
  * @property {(options?: RequestOptions) => Promise<UpcomingTitle[]>} upcoming  For liked and saved titles, soonest first.
- * @property {(filter?: {liked?: boolean}, options?: RequestOptions) => Promise<MovieSummary[]>} ratings
+ * @property {(filter?: {liked?: boolean}, options?: RequestOptions) => Promise<ListedTitle[]>} ratings
  * @property {(id: string, liked: boolean) => Promise<void>} rate
  * @property {(id: string) => Promise<void>} clearRating
- * @property {(options?: RequestOptions) => Promise<SavedTitle[]>} watchlist  Last added first.
+ * @property {(options?: RequestOptions) => Promise<ListedTitle[]>} watchlist  Last added first.
  * @property {(id: string, place?: {addedAt?: string|null}) => Promise<void>} addToWatchlist  addedAt, from
  *   removeFromWatchlist, puts a title back in its old place.
  * @property {(id: string) => Promise<string|null>} removeFromWatchlist  Answers when it had been added.

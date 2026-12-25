@@ -1,15 +1,14 @@
 import { useState } from 'react';
-import { summaryLine } from '../../domain/format.js';
 import { useTouchScreen } from '../../hooks/useTouchScreen.js';
 import { BottomSheet } from '../ui/BottomSheet.jsx';
 import { Icon } from '../ui/Icon.jsx';
 import styles from './CardActions.module.css';
-import { Poster } from './Poster.jsx';
 import { RateButtons } from './RateButtons.jsx';
+import { TitlePreview } from './TitlePreview.jsx';
 
 /**
  * Rating and saving a title from its card. With a mouse there are three small buttons. A finger needs more room, so a
- * touch screen gets one bigger button that opens the same three with their names.
+ * touch screen gets one bigger button that opens the same three with their names, below what the title is about.
  * actions: from useItemActions. variant: "overlay" on a poster, "compact" beside a text.
  */
 export function CardActions({ item, actions, variant }) {
@@ -50,13 +49,7 @@ function Choices({ item, actions, onChosen }) {
 
   return (
     <>
-      <div className={styles.about}>
-        <Poster src={item.poster} title={item.title} eager className={styles.poster} />
-        <div className={styles.text}>
-          <p className={styles.title}>{item.title}</p>
-          <p className={styles.meta}>{summaryLine(item)}</p>
-        </div>
-      </div>
+      <TitlePreview item={item} />
       <RateButtons
         {...actions}
         onLike={choose(actions.onLike)}

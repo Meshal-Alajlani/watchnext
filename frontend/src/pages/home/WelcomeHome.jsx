@@ -1,28 +1,16 @@
-import { GenreRow } from '../../components/movie/GenreRow.jsx';
 import { MovieRow } from '../../components/movie/MovieRow.jsx';
 import { Poster } from '../../components/movie/Poster.jsx';
 import { Button } from '../../components/ui/Button.jsx';
-import { Icon } from '../../components/ui/Icon.jsx';
-import { SECTIONS } from '../../domain/sections.js';
 import { useApiQuery } from '../../hooks/useApiQuery.js';
 import { queries } from '../../services/cache/queries.js';
 import styles from './Home.module.css';
+import { TasteRow } from './TasteRow.jsx';
 
-const SHOWCASE = [
-  { genre: 'Sci-Fi', title: 'Mind-bending sci-fi' },
-  { genre: 'Animation', title: 'Animated favorites' },
-  { genre: 'Comedy', title: 'Comedies everyone loves' },
-  { genre: 'Crime', title: 'Crime classics' },
-];
-
-const FEATURES = [
-  {
-    icon: 'sparkles',
-    title: 'Learns your taste',
-    text: 'A model trained on 32 million ratings picks movies like the ones you love.',
-  },
-  { icon: 'film', title: 'Never miss a sequel', text: 'Continue a series right where you left off.' },
-  { icon: 'shield', title: 'Family mode', text: 'Hide 18+ movies everywhere with one switch.' },
+// One famous title of each section.
+const EXAMPLES = [
+  { title: { id: 'tt1375666', name: 'Inception' }, row: 'moreLikeThis' },
+  { title: { id: 'tt0903747', name: 'Breaking Bad' }, row: 'shows' },
+  { title: { id: 'tt2560140', name: 'Attack on Titan' }, row: 'moreAnime' },
 ];
 
 /** The home page for visitors who aren't signed in. */
@@ -30,7 +18,7 @@ export function WelcomeHome() {
   const popular = useApiQuery(queries.popular({ limit: 24 }));
   const items = popular.data?.items ?? [];
 
-  const scrollToPopular = () => document.getElementById('popular')?.scrollIntoView({ behavior: 'smooth' });
+  const scrollToExamples = () => document.getElementById('examples')?.scrollIntoView({ behavior: 'smooth' });
 
   return (
     <>
@@ -43,45 +31,31 @@ export function WelcomeHome() {
         </div>
         <div className={styles.shade} aria-hidden="true" />
         <div className={`container ${styles.welcomeContent}`}>
-          <p className={styles.eyebrow}>
-            <Icon name="sparkles" size={16} /> Movie picks that learn from you
-          </p>
           <h1 className={styles.welcomeTitle}>
             Find what to
             <br />
             watch next.
           </h1>
           <p className={styles.welcomeText}>
-            Give a thumbs up to movies you love. WatchNext learns your taste and finds your next favorite.
+            Like a few movies, shows or anime you love. WatchNext learned from millions of ratings what goes together, and
+            finds your next one.
           </p>
           <div className={styles.actions}>
             <Button variant="primary" size="lg" to="/login?mode=signup">
               Get started
             </Button>
-            <Button size="lg" onClick={scrollToPopular}>
-              Browse popular
+            <Button size="lg" onClick={scrollToExamples}>
+              See examples
             </Button>
           </div>
         </div>
       </section>
 
-      <section className={`container ${styles.features}`} aria-label="Features">
-        {FEATURES.map((feature) => (
-          <div key={feature.title} className={styles.feature}>
-            <span className={styles.featureIcon}>
-              <Icon name={feature.icon} size={20} />
-            </span>
-            <h2 className={styles.featureTitle}>{feature.title}</h2>
-            <p className={styles.featureText}>{feature.text}</p>
-          </div>
+      <div id="examples">
+        {EXAMPLES.map((example) => (
+          <TasteRow key={example.title.id} {...example} />
         ))}
-      </section>
-
-      <div id="popular">
-        <MovieRow title="Popular right now" items={items} loading={popular.loading} />
-        {SHOWCASE.map((row) => (
-          <GenreRow key={row.genre} section={SECTIONS.movies} {...row} />
-        ))}
+        <MovieRow title="Popular movies" items={items} loading={popular.loading} />
       </div>
     </>
   );

@@ -1,4 +1,5 @@
 .card {
+  --color-text-secondary: var(--color-text-on-glow);
   position: relative;
   isolation: isolate;
   display: flex;

@@ -1,0 +1,28 @@
+.footer {
+  padding-block: 24px;
+  border-top: 1px solid var(--color-separator);
+  color: var(--color-text-tertiary);
+  font-size: var(--text-xs);
+}
+
+.footer a {
+  color: var(--color-text-secondary);
+}
+
+.footer a:hover {
+  color: var(--color-text);
+}
+
+.summary {
+  width: max-content;
+  padding-block: 13px; /* a finger's size */
+  cursor: pointer;
+}
+
+.summary:hover {
+  color: var(--color-text-secondary);
+}
+
+.sources {
+  max-width: 90ch;
+}

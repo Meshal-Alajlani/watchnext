@@ -6,8 +6,9 @@ import { FilterChips } from '../components/ui/FilterChips.jsx';
 import { SegmentedControl } from '../components/ui/SegmentedControl.jsx';
 import { ErrorMessage, StateMessage } from '../components/ui/StateMessage.jsx';
 import { useKeep } from '../context/library/useKeep.js';
+import { sectionOptions } from '../domain/sectionFilter.js';
 import { SECTIONS } from '../domain/sections.js';
-import { arrange, readChoices, sectionOptions, SORT_OPTIONS, toParams } from '../domain/watchlist.js';
+import { arrange, readChoices, SORT_OPTIONS, toParams } from '../domain/watchlist.js';
 import { useApiQuery } from '../hooks/useApiQuery.js';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
 import { useTouchScreen } from '../hooks/useTouchScreen.js';
@@ -52,7 +53,7 @@ export function WatchlistPage() {
 /** One tab of the list. section: undefined for all of them together. */
 function SavedTitles({ items, section }) {
   const touch = useTouchScreen();
-  if (items.length > 0) return <GrowingGrid items={items} note="rating" />;
+  if (items.length > 0) return <GrowingGrid items={items} implied="saved" />;
   return (
     <StateMessage
       icon="bookmark"

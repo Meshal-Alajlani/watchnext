@@ -1,0 +1,138 @@
+/* No curves, no blur, movements in hard steps, and our own hand-drawn letters. */
+@font-face {
+  font-family: 'WN Pixel';
+  font-display: block;
+  src: url('../letters/pixel.woff') format('woff');
+}
+
+@font-face {
+  font-family: 'WN Pixel Bold';
+  font-display: block;
+  src: url('../letters/pixel-bold.woff') format('woff');
+}
+
+@font-face {
+  font-family: 'WN Pixel Big';
+  font-display: block;
+  src: url('../letters/pixel-big.woff') format('woff');
+}
+
+:root[data-pixel] {
+  --font-pixel: 'WN Pixel', 'Inter', system-ui, sans-serif;
+  --font-pixel-bold: 'WN Pixel Bold', 'Inter', system-ui, sans-serif;
+  --font-pixel-big: 'WN Pixel Big', 'Inter', system-ui, sans-serif;
+
+  --radius-xs: 0px;
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+  --radius-pill: 0px;
+  --glass-blur: none;
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+  --ease-out: steps(4, end);
+  --ease-spring: steps(3, end);
+
+  /* What moves here moves in drawn steps, see the motion.css of a theme. */
+  --duration-fast: 0ms;
+  --duration: 0ms;
+  --duration-slow: 0ms;
+
+  /* Everything starts on the grid of our pixels. */
+  --gutter: max(round(clamp(16px, 4vw, 64px), 2px), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+
+  /* Corners cut in two steps of one pixel. */
+  --far: calc(100% - 4px);
+  --near: calc(100% - 2px);
+  --cut: polygon(
+    0 4px, 2px 4px, 2px 2px, 4px 2px, 4px 0,
+    var(--far) 0, var(--far) 2px, var(--near) 2px, var(--near) 4px, 100% 4px,
+    100% var(--far), var(--near) var(--far), var(--near) var(--near), var(--far) var(--near), var(--far) 100%,
+    4px 100%, 4px var(--near), 2px var(--near), 2px var(--far), 0 var(--far)
+  );
+
+  *,
+  *::before,
+  *::after {
+    border-radius: 0 !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  /* One of our pixels is two of the screen's: the small letters are always 20px high, the big ones 40px. Nothing in between. */
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-pixel-bold) !important;
+    font-size: 20px !important;
+    font-weight: 400 !important;
+    font-synthesis: none;
+    letter-spacing: 0 !important;
+    line-height: 1.2 !important;
+  }
+
+  h1 {
+    font-family: var(--font-pixel-big) !important;
+    font-size: 40px !important;
+    line-height: 1.05 !important;
+  }
+
+  /* No blue flash from the browser: buttons, cards and tabs show a press in the theme's own way. */
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* The scene behind the top of every page, see backdrop.js. */
+.pixel-backdrop {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.pixel-backdrop canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  image-rendering: pixelated;
+}
+
+/* Drawings that are enlarged without smoothing. */
+.pixel-scene,
+.pixel-mosaic,
+.pixel-effect {
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.pixel-mosaic {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+}
+
+.pixel-effect {
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: 9999;
+  overflow: visible;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.pixel-effect::backdrop {
+  display: none;
+}
+
+/* A poster, while an effect plays with a copy of it. */
+.pixel-gone {
+  visibility: hidden;
+}

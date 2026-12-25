@@ -136,7 +136,7 @@ Sign-in required (Firebase ID token in `Authorization: Bearer`, verified in PHP 
 - `GET /me/upcoming` returns what's next for the liked, saved and started titles, soonest first.
 - `GET /me/watching` returns the started shows and anime with something left to watch. `PUT /me/progress/{id}` and `DELETE /me/progress/{id}` change the season and episode.
 - `GET /me/ratings`, `PUT /me/ratings/{id}` with `{"liked": true|false}`, `DELETE /me/ratings/{id}`.
-- `GET /me/watchlist`, `PUT /me/watchlist/{id}`, `DELETE /me/watchlist/{id}`. Each saved title says its section and IMDb rating. The list comes in one answer (up to 5,000 titles, about 200 KB), so the tabs and the sorting work without asking again.
+- `GET /me/watchlist`, `PUT /me/watchlist/{id}`, `DELETE /me/watchlist/{id}`. Each saved title says its section, and like every card its IMDb rating. The list comes in one answer (up to 5,000 titles, about 200 KB), so the tabs and the sorting work without asking again.
 
 Movie details are fetched from OMDb in parallel (curl_multi) once per movie, then served from MySQL. Only movies that somebody waits for are asked about again, once a week, until they are out (`scripts/refresh_releases.php`).
 A script pre-fills the cache within the 1,000 calls a day limit: first what is on people's pages, then the rest. Weak shows and anime come last.
@@ -174,11 +174,30 @@ Stories: OMDb gives IMDb's own short story. It cuts the longer ones in the middl
 - A title that has a poster and a plot is answered right away. OMDb is asked after the answer was sent (`CachedCatalog::fetchPostponed`), for the next visit.
 - Google's sign-in window is only prepared on the sign-in page. On phones it used to hold up the first request of every visit.
 
+### Themes
+
+The user picks a look on the Profile page. It stays on that device (`ThemeChoice`, in localStorage).
+
+- `themes/themes.js` is the list. A new theme is one entry there and one folder. No page or component changes.
+- `ThemeSwitch` puts a theme on and takes it off. It loads the theme's code and styles only when it's chosen, so the original look downloads nothing extra. If a theme can't be loaded, the site opens in the original look.
+- Themes style the app through its class names (`MovieCard__card`), which `classNames.js` keeps readable and unique.
+- A theme hears what the user does through `Moments` (Observer): the library says "changed", the theme plays its effect. The library doesn't know that themes exist.
+- Everything a theme starts returns a function that ends it. So switching leaves nothing behind.
+- `themes/pixel/` is what the pixel art themes share: painting, letters, short effects, frames, icons, and the styles of every button and card. A theme fills in its own colors and drawings through CSS variables (`--px-...`), and says what happens after each answer with `answerChanges(moments, moves)`.
+- `themes/drivein/` is Hill Drive-In: `landscape/` (the scene), `details/` (small drawings inside the page), `moves/` (effects), `styles/`. To see another time of day, add `?hour=18` to the address.
+- `themes/castle/` is Dracula's Castle: `scene/` (the sky, the moon and the walk from one place to the next), `places/` (what each page shows of the castle), `drawing/` (light, stones, wood, flames and the clock, shared by the places), `rooms/` (what's between the rows and at the end of the page), `light/` (the candle in the visitor's hand), `moves/` (the Count's powers), `details/`, `styles/`. `Visitor` knows where the light is and tells whoever lives in the dark (Observer). The moon has the phase of the real one. To see another phase, add `?moon=0.45` to the address.
+- Each page of the castle is another place (Strategy). `places/places.js` lists which page shows which one: Home the front, TV shows the gate, Anime the garden, Search the library, Watchlist the cellar. All other pages show the front. A place decides where things go (`plan`), paints them (`paintFar`, `paintNear`) and starts what moves there (`live`). `CastleScene` doesn't know any place by name, so a new one is a folder and one line in the list.
+- The places show the user's own numbers: a lantern for each show being watched, a rose for each liked anime, a bottle for each saved title. They ask the server for nothing extra. The roses come from `Tally` (Observer), which the profile tells its numbers. The lanterns and bottles are counted on the page itself.
+- `themes/rental/` is Night Rental, a video shop on a rainy night: `shop/` (the room, its window and lamps), `details/` (the shelves and the punched card of a season), `moves/` (stamp, ticket, tapes that fall behind the shelf, lamps that can be switched off), `styles/`.
+- `themes/booth/` is Projection Booth, a dark cinema: `hall/` (screen, projector, curtains and seats), `details/` (the stage of the top pick and the film strip of a season), `moves/` (the beam, the closing iris, the cut picture, the curtain), `styles/`.
+- `rental/shop/plan.js` and `booth/hall/plan.js` only decide where things go, from the measured page. The painters next to them only draw. So a new kind of page needs one more case in the plan.
+- In a theme's styles, write `border-image-source: none`, not `border-image: none`: the build tool shortens the second one to nothing.
+
 ## 10. Status (December 2026)
 - Done: data pipeline and EASE model in Colab, PHP REST API with MySQL on alwaysdata (https://watchnext.alwaysdata.net), Firebase Authentication (email and Google), React frontend on GitHub Pages (https://meshal-alajlani.github.io/watchnext/).
 - Layout: `--columns` in `tokens.css` is the only place that decides how many posters fit. Rows, grids and wide cards all use it, so every page has the same left and right edges. A row with too few movies to fill the page uses wide cards (`WideCard`). `WideCard` and `WatchingCard` share one frame (`WideCardFrame`).
 - Panels: `BottomSheet` slides up from the bottom of a phone. With `anchored` it's a small menu beside its button on a wide screen, placed with CSS only. It opens below, above or beside the button, wherever there is room. A swipe down (`useSwipeDown`), Cancel, Escape or a tap beside it closes it, and it slides away before it's gone.
-- Moving things: a card that leaves a row or a grid lets the others slide into its place (`useSlideIntoPlace`). Everything that moves is off when the device asks for reduced motion.
+- Moving things: a card that leaves a row or a grid lets the others slide into its place (`useSlideIntoPlace`), and the row itself stays where the user left it (`useStillRow`), so a card that comes back with Undo is in sight. Everything that moves is off when the device asks for reduced motion.
 - Features: personal home rows and a top-picks carousel, "See all picks", search with sort and decade filters (kept in the address) and a page for every genre, movie pages with series, director and model rows, likes, dislikes and watchlist, a profile page.
 - Hide 18+ setting on the profile page, saved in MySQL: hides movies rated R, NC-17 and TV-MA everywhere.
 

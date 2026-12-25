@@ -7,9 +7,7 @@ export function RelatedRows({ item, related }) {
 
   return (
     <>
-      {/* Series rows show the order of the series, so rated films stay. The API lists earlier films closest first. */}
-      <MovieRow title="Earlier in the series" items={[...related.earlier].reverse()} />
-      <MovieRow title="Next in the series" items={related.next} />
+      <MovieRow title="The rest of the series" items={inWatchOrder(related)} note="place" />
       {item.directors.length > 0 && (
         <MovieRow
           title={`More from ${item.directors[0]}`}
@@ -24,4 +22,12 @@ export function RelatedRows({ item, related }) {
       <MovieRow title="Anime like this" items={withoutKnown(related.moreAnime)} size={related.moreAnime.length} />
     </>
   );
+}
+
+/** The films of the series, first to last. Rated ones stay, because this is an order and not a suggestion. The API lists earlier films closest first. */
+function inWatchOrder({ earlier, next }) {
+  return [
+    ...earlier.map((film) => ({ ...film, place: 'Before this one' })).reverse(),
+    ...next.map((film) => ({ ...film, place: 'After this one' })),
+  ];
 }

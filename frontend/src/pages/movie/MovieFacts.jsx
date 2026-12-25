@@ -3,7 +3,7 @@ import styles from './Movie.module.css';
 
 const IN_ONE_ROW = 7; // more than this take two rows, as even as possible
 
-/** The details, right under the story: people first, then seasons, language and awards. Cards on a large screen, a short list on a phone. */
+/** The details, right under the story: people first, then seasons, language and awards. Columns on a large screen, a short list on a phone. */
 export function MovieFacts({ item }) {
   const facts = factsOf(item);
   if (facts.length === 0) return null;

@@ -82,7 +82,7 @@
   padding: 12px 14px;
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-md);
-  background: linear-gradient(135deg, hsl(var(--hue) 42% 36%), hsl(calc(var(--hue) + 30) 55% 15%));
+  background: linear-gradient(135deg, hsl(var(--hue) 26% 25%), hsl(calc(var(--hue) + 24) 30% 13%));
   font-weight: var(--weight-semibold);
   line-height: 1.2;
   transition:

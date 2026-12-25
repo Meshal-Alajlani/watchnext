@@ -6,7 +6,7 @@ declare(strict_types=1);
 final class ItemPresenter
 {
     // Ratings hidden by the "Hide 18+" setting.
-    private const MATURE = ['R', 'NC-17', 'X', 'TV-MA'];
+    private const MATURE = ['R', 'NC-17', 'X', 'TV-MA', '18+'];
 
     public static function isMature(?string $ageRating): bool
     {
@@ -25,6 +25,7 @@ final class ItemPresenter
             'poster' => $row['poster_url'],
             'ageRating' => $row['age_rating'],
             'mature' => self::isMature($row['age_rating']),
+            'imdbRating' => self::rating($row),
         ];
     }
 
@@ -34,11 +35,10 @@ final class ItemPresenter
         return [
             'plot' => ShortStory::of($row['plot']),
             'runtime' => $row['runtime'],
-            'imdbRating' => self::rating($row),
         ];
     }
 
-    public static function rating(array $row): ?float
+    private static function rating(array $row): ?float
     {
         return $row['imdb_rating'] === null ? null : (float) $row['imdb_rating'];
     }

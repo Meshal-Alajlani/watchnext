@@ -100,7 +100,7 @@ final class UserController extends Controller
         return ['results' => $cards, 'nextOffset' => $more ? $offset + $limit : null];
     }
 
-    // GET /me/ratings?liked=1  -> newest first
+    // GET /me/ratings?liked=1  -> newest first. Each card also has its section, so the page can filter.
     public function ratings(): array
     {
         $user = $this->auth->requireUser();
@@ -108,11 +108,7 @@ final class UserController extends Controller
         $stmt = $this->db->prepare("SELECT item_id, liked, rated_at FROM ratings WHERE user_id = ?$filter ORDER BY rated_at DESC LIMIT " . self::MAX_RATINGS);
         $stmt->execute([$user['id']]);
         $ratings = $stmt->fetchAll();
-        $rows = $this->catalog->cards(array_column($ratings, 'item_id'));
-        $cards = [];
-        foreach ($this->cards($rows) as $card) {
-            $cards[$card['id']] = $card;
-        }
+        $cards = array_column($this->cardsWithSection(array_column($ratings, 'item_id')), null, 'id');
         $out = [];
         foreach ($ratings as $r) {
             if (isset($cards[$r['item_id']])) {
@@ -147,17 +143,10 @@ final class UserController extends Controller
         return ['id' => $id, 'myRating' => null];
     }
 
-    // GET /me/watchlist  -> last added first. Each card also has its section and IMDb rating, so the page can filter and sort.
+    // GET /me/watchlist  -> last added first. Each card also has its section, so the page can filter.
     public function watchlist(): array
     {
-        $ids = $this->myWatchlist()->ids();
-        $rows = $this->catalog->cards($ids);
-        $sections = (new TitleSections($this->db))->of($ids);
-        $cards = [];
-        foreach ($this->cards($rows) as $card) {
-            $cards[] = $card + ['section' => $sections[$card['id']], 'imdbRating' => ItemPresenter::rating($rows[$card['id']])];
-        }
-        return ['results' => $cards];
+        return ['results' => $this->cardsWithSection($this->myWatchlist()->ids())];
     }
 
     // PUT /me/watchlist/tt0468569   (Undo sends {"addedAt": "2026-12-23 11:58:00"}, so the title goes back to its old place)
@@ -179,6 +168,14 @@ final class UserController extends Controller
         $watchlist = $this->myWatchlist();
         $this->requireValidId($id);
         return ['id' => $id, 'inWatchlist' => false, 'addedAt' => $watchlist->remove($id)];
+    }
+
+    /** Cards in the order of $ids, each with the section it belongs to. @param list<string> $ids */
+    private function cardsWithSection(array $ids): array
+    {
+        $sections = (new TitleSections($this->db))->of($ids);
+        return array_map(static fn(array $card): array => $card + ['section' => $sections[$card['id']]],
+            $this->cards($this->catalog->cards($ids)));
     }
 
     private function myWatchlist(): Watchlist

@@ -1,0 +1,137 @@
+/* A row of the page is a strip of film, and its title is on the can that it came from. */
+:root[data-pixel][data-theme='booth'] {
+  --px-between: 20px; /* a step of the hall, see stepUrl in signs.js */
+  --px-between-width: 192px;
+  --px-end: 176px; /* see hall/theEnd.js */
+
+  /* The posters behind the first page of a visitor hang below the curtain. */
+  .Home__welcome {
+    margin-top: 24px;
+  }
+
+  /* The heading needs a hall around it. */
+  @media (min-width: 761px) {
+    .Home__greeting {
+      padding-top: 64px;
+      padding-bottom: 34px;
+    }
+
+    .Page__header {
+      padding-top: 24px;
+    }
+
+    &:not(:has(.Tonight__card)) .Page__subtitle {
+      margin-top: 32px;
+    }
+
+    .Page__header:not(:has(.Page__subtitle)) {
+      padding-bottom: 14px;
+    }
+  }
+
+  /* No room for the screen beside the words: they stand on it, and the buttons on the ledge below. */
+  @media (min-width: 761px) and (max-width: 1300px) {
+    .Home__greeting {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 34px;
+      padding-top: 84px;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .Home__greeting {
+      padding-top: 30px;
+      padding-bottom: 14px;
+      row-gap: 26px;
+    }
+
+    .Page__header,
+    .Profile__heading {
+      padding-top: 24px;
+    }
+
+    .Page__intro {
+      padding-top: 56px;
+    }
+
+    &:not(:has(.Tonight__card)) .Page__subtitle {
+      margin-top: 20px;
+    }
+  }
+
+  .MovieRow__title,
+  .EpisodeRatings__title,
+  .Upcoming__groupTitle {
+    width: fit-content;
+    padding: 6px 18px 4px;
+    border: 0 solid;
+    border-image: var(--bo-can) 8 16 6 16 fill / 8px 16px 6px 16px;
+  }
+
+  .MovieRow__stage {
+    --cell: round(down, calc((100cqw - 2 * var(--gutter) - (var(--across) - 1) * var(--grid-gap)) / var(--across)), 2px);
+  }
+
+  .MovieRow__scroller {
+    padding-bottom: 22px;
+  }
+
+  /* Behind the posters: the film, and in it the holes. Between two pictures there are none, so nothing has to fit. */
+  .MovieRow__cell,
+  .MovieGrid__grid .MovieCard__card {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .MovieRow__cell::before,
+  .MovieRow__cell::after {
+    position: absolute;
+    top: -8px;
+    left: 0;
+    z-index: -1;
+    height: calc(round(var(--picture), 2px) + 16px);
+    content: '';
+  }
+
+  .MovieRow__cell::before {
+    right: calc(-1 * var(--grid-gap));
+    background: var(--px-raised);
+  }
+
+  .MovieRow__cell:first-child::before {
+    left: -8px;
+  }
+
+  .MovieRow__cell:last-child::before {
+    right: -8px;
+  }
+
+  .MovieRow__cell::after,
+  .MovieGrid__grid .MovieCard__media::before {
+    width: round(down, 100%, 8px);
+    background:
+      var(--bo-holes) 0 0 / 8px 8px repeat-x,
+      var(--bo-holes) 0 100% / 8px 8px repeat-x;
+  }
+
+  /* On a page with many titles, every one is a picture that was cut out. */
+  .MovieGrid__grid .MovieCard__media::before,
+  .MovieGrid__grid .MovieCard__media:is(:hover, :focus-within)::before {
+    position: absolute;
+    inset: -8px auto;
+    left: 0;
+    z-index: -1;
+    background-color: var(--px-raised);
+    clip-path: none;
+    content: '';
+  }
+
+  .MovieGrid__grid .MovieCard__media::before {
+    width: 100%;
+  }
+
+  .MovieCard__card {
+    gap: 18px;
+  }
+}

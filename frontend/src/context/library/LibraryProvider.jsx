@@ -13,7 +13,7 @@ import { LibraryStore } from './LibraryStore.js';
  * It only connects the parts: LibraryStore remembers the choices, LibraryActions changes them.
  */
 export function LibraryProvider({ children }) {
-  const { api, cache } = useServices();
+  const { api, cache, moments } = useServices();
   const { user } = useAuth();
   const { refresh: refreshProfile } = useProfile();
   const toast = useToast();
@@ -29,9 +29,10 @@ export function LibraryProvider({ children }) {
       cache.markOld(PERSONAL_KINDS);
       refreshProfile();
     };
-    const { setRating, setInWatchlist, setPlace } = new LibraryActions({ store, api, toast, onSaved });
+    const onChange = (change) => moments.tell('change', change);
+    const { setRating, setInWatchlist, setPlace } = new LibraryActions({ store, api, toast, onChange, onSaved });
     return { store, setRating, setInWatchlist, setPlace };
-  }, [api, cache, refreshProfile, toast, userId]);
+  }, [api, cache, moments, refreshProfile, toast, userId]);
 
   return <LibraryContext value={library}>{children}</LibraryContext>;
 }

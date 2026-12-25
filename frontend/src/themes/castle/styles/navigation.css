@@ -1,0 +1,59 @@
+/* The bar at the top, the tabs on phones, and the candle that is the mouse. */
+:root[data-pixel][data-theme='castle'] {
+  --px-tabs-above: 32px; /* see candelabrum.js */
+  --px-sheet-edge-size: 28px 10px; /* a sheet comes up like a battlement */
+
+  @media (hover: hover) and (pointer: fine) {
+    cursor: var(--ct-cursor) 2 2, auto;
+
+    :is(a, button, summary, label, select, [role='radio']):not(:disabled) {
+      cursor: var(--ct-cursor-lit) 2 2, pointer;
+    }
+  }
+
+  .NavBar__link {
+    position: relative;
+  }
+
+  .NavBar__active {
+    background: none;
+    color: var(--color-text);
+  }
+
+  /* A candle stands under the page you are on. */
+  .NavBar__active::after {
+    position: absolute;
+    bottom: -16px;
+    left: calc(50% - 6px);
+    width: 12px;
+    height: 24px;
+    background: var(--ct-candle-lit);
+    content: '';
+  }
+
+  .TabBar__active {
+    color: var(--color-text);
+  }
+
+  .TabBar__tab,
+  .NavBar__link {
+    position: relative;
+  }
+
+  /* The shadow that took a title looks out of the tab. */
+  .ct-watched::before {
+    position: absolute;
+    top: 2px;
+    left: calc(50% - 9px);
+    z-index: 1;
+    width: 18px;
+    height: 6px;
+    background: var(--ct-eyes);
+    animation: ct-look 900ms steps(1) both;
+    content: '';
+  }
+
+  .NavBar__link.ct-watched::before {
+    top: -2px;
+  }
+}

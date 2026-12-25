@@ -8,7 +8,7 @@ CREATE TABLE IF NOT EXISTS users (
     id            INT UNSIGNED NOT NULL AUTO_INCREMENT,
     firebase_uid  VARCHAR(128) NOT NULL,
     display_name  VARCHAR(100) NULL,
-    hide_mature   TINYINT(1)   NOT NULL DEFAULT 0,      -- "Hide 18+" setting (hides R, NC-17, TV-MA)
+    hide_mature   TINYINT(1)   NOT NULL DEFAULT 0,      -- "Hide 18+" setting (hides R, NC-17, X, TV-MA, 18+)
     created_at    TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
     UNIQUE KEY uq_users_firebase (firebase_uid)

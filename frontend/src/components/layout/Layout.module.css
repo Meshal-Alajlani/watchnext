@@ -41,31 +41,9 @@
   top: 12px;
 }
 
-.footer {
-  padding-block: 28px;
-  border-top: 1px solid var(--color-separator);
-  color: var(--color-text-tertiary);
-  font-size: var(--text-xs);
-}
-
 /* While a page is loading it's short, and the footer would jump away when the rest arrives. */
-.shell:has([aria-busy='true']) .footer {
+.shell:has([aria-busy='true']) > footer {
   visibility: hidden;
-}
-
-.footer a {
-  color: var(--color-text-secondary);
-}
-
-.footer a:hover {
-  color: var(--color-text);
-}
-
-.footerInner {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 8px 24px;
 }
 
 /* Leave room for the tab bar on phones. */

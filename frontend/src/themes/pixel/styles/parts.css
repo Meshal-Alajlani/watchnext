@@ -1,0 +1,216 @@
+/* What every pixel theme does with the parts of the app. */
+:root[data-pixel] {
+  /* Painted letters for headings and numbers, plain ones for what is read. */
+  .NavBar__brand,
+  .RatingGrid__rating {
+    font: 400 20px/1 var(--font-pixel-bold);
+    letter-spacing: 0;
+  }
+
+  .MovieCard__title,
+  .Home__startTitle {
+    font: 600 var(--text-sm) / 1.3 var(--font-sans) !important;
+  }
+
+  .Profile__groupTitle {
+    color: var(--color-text-secondary);
+    font: 600 var(--text-xs) / 1.5 var(--font-sans) !important;
+  }
+
+  @media (max-width: 760px) {
+    .Movie__title {
+      font: 400 20px/1.2 var(--font-pixel-bold) !important;
+    }
+  }
+
+  /* ---------- Above the page ---------- */
+  .NavBar__nav {
+    border-color: transparent;
+    background: var(--px-panel);
+    box-shadow: 0 2px 0 var(--px-rim), 0 4px 0 var(--px-dark);
+  }
+
+  /* At the top of a page the scene goes on behind the bar. */
+  &[data-top] .NavBar__nav {
+    background: none;
+    box-shadow: none;
+  }
+
+  &[data-top] .NavBar__link,
+  &[data-top] .NavBar__searchLink,
+  &:has(.Tonight__card) .Page__subtitle {
+    color: var(--color-text);
+  }
+
+  /* A theme draws the tab bar's edge on a canvas, which rises above it by --px-tabs-above. */
+  .TabBar__bar {
+    border: 0;
+    background: none;
+  }
+
+  .TabBar__bar > canvas {
+    position: absolute;
+    top: calc(-1 * var(--px-tabs-above));
+    left: 0;
+    z-index: -1;
+  }
+
+  .TabBar__tab {
+    padding-top: 4px;
+  }
+
+  .Toast__toast {
+    border: 2px solid transparent;
+    border-image: var(--px-banner) 10 fill / 10px;
+    background: none;
+  }
+
+  .BottomSheet__sheet {
+    border-color: transparent;
+    background: var(--px-panel);
+  }
+
+  /* From below, a sheet has the theme's own upper edge. */
+  @media (max-width: 760px) and (min-height: 560px) {
+    .BottomSheet__sheet {
+      overflow: visible;
+    }
+
+    .BottomSheet__sheet::before {
+      position: absolute;
+      inset: -18px 0 auto;
+      height: 18px;
+      background: var(--px-sheet-edge) 50% 0 / var(--px-sheet-edge-size) repeat-x;
+      content: '';
+    }
+  }
+
+  @media (min-width: 761px) {
+    .BottomSheet__anchored {
+      background: none;
+    }
+  }
+
+  /* Where the keyboard is: a lit frame, with corner marks around a card. */
+  :focus-visible {
+    outline: 2px solid var(--px-light);
+    outline-offset: 2px;
+  }
+
+  .Search__genre:focus-visible {
+    outline-offset: -6px;
+  }
+
+  .MovieCard__link:focus-visible,
+  .WideCardFrame__link:focus-visible::after,
+  .WhereYouStopped__place:focus-visible::after {
+    outline: none;
+  }
+
+  .MovieCard__media:has(> .MovieCard__link:focus-visible)::after,
+  .WideCardFrame__link:focus-visible::after,
+  .WhereYouStopped__place:focus-visible::after {
+    position: absolute;
+    border: 0 solid;
+    border-image: var(--px-focus) 12 / 12px;
+    content: '';
+    pointer-events: none;
+  }
+
+  .MovieCard__media:has(> .MovieCard__link:focus-visible)::after {
+    inset: -10px;
+    z-index: 2;
+  }
+
+  /* ---------- Cards ---------- */
+  /* The glow of a poster is a soft blur, and there is none here. */
+  .HomeHero__heroGlow,
+  .HomeHero__heroBackdrop,
+  .WideCardFrame__glow,
+  .Tonight__glow,
+  .Movie__glow,
+  .ProgressLine__done {
+    display: none;
+  }
+
+  @media (hover: hover) {
+    .MovieCard__media:is(:hover, :focus-within) {
+      box-shadow: none;
+      transform: translateY(-4px);
+    }
+
+    .MovieCard__media:is(:hover, :focus-within)::before {
+      position: absolute;
+      inset: 4px 0 -6px;
+      z-index: -1;
+      background: var(--px-dark);
+      clip-path: var(--cut);
+      content: '';
+    }
+  }
+
+  .MovieCard__media:has(.MovieCard__link:active) {
+    transform: translateY(2px);
+  }
+
+  .MovieCard__badge {
+    width: 30px;
+    height: 30px;
+    border: 0 solid;
+    border-image: var(--px-sign) 10 fill / 10px;
+    background: none;
+  }
+
+  .HomeHero__hero > canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: -1;
+    clip-path: var(--cut);
+  }
+
+  .ProgressLine__line {
+    position: relative;
+    height: 4px;
+    overflow: visible;
+    background: none;
+  }
+
+  .ProgressLine__line > canvas {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+  }
+
+  .WhereYouStopped__line {
+    position: absolute;
+    inset: auto 6px 0;
+  }
+
+  /* ---------- Rows ---------- */
+  .Layout__shell::before {
+    display: none;
+  }
+
+  .MovieRow__scroller {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .MovieRow__arrow:not([aria-disabled='true']) {
+    opacity: 1;
+  }
+
+  .MovieRow__more svg {
+    margin-left: 4px;
+  }
+
+  .MovieRow__page {
+    height: 4px;
+    background: var(--px-line);
+  }
+
+  .MovieRow__current {
+    background: var(--px-light);
+  }
+}

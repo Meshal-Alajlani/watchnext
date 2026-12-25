@@ -1,4 +1,7 @@
-.meta,
+.facts {
+  margin-top: 4px;
+}
+
 .because {
   margin-top: 4px;
   overflow: hidden;
@@ -6,10 +9,6 @@
   font-size: var(--text-xs);
   white-space: nowrap;
   text-overflow: ellipsis;
-}
-
-.mature {
-  color: var(--color-mature);
 }
 
 .news {

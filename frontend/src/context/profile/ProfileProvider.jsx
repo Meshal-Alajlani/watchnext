@@ -6,7 +6,7 @@ import { ProfileContext } from './ProfileContext.js';
 const EMPTY = { profile: null, error: null };
 
 export function ProfileProvider({ children }) {
-  const { api, cache } = useServices();
+  const { api, cache, tally } = useServices();
   const { user } = useAuth();
   const userId = user?.id ?? null;
   const [loaded, setLoaded] = useState({ userId: null, profile: null, error: null });
@@ -39,6 +39,8 @@ export function ProfileProvider({ children }) {
 
   // Ignore data that belongs to a previous user (after signing out or switching accounts).
   const current = userId && loaded.userId === userId ? loaded : EMPTY;
+
+  useEffect(() => tally.tell(current.profile), [tally, current.profile]);
 
   const value = useMemo(
     () => ({

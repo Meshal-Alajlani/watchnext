@@ -1,0 +1,202 @@
+/* Posters, the gate that holds them, the stage of the top pick, and seasons. */
+:root[data-pixel][data-theme='booth'] {
+  .Poster__poster {
+    clip-path: none;
+  }
+
+  /* ---------- The gate: two jaws close around the card under the mouse or the finger. The card itself stays ---------- */
+  .MovieCard__media,
+  .MovieCard__media:has(.MovieCard__link:active) {
+    transform: none;
+  }
+
+  .MovieCard__media:has(.MovieCard__link:active)::after,
+  .WideCardFrame__card:has(.WideCardFrame__link:active) .WideCardFrame__poster::after {
+    position: absolute;
+    inset: -6px -10px;
+    z-index: 2;
+    border: 0 solid;
+    border-image: var(--bo-gate) 8 12 / 8px 12px;
+    background:
+      linear-gradient(var(--brass) 0 0) 8px 50% / 4px 8px no-repeat,
+      linear-gradient(var(--brass) 0 0) calc(100% - 8px) 50% / 4px 8px no-repeat;
+    content: '';
+    pointer-events: none;
+  }
+
+  @media (hover: hover) {
+    .MovieCard__media:is(:hover, :focus-within) {
+      transform: none;
+    }
+
+    .MovieCard__media:is(:hover, :focus-within)::before {
+      content: none;
+    }
+
+    .WideCardFrame__card:hover {
+      transform: none;
+    }
+
+    .MovieCard__media:hover::after,
+    .WideCardFrame__card:hover .WideCardFrame__poster::after {
+      position: absolute;
+      inset: -6px -10px;
+      z-index: 2;
+      border: 0 solid;
+      border-image: var(--bo-gate) 8 12 / 8px 12px;
+      background:
+        linear-gradient(var(--brass) 0 0) 8px 50% / 4px 8px no-repeat,
+        linear-gradient(var(--brass) 0 0) calc(100% - 8px) 50% / 4px 8px no-repeat;
+      content: '';
+      pointer-events: none;
+    }
+  }
+
+  .WideCardFrame__poster {
+    position: relative;
+    overflow: visible;
+  }
+
+  /* ---------- What you said about a title ---------- */
+  .MovieCard__badge {
+    border-image-source: none;
+
+    svg {
+      display: none;
+    }
+  }
+
+  .MovieCard__liked,
+  .MovieCard__disliked {
+    width: 24px;
+    height: 22px;
+    background: var(--bo-bulb) no-repeat;
+  }
+
+  .MovieCard__disliked {
+    background-image: var(--bo-bulb-out);
+  }
+
+  .MovieCard__saved {
+    width: 30px;
+    height: 26px;
+    background: var(--bo-saved) no-repeat;
+  }
+
+  /* ---------- The top pick and Tonight. Their stage is drawn by stage.js ---------- */
+  .HomeHero__heroEyebrow {
+    color: var(--brass);
+  }
+
+  .HomeHero__heroPoster,
+  .Movie__poster {
+    box-shadow: 0 0 0 2px var(--ink), 0 0 0 4px var(--brass-dark);
+  }
+
+  .Tonight__poster > * {
+    box-shadow: 0 0 0 2px var(--ink), 0 0 0 4px var(--brass-dark);
+  }
+
+  /* The small posters are the next pictures of the film, and the lit frame shows which one is in the gate. */
+  .HomeHero__heroChoices {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .HomeHero__heroChoices::before {
+    position: absolute;
+    inset: -10px -8px;
+    z-index: -1;
+    background:
+      var(--bo-holes) 0 0 / 8px 8px repeat-x,
+      var(--bo-holes) 0 100% / 8px 8px repeat-x,
+      var(--px-raised);
+    content: '';
+  }
+
+  .HomeHero__heroChoice {
+    position: relative;
+    opacity: 1;
+  }
+
+  .HomeHero__heroChoice:not([aria-current='true']) .Poster__poster {
+    filter: brightness(0.5) saturate(0.7);
+  }
+
+  @media (hover: hover) {
+    .HomeHero__heroChoice:hover .Poster__poster {
+      filter: none;
+    }
+  }
+
+  .HomeHero__heroChoice[aria-current='true'] {
+    z-index: 1;
+    box-shadow: none;
+    transform: none;
+  }
+
+  .HomeHero__heroChoice[aria-current='true']::after {
+    position: absolute;
+    inset: -6px;
+    border: 0 solid;
+    border-image: var(--bo-aperture) 6 / 6px;
+    content: '';
+  }
+
+  @media (max-width: 640px) {
+    .HomeHero__heroChoices::before {
+      inset: -2px 40px -8px;
+    }
+  }
+
+  .HomeHero__dotMark {
+    width: 6px;
+    height: 6px;
+  }
+
+  .HomeHero__dotMark.HomeHero__dotActive {
+    width: 14px;
+    height: 6px;
+    background: var(--brass);
+  }
+
+  .Tonight__card > canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: -1;
+    clip-path: var(--cut);
+  }
+
+  .Tonight__card {
+    padding: 34px;
+  }
+
+  @media (max-width: 760px) {
+    .Tonight__card {
+      padding: 20px 18px;
+    }
+  }
+
+  /* ---------- Seasons. The film is drawn by filmStrip.js ---------- */
+  .WhereYouStopped__line {
+    inset-inline: 10px;
+  }
+
+  .EpisodeGrid__seen {
+    --px-frame: var(--px-lit);
+  }
+
+  .EpisodeGrid__episode[aria-current] {
+    --px-frame: var(--px-main);
+    color: var(--ink);
+  }
+
+  .RatingGrid__episode {
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.28), inset 0 -2px 0 rgba(0, 0, 0, 0.36), inset 0 0 0 2px rgba(0, 0, 0, 0.14);
+  }
+
+  .RatingGrid__episode[aria-current] {
+    box-shadow: inset 0 0 0 2px var(--beam), inset 0 0 0 4px var(--ink);
+  }
+}

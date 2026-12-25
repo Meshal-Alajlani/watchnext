@@ -21,6 +21,7 @@ export function RateButtons({ myRating, inWatchlist, onLike, onDislike, onToggle
       pressed: liked,
       onClick: onLike,
       text: liked ? 'Liked' : 'Like',
+      name: `Like ${title}`,
       description: liked ? `Remove your like from ${title}` : `Like ${title}`,
     },
     {
@@ -29,6 +30,7 @@ export function RateButtons({ myRating, inWatchlist, onLike, onDislike, onToggle
       pressed: disliked,
       onClick: onDislike,
       text: 'Not for me',
+      name: `${title} is not for me`,
       description: disliked ? `Undo "not for me" on ${title}` : `Mark ${title} as not for me`,
     },
     {
@@ -37,6 +39,7 @@ export function RateButtons({ myRating, inWatchlist, onLike, onDislike, onToggle
       pressed: inWatchlist,
       onClick: onToggleWatchlist,
       text: inWatchlist ? 'In watchlist' : 'Watchlist',
+      name: `${title} on your watchlist`,
       description: inWatchlist ? `Remove ${title} from your watchlist` : `Add ${title} to your watchlist`,
     },
   ];
@@ -54,7 +57,7 @@ export function RateButtons({ myRating, inWatchlist, onLike, onDislike, onToggle
           type="button"
           className={`${iconsOnly ? styles.round : styles.pill} ${styles[control.key]}`}
           aria-pressed={control.pressed}
-          aria-label={iconsOnly ? control.description : undefined}
+          aria-label={iconsOnly ? control.name : undefined} // always the same: aria-pressed says whether it's on
           title={iconsOnly ? control.description : undefined}
           onClick={press(control)}
         >

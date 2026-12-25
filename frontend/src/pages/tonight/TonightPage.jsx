@@ -17,7 +17,7 @@ export function TonightPage() {
   const { loading, error, reload, pick, another, previous } = useTonight(choice);
 
   return (
-    <div className={`container ${page.page}`}>
+    <div className={`container ${page.page} ${styles.wrap}`}>
       <header className={page.header}>
         <h1 className={page.title}>Tonight</h1>
         <p className={page.subtitle}>From your watchlist and your picks.</p>

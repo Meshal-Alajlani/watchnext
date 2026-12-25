@@ -1,21 +1,22 @@
 import { memo } from 'react';
 import { Link } from 'react-router';
 import { useItemActions } from '../../context/library/useItemActions.js';
-import { summaryLine } from '../../domain/format.js';
 import { showLength } from '../../domain/seasons.js';
 import { useOpenTitle } from '../../hooks/useOpenTitle.js';
 import { Icon } from '../ui/Icon.jsx';
-import { Rating } from '../ui/Rating.jsx';
 import { CardActions } from './CardActions.jsx';
+import { CardFacts } from './CardFacts.jsx';
 import styles from './MovieCard.module.css';
 import { OpeningPoster } from './OpeningPoster.jsx';
 
 /**
  * A poster card with quick like, dislike and watchlist buttons.
- * note: 'because' adds why it was picked, 'length' how long the whole show takes, 'rating' its IMDb rating, null nothing.
+ * note: 'because' adds why it was picked, 'length' how long the whole show takes, 'place' where it belongs in a series,
+ * null nothing.
+ * implied: 'like', 'dislike' or 'saved' on a page where every title is that, so the posters don't all say it.
  * memo: when a page redraws, cards that show the same item stay as they are.
  */
-export const MovieCard = memo(function MovieCard({ item, note = null }) {
+export const MovieCard = memo(function MovieCard({ item, note = null, implied = null }) {
   const actions = useItemActions(item);
   const { opening, link } = useOpenTitle(item);
   const label = item.year ? `${item.title} (${item.year})` : item.title;
@@ -27,24 +28,21 @@ export const MovieCard = memo(function MovieCard({ item, note = null }) {
           <OpeningPoster item={item} opening={opening} alt={`Poster of ${item.title}`} />
         </Link>
         <div className={styles.badges} aria-hidden="true">
-          <span className={styles.state}>
-            {actions.myRating === 'like' && (
-              <span className={`${styles.badge} ${styles.liked}`}>
-                <Icon name="thumbUp" size={13} filled />
-              </span>
-            )}
-            {actions.myRating === 'dislike' && (
-              <span className={`${styles.badge} ${styles.disliked}`}>
-                <Icon name="thumbDown" size={13} filled />
-              </span>
-            )}
-            {actions.inWatchlist && (
-              <span className={`${styles.badge} ${styles.saved}`}>
-                <Icon name="bookmark" size={13} filled />
-              </span>
-            )}
-          </span>
-          {item.mature && <span className={`${styles.badge} ${styles.mature}`}>18+</span>}
+          {actions.myRating === 'like' && implied !== 'like' && (
+            <span className={`${styles.badge} ${styles.liked}`}>
+              <Icon name="thumbUp" size={13} filled />
+            </span>
+          )}
+          {actions.myRating === 'dislike' && implied !== 'dislike' && (
+            <span className={`${styles.badge} ${styles.disliked}`}>
+              <Icon name="thumbDown" size={13} filled />
+            </span>
+          )}
+          {actions.inWatchlist && implied !== 'saved' && (
+            <span className={`${styles.badge} ${styles.saved}`}>
+              <Icon name="bookmark" size={13} filled />
+            </span>
+          )}
         </div>
         <CardActions item={item} actions={actions} variant="overlay" />
       </div>
@@ -52,11 +50,9 @@ export const MovieCard = memo(function MovieCard({ item, note = null }) {
         <h3 className={styles.title} title={item.title}>
           {item.title}
         </h3>
-        <p className={styles.meta}>
-          {note === 'rating' && <Rating value={item.imdbRating} className={styles.rating} />}
-          {summaryLine(item)}
-        </p>
-        {note === 'length' && <p className={styles.length}>{showLength(item.seasons)}</p>}
+        <CardFacts item={item} className={styles.facts} />
+        {note === 'length' && <p className={styles.note}>{showLength(item.seasons)}</p>}
+        {note === 'place' && <p className={styles.note}>{item.place}</p>}
         {note === 'because' && item.because && (
           <p className={styles.because} title={`Because you liked ${item.because.title}`}>
             Because you liked {item.because.title}

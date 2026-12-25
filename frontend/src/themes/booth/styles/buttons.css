@@ -1,0 +1,63 @@
+/* What is switched on is lit. Their frames are in keys.js. */
+:root[data-pixel][data-theme='booth'] {
+  /* The keys that stay in have a small lamp, hollow while it's off. */
+  .RateButtons__like[aria-pressed='true'],
+  .RateButtons__dislike[aria-pressed='true'],
+  .RateButtons__save[aria-pressed='true'] {
+    --px-frame: var(--px-lit);
+    color: var(--beam);
+  }
+
+  .RateButtons__pill::after,
+  .RateButtons__pill[aria-pressed='true']::after {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 10px;
+    height: 10px;
+    background: var(--bo-lamp-off);
+    content: '';
+  }
+
+  .RateButtons__pill[aria-pressed='true']::after {
+    background: var(--bo-lamp-warm);
+  }
+
+  .RateButtons__like[aria-pressed='true']::after {
+    background: var(--bo-lamp-green);
+  }
+
+  .RateButtons__list .RateButtons__pill::after {
+    top: calc(50% - 5px);
+    right: 20px;
+  }
+
+  /* The slit of light is at the upper edge, like on the tabs. */
+  .FilterChips__active::before,
+  .SegmentedControl__selected::before {
+    top: 2px;
+    bottom: auto;
+    height: 2px;
+    background: var(--brass);
+  }
+
+  .Toggle__switch[aria-checked='true'] .Toggle__thumb {
+    --px-frame: var(--px-sign);
+  }
+
+  .Toggle__switch[aria-checked='true'] .Toggle__thumb::after {
+    inset: calc(50% - 5px) auto auto calc(50% - 5px);
+    width: 10px;
+    height: 10px;
+    background: var(--bo-lamp-green);
+  }
+
+  /* A genre is a film can: its lid sticks out. */
+  .Search__genre {
+    border: 0 solid;
+    border-image: var(--bo-can) 8 16 6 16 fill / 8px 16px 6px 16px;
+    background: none;
+    box-shadow: inset 16px 0 0 -10px hsl(var(--hue) 34% 48%);
+    clip-path: none;
+  }
+}

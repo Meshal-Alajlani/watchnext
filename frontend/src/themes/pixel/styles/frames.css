@@ -1,0 +1,56 @@
+/* The frame of one element: boards, signs and fields all take theirs from it. It isn't passed on to what is inside. */
+@property --px-frame {
+  syntax: '*';
+  inherits: false;
+}
+
+/* Boards: what holds other things. */
+:root[data-pixel] {
+  .HomeHero__hero,
+  .WideCardFrame__card,
+  .Tonight__card,
+  .Login__card,
+  .Onboarding__dock,
+  .WhereYouStopped__card,
+  .Upcoming__card,
+  .Upcoming__skeleton,
+  .UserMenu__menu,
+  .Home__start,
+  .Profile__profile,
+  .Profile__list,
+  .ConfirmDialog__dialog,
+  .BottomSheet__anchored {
+    border-style: solid;
+    border-color: transparent;
+    border-image: var(--px-frame, var(--px-board)) 12 fill / 12px;
+    background: none;
+  }
+
+  .Profile__profile,
+  .Profile__list {
+    border-width: 0;
+  }
+
+  .Poster__poster {
+    clip-path: var(--cut);
+  }
+
+  .Poster__card {
+    background: hsl(var(--hue) 34% 26%);
+  }
+
+  .Search__genre {
+    border: 0;
+    background: linear-gradient(hsl(var(--hue) 34% 48%) 2px, hsl(var(--hue) 28% 27%) 0 var(--far), hsl(calc(var(--hue) + 20) 32% 13%) 0);
+    clip-path: var(--cut);
+  }
+
+  .Tonight__reason {
+    background: var(--px-up);
+    clip-path: var(--cut);
+  }
+
+  .Movie__age {
+    border-width: 2px;
+  }
+}

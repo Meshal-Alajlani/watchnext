@@ -73,11 +73,16 @@ final class ItemsController extends Controller
         $skip = $this->notToSuggest();
         $skipWeak = $skip + $this->sections->weak->ids();
         $sameStory = $links->top(Sections::STORY_METHODS, 20);
+        $earlier = $links->before(5);
+        $next = $links->top(['next_in_series'], 5);
+        // A film has one place on the page: the next row skips what the rows above it already show.
+        $series = array_fill_keys([...$earlier, ...$next], true);
+        $sameDirector = $links->top(['same_director'], 8, $skip + $series);
         return [
-            'earlier' => $links->before(5),                                    // films before this one, closest first
-            'next' => $links->top(['next_in_series'], 5),                        // films after it, very next first
-            'sameDirector' => $links->top(['same_director'], 8, $skip),
-            'moreLikeThis' => $links->top($this->sections->movieMethods, 8, $skip),
+            'earlier' => $earlier,                                             // films before this one, closest first
+            'next' => $next,                                                   // films after it, very next first
+            'sameDirector' => $sameDirector,
+            'moreLikeThis' => $links->top($this->sections->movieMethods, 8, $skip + $series + array_fill_keys($sameDirector, true)),
             'shows' => $links->top(Sections::TV_METHODS, 12, $skipWeak),       // on a movie's page too
             'sameStory' => $sameStory,                                         // an anime's other series and films
             'moreAnime' => $links->top(Sections::ANIME_METHODS, 12, $skipWeak + array_fill_keys($sameStory, true)),

@@ -6,7 +6,8 @@
   text-align: left;
 }
 
-.place[aria-expanded='true'] {
+.place[aria-expanded='true'],
+.choose[aria-expanded='true'] {
   anchor-name: --sheet;
 }
 
@@ -21,6 +22,10 @@
   display: block;
   color: var(--color-text-secondary);
   font-size: var(--text-xs);
+}
+
+.alone {
+  margin-top: 6px;
 }
 
 .episode {
@@ -44,12 +49,16 @@
   margin-top: auto;
 }
 
-.goOn > :first-child {
+.line {
   align-self: stretch;
 }
 
 .next {
-  position: relative;
+  position: relative; /* above the title's link */
+}
+
+.choose {
+  composes: button secondary sm from '../ui/Button.module.css';
 }
 
 /* On a phone the button is as wide as the text, and on small ones the words need the room of the icon. */

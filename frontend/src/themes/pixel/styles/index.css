@@ -1,0 +1,6 @@
+/* What every pixel theme shares. A theme's own styles come after these. */
+@import './base.css';
+@import './frames.css';
+@import './buttons.css';
+@import './parts.css';
+@import './grounds.css';

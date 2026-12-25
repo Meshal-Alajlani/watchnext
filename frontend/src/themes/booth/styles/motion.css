@@ -1,0 +1,90 @@
+/* Everything moves in drawn steps, a quarter of a second at most. */
+:root[data-pixel][data-theme='booth'] {
+  .HomeHero__heroDetails,
+  .HomeHero__heroHeading,
+  .HomeHero__heroBody,
+  .Tonight__arrives,
+  .RateButtons__pop,
+  .RatingGrid__episode {
+    animation: none;
+  }
+
+  /* The film moves on by one picture, and jumps a little, like an old one. */
+  .HomeHero__heroPoster {
+    animation: bo-next 160ms steps(1) both;
+  }
+
+  .Spinner__spinner {
+    width: 28px;
+    height: 28px;
+    border: 0;
+    background: var(--bo-reels) 0 0 / 112px 28px;
+    image-rendering: pixelated;
+    animation: bo-reel 600ms steps(4) infinite;
+  }
+
+  .Toast__toast {
+    animation: bo-toast 140ms steps(2) both;
+  }
+
+  .Toast__toast:has(.Toast__actions)::before {
+    animation: bo-countdown 6s steps(4) forwards; /* as long as the message stays, see ToastMessage.jsx */
+  }
+
+  .Toast__question::before {
+    animation-duration: 10s;
+  }
+
+  /* It waits while someone is there. */
+  .Toast__toast:has(.Toast__actions:is(:hover, :focus-within))::before {
+    animation: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .MovieCard__media:hover::after,
+    .MovieCard__media:has(.MovieCard__link:active)::after,
+    .WideCardFrame__card:hover .WideCardFrame__poster::after {
+      animation: bo-clamp 120ms steps(1) both;
+    }
+
+    .BottomSheet__sheet[open] {
+      animation-duration: 180ms;
+      animation-timing-function: steps(4);
+    }
+
+    .BottomSheet__sheet.BottomSheet__leaving {
+      animation-duration: 140ms;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .HomeHero__heroPoster,
+    .Toast__toast,
+    .Toast__toast:has(.Toast__actions)::before {
+      animation: none !important;
+    }
+  }
+}
+
+@keyframes bo-next {
+  0% { transform: translateY(-12px); }
+  35% { transform: translateY(6px); }
+  70% { transform: translateY(-2px); }
+}
+
+@keyframes bo-clamp {
+  0% { inset: -6px -18px; }
+  50% { inset: -6px -14px; }
+}
+
+@keyframes bo-toast {
+  0% { transform: translateY(12px); }
+}
+
+@keyframes bo-countdown {
+  to { background-position: -88px 0; }
+}
+
+@keyframes bo-reel {
+  to { background-position: -112px 0; }
+}

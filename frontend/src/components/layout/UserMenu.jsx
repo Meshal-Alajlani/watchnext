@@ -37,6 +37,11 @@ export function UserMenu({ user }) {
 
   const close = () => setOpen(false);
 
+  // The Tab key went past the last entry: an open menu would lie over what has the focus now.
+  const onBlur = ({ currentTarget, relatedTarget }) => {
+    if (relatedTarget && !currentTarget.contains(relatedTarget)) close();
+  };
+
   const handleSignOut = async () => {
     close();
     await signOut();
@@ -44,7 +49,7 @@ export function UserMenu({ user }) {
   };
 
   return (
-    <div className={styles.wrapper} ref={wrapper}>
+    <div className={styles.wrapper} ref={wrapper} onBlur={onBlur}>
       <button
         type="button"
         ref={button}

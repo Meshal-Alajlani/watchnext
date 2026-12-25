@@ -1,8 +1,14 @@
+/* One card needs no wide page: everything stays together in the middle. */
+.wrap {
+  max-width: calc(860px + 2 * var(--gutter));
+}
+
 .choices {
   margin-bottom: 20px;
 }
 
 .card {
+  --color-text-secondary: var(--color-text-on-glow);
   position: relative;
   isolation: isolate;
   display: grid;
@@ -11,7 +17,6 @@
     'poster story' 1fr
     'poster actions' auto / 260px minmax(0, 1fr);
   gap: 16px 32px;
-  max-width: 860px;
   padding: 24px;
   overflow: hidden;
   border: 1px solid var(--glass-border);
@@ -86,6 +91,19 @@
   font-weight: var(--weight-medium);
 }
 
+/* The empty line keeps the rest in its place while the details are on their way. */
+.length {
+  min-height: 1lh;
+  margin-top: 4px;
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+}
+
+.end {
+  display: block;
+  margin-top: 4px;
+}
+
 .reason {
   display: inline-flex;
   align-items: center;
@@ -143,7 +161,11 @@
   }
 
   .story {
-    min-height: 6lh;
+    display: -webkit-box;
+    height: 5lh;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 5;
     font-size: var(--text-sm);
     line-height: 1.5;
   }

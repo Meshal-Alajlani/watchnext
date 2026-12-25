@@ -10,6 +10,7 @@ export class LibraryActions {
   #store;
   #api;
   #toast;
+  #onChange;
   #onSaved;
   #queue = new SaveQueue();
   #saved = new Map(); // item id => its state as the server knows it, for titles that were changed
@@ -18,12 +19,14 @@ export class LibraryActions {
    * @param {import('./LibraryStore.js').LibraryStore} store
    * @param {import('../../services/api/MovieApi.js').MovieApi} api
    * @param {{show: Function}} toast
+   * @param {(change: {item: object, before: object, after: object, isUndo: boolean}) => void} onChange  called at once, with the screen
    * @param {(before: object, after: object) => void} onSaved  called after the server saved something
    */
-  constructor({ store, api, toast, onSaved }) {
+  constructor({ store, api, toast, onChange, onSaved }) {
     this.#store = store;
     this.#api = api;
     this.#toast = toast;
+    this.#onChange = onChange;
     this.#onSaved = onSaved;
   }
 
@@ -86,11 +89,13 @@ export class LibraryActions {
    * @param {string|null} [about.undoMessage]  what to say when it's undone; without it there is no Undo
    * @param {object[]} [about.actions]       other buttons for the message
    * @param {() => string|null} [about.addedAt]  puts a title back in its old place on the watchlist
+   * @param {boolean} [about.isUndo]         takes the change before this one back
    */
   async #change(item, before, after, about) {
-    const { message, undoMessage: undone = null, actions = [], addedAt = () => null } = about;
+    const { message, undoMessage: undone = null, actions = [], addedAt = () => null, isUndo = false } = about;
     let removed = null; // when it had been added to the watchlist it leaves
-    const undo = () => this.#change(item, after, before, { message: undone, addedAt: () => removed });
+    const undo = () => this.#change(item, after, before, { message: undone, addedAt: () => removed, isUndo: true });
+    this.#onChange({ item, before, after, isUndo });
     this.#store.record(item.id, after);
     this.#toast.show(message, 'info', undone ? [...actions, { label: 'Undo', onClick: undo, isUndo: true }] : actions);
 

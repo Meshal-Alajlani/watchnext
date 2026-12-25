@@ -1,0 +1,75 @@
+/* A row of the page is a shelf: a painted sign, the tapes on a board, and below it what they are. */
+:root[data-pixel][data-theme='rental'] {
+  --px-between: 20px; /* the upper edge of the next aisle, see railUrl in signs.js */
+  --px-between-width: 192px;
+  --px-end: 176px; /* see shop/backDoor.js */
+  --plank: 16px;
+
+  /* The greeting stands in the shop, with room above it. */
+  .Home__greeting {
+    padding-top: 64px;
+    padding-bottom: 34px;
+  }
+
+  @media (max-width: 1100px) {
+    .Home__greeting {
+      padding-top: 78px;
+    }
+  }
+
+  &:not(:has(.Tonight__card)) .Page__subtitle {
+    margin-top: 28px;
+  }
+
+  .Page__header:not(:has(.Page__subtitle)) {
+    padding-bottom: 14px;
+  }
+
+  .MovieRow__title {
+    padding: 4px 16px;
+    border: 0 solid;
+    border-image: var(--nr-sign) 8 fill / 8px;
+    color: var(--bright);
+  }
+
+  .MovieRow__stage {
+    isolation: isolate;
+  }
+
+  .MovieRow__stage::before {
+    position: absolute;
+    top: calc(round(var(--above) + var(--picture), 2px) - 2px);
+    right: 0;
+    left: 0;
+    z-index: -1;
+    height: var(--plank);
+    background: var(--nr-plank) 0 0 / 320px var(--plank) repeat-x;
+    image-rendering: pixelated;
+    content: '';
+  }
+
+  /* On a page with many titles, every one brings its piece of the board. */
+  .MovieGrid__grid .MovieCard__card {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .MovieGrid__grid .MovieCard__media::after {
+    position: absolute;
+    inset: calc(100% - 2px) calc(-0.5 * var(--grid-gap)) auto;
+    z-index: -1;
+    height: var(--plank);
+    background: var(--nr-plank) 0 0 / 320px var(--plank) repeat-x;
+    image-rendering: pixelated;
+    content: '';
+    pointer-events: none;
+  }
+
+  .MovieCard__card {
+    gap: 22px;
+  }
+
+  .MovieRow__wide .MovieRow__scroller {
+    padding-bottom: 22px;
+  }
+}

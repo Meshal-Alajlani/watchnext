@@ -56,14 +56,14 @@
 
 .count {
   margin-left: 6px;
-  opacity: 0.65;
+  opacity: 0.85;
   font-variant-numeric: tabular-nums;
 }
 
 .active,
 .active:hover {
-  background: var(--color-text);
-  color: var(--color-on-primary);
+  background: var(--color-segment-selected); /* as in SegmentedControl: white is for the main button */
+  color: var(--color-text);
 }
 
 /* With the high contrast colors of Windows, backgrounds are gone. The selected one keeps its own. */

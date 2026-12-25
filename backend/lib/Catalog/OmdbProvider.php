@@ -153,11 +153,14 @@ final class OmdbProvider implements CatalogProvider
         return ($v === null || $v === '' || $v === 'N/A') ? null : (string) $v;
     }
 
-    // For many shows OMDb says that an episode lasts 1 or 2 minutes, which is wrong. Without an answer the length we have
-    // from TVmaze stays.
+    // For many shows OMDb says that an episode lasts 1 or 2 minutes, which is wrong, or something like "31S min". Without an
+    // answer the length we have from TVmaze stays.
     private static function runtime(array $d): ?string
     {
         $runtime = self::value($d['Runtime'] ?? null);
+        if (!preg_match('/^\d+ min$/', (string) $runtime)) {
+            return null;
+        }
         return ($d['Type'] ?? '') === 'series' && (int) $runtime < self::SHORTEST_EPISODE ? null : $runtime;
     }
 

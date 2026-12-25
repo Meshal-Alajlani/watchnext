@@ -1,0 +1,249 @@
+/* Every button, chip and field. Their frame (--px-frame) is explained in frames.css. */
+:root[data-pixel] {
+  .Button__button,
+  .RateButtons__pill,
+  .RateButtons__round,
+  .EdgeArrow__arrow,
+  .UserMenu__avatar,
+  .Profile__avatar,
+  .Search__query,
+  .EpisodeGrid__episode,
+  .FilterChips__chip,
+  .SegmentedControl__segment,
+  .SearchField__input,
+  .Profile__nameInput,
+  .Login__input,
+  .StateMessage__icon,
+  .Onboarding__check,
+  .CardActions__button::before {
+    border: 2px solid transparent;
+    border-image: var(--px-frame, var(--px-sign)) 10 fill / 10px;
+    background: none;
+  }
+
+  .Button__primary,
+  .Button__accent,
+  .UserMenu__avatar,
+  .Profile__avatar {
+    --px-frame: var(--px-main);
+    color: var(--color-on-accent);
+  }
+
+  .UserMenu__avatar,
+  .Profile__avatar {
+    font-weight: 700;
+  }
+
+  .Button__danger {
+    --px-frame: var(--px-warn);
+    color: var(--color-danger-text);
+  }
+
+  .Button__plain {
+    border-image-source: none; /* not 'border-image: none': the build tool shortens that to nothing */
+  }
+
+  .SearchField__input,
+  .Profile__nameInput,
+  .Login__input {
+    --px-frame: var(--px-well);
+  }
+
+  .Login__google {
+    clip-path: var(--cut);
+  }
+
+  .Login__glow {
+    display: none;
+  }
+
+  .Onboarding__pick[aria-pressed='true'] .Onboarding__check {
+    --px-frame: var(--px-like);
+    color: var(--color-on-like);
+  }
+
+  @media (hover: hover) {
+    .Button__secondary,
+    .RateButtons__pill,
+    .RateButtons__round,
+    .EdgeArrow__arrow,
+    .Search__query,
+    .EpisodeGrid__episode,
+    .FilterChips__chip,
+    .SegmentedControl__segment {
+      &:hover {
+        --px-frame: var(--px-sign-up);
+        color: var(--color-text);
+        transform: none;
+      }
+    }
+
+    .Button__primary:hover,
+    .Button__accent:hover {
+      --px-frame: var(--px-main-up);
+    }
+
+    .WideCardFrame__card:hover,
+    .Upcoming__card:hover,
+    .Search__genre:hover {
+      transform: translateY(-4px);
+    }
+  }
+
+  /* Pressed in by one pixel. */
+  .Button__button,
+  .RateButtons__pill,
+  .RateButtons__round,
+  .EdgeArrow__arrow,
+  .Search__query,
+  .EpisodeGrid__episode,
+  .CardActions__button,
+  .FilterChips__chip {
+    &:active {
+      --px-frame: var(--px-sign-down);
+      transform: translateY(2px);
+    }
+  }
+
+  .Button__primary:active,
+  .Button__accent:active {
+    --px-frame: var(--px-main-down);
+  }
+
+  .Search__genre:active,
+  .WideCardFrame__card:has(.WideCardFrame__link:active) {
+    transform: translateY(2px);
+  }
+
+  .Button__button:disabled {
+    --px-frame: var(--px-sign-down);
+    opacity: 1;
+    color: var(--px-text-off);
+    transform: none;
+  }
+
+  .EdgeArrow__arrow.EdgeArrow__off {
+    transform: none;
+  }
+
+  /* ---------- On: the sign is lit, pressed in, and has a tick. So it shows without telling colors apart ---------- */
+  .RateButtons__like,
+  .RateButtons__dislike,
+  .RateButtons__save {
+    &[aria-pressed='true'] {
+      transform: translateY(2px);
+    }
+  }
+
+  .RateButtons__like[aria-pressed='true'] {
+    --px-frame: var(--px-like);
+    color: var(--color-on-like);
+  }
+
+  .RateButtons__dislike[aria-pressed='true'] {
+    --px-frame: var(--px-dislike);
+    color: var(--color-on-dislike);
+  }
+
+  .RateButtons__save[aria-pressed='true'] {
+    --px-frame: var(--px-main-down);
+    color: var(--color-on-accent);
+  }
+
+  .RateButtons__pill {
+    position: relative;
+  }
+
+  .RateButtons__pill[aria-pressed='true']::after {
+    position: absolute;
+    top: -4px;
+    right: -2px;
+    width: 22px;
+    height: 14px;
+    background: var(--px-tick);
+    content: '';
+  }
+
+  .RateButtons__list .RateButtons__pill[aria-pressed='true']::after {
+    top: 18px;
+    right: 18px;
+  }
+
+  .RateButtons__overlay {
+    background: none;
+    transform: none;
+  }
+
+  /* A chosen chip has a small mark below. */
+  .FilterChips__chip {
+    padding-inline: 14px;
+  }
+
+  @media (max-width: 480px) {
+    .FilterChips__chip {
+      padding-inline: 10px;
+    }
+  }
+
+  .SegmentedControl__control {
+    gap: 4px;
+    padding: 0;
+    background: none;
+  }
+
+  .SegmentedControl__segment {
+    min-height: 36px;
+  }
+
+  .FilterChips__active,
+  .SegmentedControl__selected {
+    &,
+    &:hover {
+      --px-frame: var(--px-lit);
+      color: var(--px-text-lit);
+    }
+
+    &::before {
+      position: absolute;
+      bottom: -2px;
+      left: calc(50% - 7px);
+      width: 14px;
+      height: 8px;
+      background: var(--px-mark);
+      content: '';
+    }
+  }
+
+  .Toggle__switch,
+  .Toggle__thumb {
+    border: 0 solid;
+    border-image: var(--px-frame, var(--px-well)) 10 fill / 10px;
+    background: none;
+  }
+
+  .Toggle__switch {
+    width: 52px;
+    height: 32px;
+  }
+
+  .Toggle__thumb {
+    --px-frame: var(--px-sign-up);
+    width: 28px;
+    height: 28px;
+  }
+
+  .Toggle__switch[aria-checked='true'] {
+    background: none;
+
+    .Toggle__thumb {
+      --px-frame: var(--px-like);
+    }
+
+    .Toggle__thumb::after {
+      position: absolute;
+      inset: 6px 2px 8px 4px;
+      background: var(--px-tick);
+      content: '';
+    }
+  }
+}

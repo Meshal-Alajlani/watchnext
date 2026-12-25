@@ -1,0 +1,54 @@
+/* Hill Drive-In: colors and letters. What starts with --dv- comes from signs.js and forest.js, and follows the time of day. */
+:root[data-pixel][data-theme='drivein'] {
+  --sun: #f6c453;
+  --ink: #1d1404; /* on anything lit */
+
+  --color-bg: var(--px-ground-0);
+  --color-surface: var(--px-panel);
+  --color-text: #f1eee6;
+  --color-text-secondary: var(--px-text-quiet);
+  --color-text-tertiary: var(--px-text-quiet);
+  --color-text-on-glow: var(--px-text-quiet);
+  --color-separator: var(--px-edge);
+  --color-fill: var(--px-raised);
+  --color-fill-strong: var(--px-line);
+  --color-segment-selected: var(--px-line);
+  --color-skeleton: var(--px-panel);
+  --color-backdrop: rgba(5, 8, 20, 0.74);
+  --color-selection: #7a5a1e;
+
+  --color-accent: var(--sun);
+  --color-accent-hover: #ffdc8a;
+  --color-accent-fill: var(--sun);
+  --color-accent-text: var(--sun);
+  --color-on-accent: var(--ink);
+  --color-on-primary: var(--ink);
+
+  --color-like: #6ccb8f;
+  --color-on-like: #08160f;
+  --color-dislike: #e8636b;
+  --color-on-dislike: #1c0709;
+  --color-danger: #e8636b;
+  --color-danger-soft: #3a1f33;
+  --color-danger-text: #ff9d98;
+  --color-star: var(--sun);
+  --color-mature: #ffb37a;
+
+  --color-rating-great: #a9efb0;
+  --color-rating-good: #6ccb8f;
+  --color-rating-fine: #43a578;
+  --color-rating-weak: #2a6a5a;
+  --color-rating-poor: #234a50;
+  --color-on-rating-bright: #06140e;
+  --color-on-rating-dim: #f1eee6;
+
+  --px-text-lit: #fff3cf; /* on a chosen chip */
+  --px-text-off: #6f7ca3; /* on a button that is off */
+
+  --glass-bg: var(--px-raised);
+  --glass-bg-hover: var(--px-up);
+  --glass-bg-strong: var(--px-panel);
+  --glass-bg-solid: var(--px-raised);
+  --glass-border: var(--px-line);
+  --glass-border-strong: #4a5a90;
+}

@@ -1,0 +1,88 @@
+/* The bar at the top, the tabs on phones, and what comes and goes above the page. */
+:root[data-pixel][data-theme='rental'] {
+  --px-tabs-above: 18px; /* see tabLamp.js */
+  --px-sheet-edge-size: 320px 18px; /* a sheet is a drawer: a board with a handle */
+
+  .NavBar__link {
+    position: relative;
+  }
+
+  .NavBar__active {
+    background: none;
+    color: var(--bright);
+  }
+
+  /* A small lamp hangs over the page you are on. */
+  .NavBar__active::after {
+    position: absolute;
+    top: -14px;
+    left: calc(50% - 12px);
+    width: 24px;
+    height: 16px;
+    background: var(--nr-lamp);
+    content: '';
+  }
+
+  .TabBar__active {
+    color: var(--bright);
+  }
+
+  .EdgeArrow__arrow {
+    --px-frame: var(--nr-wood);
+    color: var(--bright);
+  }
+
+  @media (hover: hover) {
+    .EdgeArrow__arrow:hover {
+      --px-frame: var(--nr-wood-up);
+      color: var(--bright);
+    }
+  }
+
+  .EdgeArrow__arrow:active {
+    --px-frame: var(--nr-wood-down);
+  }
+
+  @media (max-width: 760px) and (min-height: 560px) {
+    .BottomSheet__sheet::before {
+      background: var(--nr-handle) 50% 4px no-repeat, var(--px-sheet-edge) 50% 0 / var(--px-sheet-edge-size) repeat-x;
+      image-rendering: pixelated;
+    }
+  }
+
+  /* ---------- A message is a receipt: dark print on paper, torn off at both ends ---------- */
+  .Toast__toast {
+    --color-text: #2a2035;
+    --color-text-secondary: #5a3a30;
+    --color-accent-text: #7a2b33;
+    --color-danger-text: #7a2b33;
+    position: relative;
+    border: 0;
+    border-image-source: none;
+    background: #ead6a8;
+    box-shadow: inset 2px 0 0 #fff0c8, inset -2px 0 0 #b08d62;
+    color: var(--color-text);
+  }
+
+  .Toast__toast::before,
+  .Toast__toast::after {
+    position: absolute;
+    inset: auto 0 100%;
+    height: 6px;
+    background: var(--nr-torn-top) 0 0 repeat-x;
+    content: '';
+  }
+
+  .Toast__toast::after {
+    inset: 100% 0 auto;
+    background-image: var(--nr-torn-bottom);
+  }
+
+  .Toast__toast .Button__button:not(.Button__plain) {
+    color: #f4ebdd;
+  }
+
+  .Toast__toast :focus-visible {
+    outline-color: #2a2035;
+  }
+}

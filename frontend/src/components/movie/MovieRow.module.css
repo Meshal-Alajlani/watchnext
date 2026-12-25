@@ -1,5 +1,5 @@
 .row {
-  margin-top: 44px;
+  margin-top: 36px;
 }
 
 .header {
@@ -69,7 +69,8 @@
   --across: var(--row-columns);
   --cell: calc((100cqw - 2 * var(--gutter) - (var(--across) - 1) * var(--grid-gap)) / var(--across));
   --picture: calc(var(--cell) * 1.5); /* a poster's height */
-  --arrow-top: calc(12px + var(--picture) / 2);
+  --above: 12px;
+  --arrow-top: calc(var(--above) + var(--picture) / 2);
   --arrow-side: var(--gutter);
   position: relative;
   max-width: var(--page-max);
@@ -85,7 +86,7 @@
 .scroller {
   display: flex;
   column-gap: var(--grid-gap);
-  padding: 12px var(--gutter) 18px;
+  padding: var(--above) var(--gutter) 18px; /* room for a poster that lifts, and its shadow */
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scroll-snap-type: x proximity;
@@ -134,7 +135,15 @@
 
 @media (max-width: 760px) {
   .row {
-    margin-top: 32px;
+    margin-top: 26px;
+  }
+
+  .stage {
+    --above: 8px;
+  }
+
+  .scroller {
+    padding-bottom: 6px;
   }
 
   .pages {

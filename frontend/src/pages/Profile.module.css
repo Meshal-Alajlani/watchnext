@@ -126,11 +126,6 @@ button.item:hover {
   min-width: 80px;
 }
 
-.itemValue {
-  color: var(--color-text-secondary);
-  font-size: var(--text-sm);
-}
-
 .danger {
   color: var(--color-danger-text);
 }
@@ -160,12 +155,10 @@ button.item:hover {
   border-radius: var(--radius-xs);
   outline: none;
   background: var(--color-fill);
-  text-align: right;
 }
 
 .nameInput:focus {
   border-color: var(--color-accent);
-  text-align: left;
 }
 
 .nameInput[aria-invalid='true'] {
@@ -176,5 +169,4 @@ button.item:hover {
   flex-basis: 100%;
   color: var(--color-danger-text);
   font-size: var(--text-xs);
-  text-align: right;
 }

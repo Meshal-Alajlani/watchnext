@@ -1,0 +1,65 @@
+/*
+  The ground of a page: each row stands on its own piece, lower than the one before. A theme gives the colors
+  (--px-ground-0 to -4), the strips between two rows (--px-between-1 to -4, with their height and width), and the height
+  of the scene at the end of the page (--px-end).
+*/
+:root[data-pixel] {
+  .MovieRow__row {
+    position: relative;
+  }
+
+  .HomeHero__heroWrap ~ .MovieRow__row,
+  .MovieRow__row ~ .MovieRow__row,
+  .Movie__facts ~ .MovieRow__row {
+    margin-top: calc(var(--px-between) + 14px);
+
+    &::before {
+      position: absolute;
+      inset: calc(-1 * var(--px-between)) 0 -90px; /* on to where the next piece begins, which covers the rest */
+      z-index: -1;
+      background:
+        var(--px-between-1) 50% 0 / var(--px-between-width) var(--px-between) repeat-x,
+        linear-gradient(transparent var(--px-between), var(--px-ground-1) 0);
+      image-rendering: pixelated;
+      content: '';
+      pointer-events: none;
+    }
+  }
+
+  .MovieRow__row ~ .MovieRow__row ~ .MovieRow__row::before {
+    background-image: var(--px-between-2), linear-gradient(transparent var(--px-between), var(--px-ground-2) 0);
+  }
+
+  .MovieRow__row ~ .MovieRow__row ~ .MovieRow__row ~ .MovieRow__row::before {
+    background-image: var(--px-between-3), linear-gradient(transparent var(--px-between), var(--px-ground-3) 0);
+  }
+
+  .MovieRow__row ~ .MovieRow__row ~ .MovieRow__row ~ .MovieRow__row ~ .MovieRow__row:nth-child(even)::before {
+    background-image: var(--px-between-4), linear-gradient(transparent var(--px-between), var(--px-ground-4) 0);
+  }
+
+  /* ---------- The end of the page, a canvas that the theme puts there ---------- */
+  .Layout__shell > footer {
+    position: relative;
+    padding-top: calc(var(--px-end) + 16px);
+    border: 0;
+    background: linear-gradient(transparent var(--px-end), var(--px-ground-4) 0);
+  }
+
+  .Layout__shell > footer > canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: -1;
+  }
+
+  /* These two pages are all landscape already. */
+  &:has(.Tonight__card, .Login__card) .Layout__shell > footer {
+    padding-top: 0;
+    background: var(--px-ground-0);
+
+    > canvas {
+      display: none;
+    }
+  }
+}

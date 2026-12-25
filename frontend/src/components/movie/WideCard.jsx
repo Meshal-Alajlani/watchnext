@@ -1,8 +1,8 @@
 import { memo } from 'react';
 import { useItemActions } from '../../context/library/useItemActions.js';
-import { summaryLine } from '../../domain/format.js';
 import { seasonCountdown, seasonNews, showLength } from '../../domain/seasons.js';
 import { CardActions } from './CardActions.jsx';
+import { CardFacts } from './CardFacts.jsx';
 import styles from './WideCard.module.css';
 import { WideCardFrame } from './WideCardFrame.jsx';
 
@@ -15,12 +15,10 @@ export const WideCard = memo(function WideCard({ item, note = null }) {
 
   return (
     <WideCardFrame item={item}>
-      <p className={styles.meta}>
-        {summaryLine(item)}
-        {item.mature && <span className={styles.mature}> · 18+</span>}
-      </p>
+      <CardFacts item={item} className={styles.facts} />
       {note === 'season' && <News seasons={item.seasons} />}
       {note === 'length' && <p className={styles.news}>{showLength(item.seasons)}</p>}
+      {note === 'place' && <p className={styles.news}>{item.place}</p>}
       {note === 'because' && item.because && <p className={styles.because}>Because you liked {item.because.title}</p>}
       <div className={styles.actions}>
         <CardActions item={item} actions={actions} variant="compact" />

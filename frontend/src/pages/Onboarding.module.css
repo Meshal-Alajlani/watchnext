@@ -64,11 +64,6 @@
   text-overflow: ellipsis;
 }
 
-.pickMeta {
-  color: var(--color-text-secondary);
-  font-size: var(--text-xs);
-}
-
 .skeleton {
   aspect-ratio: var(--poster-ratio);
   border-radius: var(--radius-md);

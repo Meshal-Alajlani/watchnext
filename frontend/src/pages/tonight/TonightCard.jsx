@@ -4,7 +4,7 @@ import { OpeningPoster } from '../../components/movie/OpeningPoster.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { Icon } from '../../components/ui/Icon.jsx';
 import { Rating } from '../../components/ui/Rating.jsx';
-import { endTime } from '../../domain/format.js';
+import { endTime, titleDetailsLine } from '../../domain/format.js';
 import { seasonCount } from '../../domain/seasons.js';
 import { useOpenTitle } from '../../hooks/useOpenTitle.js';
 import styles from './Tonight.module.css';
@@ -68,14 +68,19 @@ export function TonightSkeleton() {
 }
 
 function Facts({ item, details }) {
-  const length = item.kind === 'tv' ? seasonCount(item.seasons) : details?.runtime;
+  const seasons = item.kind === 'tv' && seasonCount(item.seasons);
   const end = item.kind === 'movie' && endTime(details?.runtime);
   return (
-    <p className={styles.facts}>
-      {[item.year, item.ageRating, length].filter(Boolean).join(' · ')}
-      <Rating value={details?.imdbRating ?? item.imdbRating} />
-      {end && <span>Start now, done by {end}</span>}
-    </p>
+    <>
+      <p className={styles.facts}>
+        {[item.year, item.ageRating, seasons].filter(Boolean).join(' · ')}
+        <Rating value={item.imdbRating} />
+      </p>
+      <p className={styles.length}>
+        {details && titleDetailsLine(details)}
+        {end && <span className={styles.end}>Start now, done by {end}</span>}
+      </p>
+    </>
   );
 }
 

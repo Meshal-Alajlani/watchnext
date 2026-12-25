@@ -67,6 +67,33 @@
   flex: none;
 }
 
+.searchLink {
+  display: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--color-text-secondary);
+}
+
+.searchLink:hover {
+  color: var(--color-text);
+}
+
+/* A tablet or a phone on its side: the field has no room beside the links, so a button opens the search page. */
+@media (min-width: 761px) and (max-width: 1023px) {
+  .inner {
+    gap: 14px;
+  }
+
+  .search {
+    display: none;
+  }
+
+  .searchLink {
+    display: grid;
+  }
+}
+
 @media (max-width: 760px) {
   .inner {
     gap: 12px;

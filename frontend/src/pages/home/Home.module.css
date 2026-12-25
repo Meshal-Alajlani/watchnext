@@ -20,7 +20,7 @@
   display: grid;
   grid-template-columns: repeat(8, 1fr);
   gap: 16px;
-  opacity: 0.5;
+  opacity: 0.6;
   transform: rotate(-8deg);
 }
 
@@ -29,8 +29,8 @@
   inset: 0;
   z-index: -1;
   background:
-    radial-gradient(ellipse at 25% 45%, rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0.88) 70%),
-    linear-gradient(to bottom, rgba(0, 0, 0, 0.2), var(--color-bg) 96%);
+    linear-gradient(to right, rgba(0, 0, 0, 0.8) 20%, transparent 75%),
+    linear-gradient(to bottom, transparent 45%, var(--color-bg) 96%);
 }
 
 /* On a phone: fewer and bigger posters, in the light above the headline. */
@@ -60,16 +60,6 @@
   }
 }
 
-.eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 14px;
-  color: var(--color-text-secondary);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
-}
-
 .welcomeTitle {
   font-size: var(--text-hero);
   letter-spacing: -0.045em;
@@ -91,71 +81,18 @@
   margin-top: 30px;
 }
 
-.features {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 16px;
-}
-
-.feature {
-  padding: 22px;
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-lg);
-  background: var(--glass-bg);
-}
-
-.featureIcon {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  margin-bottom: 14px;
-  border-radius: var(--radius-sm);
-  background: linear-gradient(135deg, var(--color-accent-2), var(--color-accent));
-  color: var(--color-white);
-}
-
-.featureTitle {
-  font-size: var(--text-md);
-}
-
-.featureText {
-  margin-top: 6px;
-  color: var(--color-text-secondary);
-  font-size: var(--text-sm);
-}
-
 /* ---------- Personal home (signed in) ---------- */
 .greeting {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: 18px 32px;
   padding-top: 40px;
 }
 
-.date {
-  color: var(--color-text-secondary);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
-}
-
 .greetingTitle {
-  margin-top: 4px;
   font-size: var(--text-2xl);
-}
-
-.stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-@media (min-width: 1200px) {
-  .stats {
-    margin-left: auto; /* beside the greeting; on smaller screens they start a line of their own */
-  }
 }
 
 .shortcuts {
@@ -164,52 +101,9 @@
   gap: 8px;
 }
 
-.stat {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  height: 40px;
-  padding: 0 15px;
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-pill);
-  background: var(--glass-bg);
-  color: var(--color-text-secondary);
-  font-size: var(--text-sm);
-  transition: background-color var(--duration-fast) var(--ease-out);
-}
-
-.stat:hover {
-  background: var(--glass-bg-hover);
-}
-
-.stat strong {
-  color: var(--color-text);
-}
-
-.like {
-  color: var(--color-like);
-}
-
-.saved {
-  color: var(--color-accent-text);
-}
-
-.dislike {
-  color: var(--color-dislike);
-}
-
-.mature {
-  color: var(--color-mature);
-}
-
 @media (max-width: 760px) {
   .greeting {
     padding-top: 24px;
-  }
-
-  /* The first screen is for what to watch. The numbers are in the account menu. */
-  .stats {
-    display: none;
   }
 
   .shortcuts {

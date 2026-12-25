@@ -1,3 +1,6 @@
+import { useTheme } from '../../context/theme/ThemeContext.js';
+import { PixelDrawing } from './PixelDrawing.jsx';
+
 // Line icons in one place, drawn with SVG (no icon library to download).
 const PATHS = {
   search: (
@@ -37,6 +40,14 @@ const PATHS = {
     <>
       <path d="M8 2v4M16 2v4M3 10h18" />
       <rect x="3" y="4" width="18" height="18" rx="2.5" />
+    </>
+  ),
+  // A character with a fringe and big eyes: anime.
+  anime: (
+    <>
+      <path d="M3 12.5a9 9 0 0 1 18 0l-3.8-3.4-2.6 2.6L11.2 8l-3 3.6-2.4-2z" />
+      <path d="M3 12.5a9 9 0 0 0 18 0" fill="none" />
+      <path d="M9 14.6v2M15 14.6v2" />
     </>
   ),
   star: <path d="m12 2.5 2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" />,
@@ -132,8 +143,15 @@ const PATHS = {
   ),
 };
 
-/** A line icon. `filled` fills closed shapes, for example a liked thumb. */
+/**
+ * A line icon. `filled` fills closed shapes, for example a liked thumb.
+ * A theme may have drawn its own; that one keeps the size it was drawn in.
+ */
 export function Icon({ name, size = 20, strokeWidth = 2, filled = false, className }) {
+  const { icons } = useTheme();
+  const drawing = (filled && icons[`${name}:on`]) || icons[name];
+  if (drawing) return <PixelDrawing drawing={drawing} className={className} />;
+
   return (
     <svg
       width={size}

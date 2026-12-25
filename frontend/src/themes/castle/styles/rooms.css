@@ -1,0 +1,68 @@
+/* The castle the page lies in: the night at the top, a vault between two rows, and the crypt at the end. */
+:root[data-pixel][data-theme='castle'] {
+  --px-between: 60px; /* see vault.js */
+  --px-between-width: 384px;
+  --px-end: 156px; /* see crypt.js */
+
+  /* The greeting stands on the wall, with the night above it. */
+  .Home__greeting {
+    padding-top: 64px;
+    padding-bottom: 34px;
+  }
+
+  /* A heading stands on the wall, so there has to be some of it below. */
+  &:not(:has(.Tonight__card)) .Page__subtitle {
+    margin-top: 28px;
+  }
+
+  .Page__header:not(:has(.Page__subtitle)) {
+    padding-bottom: 14px;
+  }
+
+  /* The library needs room above the field, which lies on its desk. */
+  .Page__header:has(.SearchField__large) {
+    padding-top: 96px;
+  }
+
+  /* The Count needs room above the card he holds. */
+  .Tonight__card {
+    margin-top: 72px;
+  }
+
+  .Login__card {
+    margin-top: 64px;
+  }
+
+  .ct-vault {
+    position: absolute;
+    top: calc(-1 * var(--px-between));
+    left: 0;
+    z-index: -1;
+  }
+
+  /* Follows the mouse, and lights the walls behind everything. */
+  .ct-light {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: -1;
+  }
+
+  /* A candle before each title. It's lit when the mouse is near. */
+  .MovieRow__title::before,
+  .EpisodeRatings__title::before {
+    display: inline-block;
+    width: 12px;
+    height: 24px;
+    margin-right: 10px;
+    background: var(--ct-candle-lit);
+    vertical-align: -4px;
+    content: '';
+  }
+
+  @media (hover: hover) {
+    .MovieRow__row:not(:hover, :focus-within) .MovieRow__title::before {
+      background: var(--ct-candle);
+    }
+  }
+}

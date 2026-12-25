@@ -1,0 +1,62 @@
+/* Night Rental: its colors. What starts with --nr- or --px- comes from signs.js. */
+:root[data-pixel][data-theme='rental'] {
+  --lamp: #f2b35a;
+  --bright: #ffe7b0;
+  --ink: #0e0b14; /* on anything lit */
+
+  /* A tape's case: lit from above and from the left, its spine in the dark on the right. */
+  --case: -2px 0 0 #6d5478, 0 -2px 0 #9c8ea8, 2px 0 0 #3a2c48, 4px 0 0 #241a30;
+
+  --color-bg: var(--px-ground-0);
+  --color-surface: var(--px-panel);
+  --color-text: #f4ebdd;
+  --color-text-secondary: #b3a6bc;
+  --color-text-tertiary: #a394ae;
+  --color-text-on-glow: #b3a6bc;
+  --color-separator: var(--px-edge);
+  --color-fill: var(--px-raised);
+  --color-fill-strong: var(--px-line);
+  --color-segment-selected: var(--px-line);
+  --color-skeleton: #1a1424;
+  --color-backdrop: rgba(10, 7, 14, 0.8);
+  --color-selection: #6b3e32;
+
+  --color-accent: var(--lamp);
+  --color-accent-hover: var(--bright);
+  --color-accent-fill: var(--lamp);
+  --color-accent-text: var(--lamp);
+  --color-on-accent: var(--ink);
+  --color-on-primary: var(--ink);
+
+  --color-like: #7bc86c;
+  --color-on-like: var(--ink);
+  --color-dislike: #e0605a;
+  --color-on-dislike: var(--ink);
+  --color-danger: #e0605a;
+  --color-danger-soft: #43202e;
+  --color-danger-text: #ff9d90;
+  --color-star: var(--lamp);
+  --color-mature: #e8925a;
+
+  --color-rating-great: #c4e88a;
+  --color-rating-good: #7bc86c;
+  --color-rating-fine: #4fa35e;
+  --color-rating-weak: #2c6b52;
+  --color-rating-poor: #234840;
+  --color-on-rating-bright: var(--ink);
+  --color-on-rating-dim: #f4ebdd;
+
+  --px-text-lit: var(--bright); /* on a chosen chip */
+  --px-text-off: #7d6b8a; /* on a button that is off */
+
+  --glass-bg: var(--px-raised);
+  --glass-bg-hover: var(--px-up);
+  --glass-bg-strong: var(--px-panel);
+  --glass-bg-solid: var(--px-raised);
+  --glass-border: var(--px-line);
+  --glass-border-strong: #6d5478;
+
+  h1 {
+    color: var(--bright);
+  }
+}

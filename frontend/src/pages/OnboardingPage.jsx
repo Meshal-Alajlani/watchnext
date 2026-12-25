@@ -1,10 +1,10 @@
 import { GenreChips } from '../components/movie/GenreChips.jsx';
+import { CardFacts } from '../components/movie/CardFacts.jsx';
 import { Poster } from '../components/movie/Poster.jsx';
 import { Button } from '../components/ui/Button.jsx';
 import { Icon } from '../components/ui/Icon.jsx';
 import { useItemActions } from '../context/library/useItemActions.js';
 import { useProfile } from '../context/profile/ProfileContext.js';
-import { summaryLine } from '../domain/format.js';
 import { PICKS_UNLOCK_AT } from '../domain/recommendations.js';
 import { likesIn } from '../domain/sections.js';
 import { useApiQuery } from '../hooks/useApiQuery.js';
@@ -57,7 +57,7 @@ export function OnboardingPage({ section }) {
 
       <div className={styles.dock}>
         <div className={styles.progress}>
-          <p className={styles.progressText}>
+          <p className={styles.progressText} role="status">
             {unlocked ? `${likes} liked. Your picks are ready.` : `${likes} of ${PICKS_UNLOCK_AT} liked`}
           </p>
           <div
@@ -107,7 +107,7 @@ function PickCard({ item }) {
       type="button"
       className={styles.pick}
       aria-pressed={liked}
-      aria-label={liked ? `Remove like from ${item.title}` : `Like ${item.title}`}
+      aria-label={`Like ${item.title}`}
       onClick={onLike}
     >
       <span className={styles.posterWrap}>
@@ -117,7 +117,7 @@ function PickCard({ item }) {
         </span>
       </span>
       <span className={styles.pickTitle}>{item.title}</span>
-      <span className={styles.pickMeta}>{summaryLine(item)}</span>
+      <CardFacts item={item} />
     </button>
   );
 }

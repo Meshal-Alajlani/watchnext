@@ -1,8 +1,10 @@
 import { Link } from 'react-router';
 import { useCarousel } from '../../hooks/useCarousel.js';
 import { useColumns } from '../../hooks/useColumns.js';
+import { nextCard, useFocusAfterRemoval } from '../../hooks/useFocusAfterRemoval.js';
 import { useRowScroll } from '../../hooks/useRowScroll.js';
 import { useSlideIntoPlace } from '../../hooks/useSlideIntoPlace.js';
+import { useStillRow } from '../../hooks/useStillRow.js';
 import { EdgeArrow } from '../ui/EdgeArrow.jsx';
 import { Icon } from '../ui/Icon.jsx';
 import { CardSkeleton } from './CardSkeleton.jsx';
@@ -20,15 +22,18 @@ const ROOMY = 5; // from this many columns, a short row would leave a hole
  * Renders nothing when there are no items, so callers can pass any row safely.
  * moreTo: a page with the full list, shown as a "See all" link. note: what each card says besides
  * its title: 'because' (why it was picked), 'season' (what's new), 'length' (how long the whole show takes),
- * 'watching' (where the user stopped) or null.
+ * 'place' (where it belongs in a series), 'watching' (where the user stopped) or null.
  * size: how many the API sent, when some are left out here. It decides the look of the row, so rating a movie
  * doesn't change it.
  */
 export function MovieRow({ title, items = [], size = items.length, loading = false, note = null, moreTo = null }) {
   const columns = useColumns();
   const { ref, page, pages, go } = useCarousel(items.length);
+  const order = items.map((item) => item.id).join();
+  useStillRow(ref, order);
   useRowScroll(ref, title, items.length > 0);
-  useSlideIntoPlace(ref, items.map((item) => item.id).join());
+  useSlideIntoPlace(ref, order);
+  useFocusAfterRemoval(ref, order, nextCard);
 
   if (!loading && items.length === 0) return null;
 

@@ -80,7 +80,7 @@ function NothingFound({ query }) {
       icon="search"
       title={`No results for "${query}"`}
       message="Search looks at titles, not people. Check the spelling, or try the original title."
-      action={shorter && <Button to={searchPath(shorter)}>Search "{shorter}"</Button>}
+      action={shorter ? <Button to={searchPath(shorter)}>Search "{shorter}"</Button> : <Button to="/search">Browse by genre</Button>}
     />
   );
 }

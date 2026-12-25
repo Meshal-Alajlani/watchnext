@@ -1,0 +1,70 @@
+/* Everything moves in drawn steps, and slowly: nobody is in a hurry here. */
+:root[data-pixel][data-theme='castle'] {
+  .HomeHero__heroDetails,
+  .HomeHero__heroHeading,
+  .HomeHero__heroBody,
+  .HomeHero__heroPoster,
+  .Tonight__arrives,
+  .RateButtons__pop,
+  .RatingGrid__episode {
+    animation: none;
+  }
+
+  .MovieCard__liked {
+    animation: ct-appear 200ms steps(1) both;
+  }
+
+  .Toast__toast {
+    animation: ct-unroll 200ms steps(1) both;
+  }
+
+  /* A bat that flies on the spot. */
+  .Spinner__spinner {
+    width: 26px;
+    height: 14px;
+    border: 0;
+    background: var(--ct-bat) 0 0 no-repeat;
+    animation: ct-fly 320ms steps(1) infinite;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .BottomSheet__sheet[open] {
+      animation-duration: 220ms;
+      animation-timing-function: steps(5);
+    }
+
+    .BottomSheet__sheet.BottomSheet__leaving {
+      animation-duration: 140ms;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .MovieCard__liked,
+    .Toast__toast {
+      animation: none !important;
+    }
+  }
+}
+
+@keyframes ct-fly {
+  50% { background-position: -30px 0; }
+}
+
+@keyframes ct-appear {
+  0% { opacity: 0; }
+  60% { opacity: 0.6; }
+}
+
+@keyframes ct-look {
+  0% { clip-path: inset(40% 0); }
+  15% { clip-path: none; }
+  50% { clip-path: inset(50% 0); }
+  58% { clip-path: none; }
+  88% { clip-path: inset(40% 0); }
+}
+
+@keyframes ct-unroll {
+  0% { clip-path: inset(0 44%); }
+  35% { clip-path: inset(0 22%); }
+  70% { clip-path: inset(0); }
+}

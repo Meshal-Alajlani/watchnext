@@ -1,8 +1,12 @@
 import { useId } from 'react';
+import { useTheme } from '../../context/theme/ThemeContext.js';
+import { PixelDrawing } from './PixelDrawing.jsx';
 
-/** The WatchNext app icon: a play button on a rounded square, like an iOS app icon. */
+/** The WatchNext app icon: a play button on a rounded square, like an iOS app icon. Or the one of the theme. */
 export function Logo({ size = 30, className }) {
   const colors = useId(); // its own, because the colors of a hidden logo can't be used by another one
+  const { logo } = useTheme();
+  if (logo) return <PixelDrawing drawing={logo} width={size} height={size} className={className} />;
 
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" focusable="false" className={className}>

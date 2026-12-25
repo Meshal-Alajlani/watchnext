@@ -1,0 +1,54 @@
+/* Dracula's Castle: its colors. What starts with --ct- or --px- comes from signs.js. */
+:root[data-pixel][data-theme='castle'] {
+  --candle: #f0a94e;
+
+  --color-bg: var(--px-ground-0);
+  --color-surface: var(--px-panel);
+  --color-text: #ece2da;
+  --color-text-secondary: #b3a5ba;
+  --color-text-tertiary: #a294aa;
+  --color-text-on-glow: #b3a5ba;
+  --color-separator: var(--px-edge);
+  --color-fill: var(--px-raised);
+  --color-fill-strong: var(--px-line);
+  --color-segment-selected: var(--px-line);
+  --color-skeleton: #120d18;
+  --color-backdrop: rgba(5, 3, 8, 0.8);
+  --color-selection: #6d1220;
+
+  --color-accent: #f2757a;
+  --color-accent-hover: #ff9a98;
+  --color-accent-fill: #a81e2d;
+  --color-accent-text: #f2757a;
+  --color-on-accent: #fff1ea;
+  --color-on-primary: #fff1ea;
+
+  --color-like: #b3202f;
+  --color-on-like: #fff1ea;
+  --color-dislike: #8f86a3;
+  --color-on-dislike: #0d0912;
+  --color-danger: #e0444a;
+  --color-danger-soft: #34101d;
+  --color-danger-text: #ff9a98;
+  --color-star: var(--candle);
+  --color-mature: #f2757a;
+
+  /* From fresh blood to dry. */
+  --color-rating-great: #c42c38;
+  --color-rating-good: #8f1f30;
+  --color-rating-fine: #62192b;
+  --color-rating-weak: #42172a;
+  --color-rating-poor: #2c1626;
+  --color-on-rating-bright: #fff1ea;
+  --color-on-rating-dim: #f0dfd8;
+
+  --px-text-lit: #ffe0b0; /* on a chosen chip */
+  --px-text-off: #7d708a; /* on a button that is off */
+
+  --glass-bg: var(--px-raised);
+  --glass-bg-hover: var(--px-up);
+  --glass-bg-strong: var(--px-panel);
+  --glass-bg-solid: var(--px-raised);
+  --glass-border: var(--px-line);
+  --glass-border-strong: #5d4e78;
+}

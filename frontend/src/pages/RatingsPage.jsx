@@ -3,9 +3,12 @@ import { GrowingGrid } from '../components/movie/GrowingGrid.jsx';
 import { MovieGrid } from '../components/movie/MovieGrid.jsx';
 import { Button } from '../components/ui/Button.jsx';
 import { FilterChips } from '../components/ui/FilterChips.jsx';
+import { SegmentedControl } from '../components/ui/SegmentedControl.jsx';
 import { ErrorMessage, StateMessage } from '../components/ui/StateMessage.jsx';
 import { useKeep } from '../context/library/useKeep.js';
-import { useProfile } from '../context/profile/ProfileContext.js';
+import { LIKES, LIST_OPTIONS, readChoices, toParams } from '../domain/ratings.js';
+import { inSection, sectionOptions } from '../domain/sectionFilter.js';
+import { SECTIONS } from '../domain/sections.js';
 import { useApiQuery } from '../hooks/useApiQuery.js';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
 import { queries } from '../services/cache/queries.js';
@@ -14,14 +17,15 @@ import page from './Page.module.css';
 export function RatingsPage() {
   useDocumentTitle('Your ratings');
   const keep = useKeep();
-  const { profile } = useProfile();
   const [params, setParams] = useSearchParams();
-  const tab = params.get('tab') === 'dislikes' ? 'dislikes' : 'likes';
-  const wanted = tab === 'likes' ? 'like' : 'dislike';
-  const query = useApiQuery(queries.ratings(tab === 'likes'), { refreshOnReturn: true });
+  const choices = readChoices(params);
+  const choose = (change) => setParams(toParams({ ...choices, ...change }), { replace: true });
+  const liked = choices.list === LIKES;
+  const rating = liked ? 'like' : 'dislike';
+  const query = useApiQuery(queries.ratings(liked), { refreshOnReturn: true });
 
-  const items = keep(query.data, (state) => state.myRating === wanted); // what is rated again on this page leaves the list
-  const changeTab = (value) => setParams(value === 'likes' ? {} : { tab: value }, { replace: true });
+  const rated = keep(query.data, (state) => state.myRating === rating); // what is rated again on this page leaves the list
+  const items = rated && inSection(rated, choices.section);
 
   return (
     <div className={`container ${page.page}`}>
@@ -31,36 +35,43 @@ export function RatingsPage() {
       </header>
       <div className={page.toolbar}>
         <FilterChips
-          label="Which ratings"
-          options={[
-            { value: 'likes', label: 'Liked', count: profile?.likes },
-            { value: 'dislikes', label: 'Not for me', count: profile?.dislikes },
-          ]}
-          value={tab}
-          onChange={changeTab}
+          label="What to show"
+          options={sectionOptions(rated)}
+          value={choices.section}
+          onChange={(section) => choose({ section })}
         />
+        <SegmentedControl label="Which ratings" options={LIST_OPTIONS} value={choices.list} onChange={(list) => choose({ list })} />
       </div>
       {query.loading && <MovieGrid loading />}
       {query.error && <ErrorMessage error={query.error} onRetry={query.reload} />}
-      {items && items.length === 0 && (
-        <StateMessage
-          icon={tab === 'likes' ? 'thumbUp' : 'thumbDown'}
-          title={tab === 'likes' ? 'No likes yet' : 'Nothing here'}
-          message={
-            tab === 'likes'
-              ? 'Like movies you enjoyed, and WatchNext learns your taste.'
-              : 'Movies you mark "not for me" show up here and are never suggested.'
-          }
-          action={
-            tab === 'likes' && (
-              <Button variant="primary" to="/start">
-                Rate movies
-              </Button>
-            )
-          }
-        />
-      )}
-      {items && items.length > 0 && <GrowingGrid key={tab} items={items} />}
+      {items?.length === 0 && (liked ? <NoLikes section={SECTIONS[choices.section]} /> : <NoDislikes />)}
+      {items?.length > 0 && <GrowingGrid key={`${choices.list} ${choices.section}`} items={items} implied={rating} />}
     </div>
+  );
+}
+
+/** section: undefined for all of them together. */
+function NoLikes({ section = SECTIONS.movies }) {
+  return (
+    <StateMessage
+      icon="thumbUp"
+      title="No likes here yet"
+      message="Like something you enjoyed, and WatchNext learns your taste."
+      action={
+        <Button variant="primary" to={section.paths.start}>
+          Rate {section.plural}
+        </Button>
+      }
+    />
+  );
+}
+
+function NoDislikes() {
+  return (
+    <StateMessage
+      icon="thumbDown"
+      title={'Nothing marked "not for me"'}
+      message="What you mark shows up here, and is never suggested again."
+    />
   );
 }

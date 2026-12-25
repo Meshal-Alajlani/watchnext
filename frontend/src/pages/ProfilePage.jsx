@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
+import { ThemePicker } from '../components/settings/ThemePicker.jsx';
 import { Button } from '../components/ui/Button.jsx';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog.jsx';
 import { Icon } from '../components/ui/Icon.jsx';
@@ -82,20 +83,15 @@ export function ProfilePage() {
         </div>
       </section>
 
-      <Group title="Profile">
+      <Group title="Your name" footnote="How WatchNext greets you.">
         <div className={styles.item}>
-          <span className={styles.itemLabel}>Name</span>
           <NameForm key={profile?.displayName ?? ''} initial={profile?.displayName ?? user.name ?? ''} onSave={saveName} />
-        </div>
-        <div className={styles.item}>
-          <span className={styles.itemLabel}>Email</span>
-          <span className={styles.itemValue}>{user.email ?? 'Not shared'}</span>
         </div>
       </Group>
 
       <Group
         title="Viewing"
-        footnote="Hides movies, shows and anime rated R, NC-17 and TV-MA everywhere on the site."
+        footnote="Hides movies, shows and anime rated R, NC-17, TV-MA or 18+ everywhere on the site."
       >
         <div className={styles.item}>
           <span className={`${styles.itemIcon} ${styles.mature}`}>
@@ -104,6 +100,10 @@ export function ProfilePage() {
           <span className={styles.itemLabel}>Hide 18+ titles</span>
           <Toggle checked={hideMature} onChange={changeMature} label="Hide 18+ titles" disabled={!profile} />
         </div>
+      </Group>
+
+      <Group title="Theme" footnote="Only on this device.">
+        <ThemePicker />
       </Group>
 
       <Group title="Account">
@@ -178,6 +178,7 @@ function NameForm({ initial, onSave }) {
         }}
         aria-label="Name"
         aria-invalid={Boolean(error)}
+        aria-describedby={error ? 'name-error' : undefined}
         maxLength={100}
         autoComplete="name"
       />
@@ -186,7 +187,11 @@ function NameForm({ initial, onSave }) {
           {saving ? 'Saving…' : 'Save'}
         </Button>
       )}
-      {error && <p className={styles.fieldError}>{error}</p>}
+      {error && (
+        <p id="name-error" className={styles.fieldError} role="alert">
+          {error}
+        </p>
+      )}
     </form>
   );
 }

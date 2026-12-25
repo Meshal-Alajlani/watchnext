@@ -12,6 +12,7 @@ showFont();
 
 // Created once at startup and handed to the app through context.
 const services = createServices();
+await services.themes.wearLast(); // before the first picture, so the original look doesn't flash up
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

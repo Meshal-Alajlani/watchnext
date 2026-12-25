@@ -1,0 +1,37 @@
+/* The landscape the page lies in: the sky at the top, a forest between two rows, and the end of the hill. */
+:root[data-pixel][data-theme='drivein'] {
+  --px-between: 60px; /* a strip of forest, see forest.js */
+  --px-between-width: 384px;
+  --px-end: 172px; /* see endOfPage.js */
+
+  /* Up to this width the two buttons stand on the hill, with the big screen above them and the cars below, see page.js. */
+  @media (max-width: 1259px) {
+    .Home__greeting {
+      margin-bottom: 52px;
+    }
+  }
+
+  @media (min-width: 761px) and (max-width: 1259px) {
+    .Home__greeting {
+      padding-top: 88px;
+    }
+  }
+
+  /* A flag before each title; it moves when the mouse is near. */
+  .MovieRow__title::before,
+  .EpisodeRatings__title::before {
+    display: inline-block;
+    width: 16px;
+    height: 20px;
+    margin-right: 8px;
+    background: var(--dv-flag);
+    vertical-align: -4px;
+    content: '';
+  }
+
+  @media (hover: hover) {
+    .MovieRow__row:hover .MovieRow__title::before {
+      background: var(--dv-flag-wind);
+    }
+  }
+}

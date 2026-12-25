@@ -58,7 +58,7 @@ Then open **http://localhost:5173**.
 | `npm run build` | Production build into `frontend/dist` (served from `/watchnext/`) |
 | `npm run lint` | ESLint |
 
-**Hide 18+.** One switch on the profile page hides movies rated R, NC-17 and TV-MA from the home page, movie pages, genres and search. The setting is saved in MySQL (`users.hide_mature`), so it follows the user to every device.
+**Hide 18+.** One switch on the profile page hides movies, shows and anime rated R, NC-17, X, TV-MA and 18+ from the home page, movie pages, genres and search. The setting is saved in MySQL (`users.hide_mature`), so it follows the user to every device.
 
 ## 3. Run your own backend (optional)
 
@@ -192,7 +192,7 @@ Series also have `seasons`: how many are out (`count`), `episodes`, how many of 
 
 `GET /items/{imdbId}` also has `episodeRatings`: for each season its `episodes` with their `number` and IMDb `rating`. The rating is `null` when fewer than 20 people voted. The list is empty for movies, and for series nobody rated enough. The numbers are IMDb's, so a few anime have other seasons there than in `seasons`. `bestEpisodes` has the few that stand out (`season`, `episode`, `rating`), only from seasons that both number the same way.
 
-Each movie card has: `id`, `title`, `year`, `poster`, `ageRating`, `mature`, `myRating` (`like`, `dislike` or `null`), `inWatchlist`, `mySeason` (the season you're on; one more than the last one that is out means seen everything; `null` when you aren't watching it), `myEpisode` (the episode you're on; `null` when only the season is known), and `because` on recommendations. Cards of the watchlist also have `section` and `imdbRating`, and those of `/me/watching` have `section` and `bestEpisodes`. Cards of `/me/upcoming` have `coming`: `what` (`season`, `episode` or `movie`), `date` (`null` when it was only announced) and `season`.
+Each movie card has: `id`, `title`, `year`, `poster`, `ageRating`, `mature`, `imdbRating`, `myRating` (`like`, `dislike` or `null`), `inWatchlist`, `mySeason` (the season you're on; one more than the last one that is out means seen everything; `null` when you aren't watching it), `myEpisode` (the episode you're on; `null` when only the season is known), and `because` on recommendations. Cards of the watchlist and of the ratings also have `section`, and those of `/me/watching` have `section` and `bestEpisodes`. Cards of `/me/upcoming` have `coming`: `what` (`season`, `episode` or `movie`), `date` (`null` when it was only announced) and `season`.
 
 ## 7. Architecture
 

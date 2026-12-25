@@ -76,6 +76,12 @@ export function seasonProgress(seasons, { mySeason, myEpisode }) {
   return episodes > 0 && myEpisode !== null ? Math.min(1, (myEpisode - 1) / episodes) : 0;
 }
 
+/** The season they are in as episodes: how many it has, and how many of them are seen. */
+export function seasonParts(seasons, { mySeason, myEpisode }) {
+  const count = episodesIn(seasons, mySeason);
+  return { count, done: Math.min(count, (myEpisode ?? 1) - 1) };
+}
+
 /** In a few words: "Season 3 · Episode 5", "Seen everything" */
 export function placeName(seasons, place) {
   const { mySeason, myEpisode } = place;

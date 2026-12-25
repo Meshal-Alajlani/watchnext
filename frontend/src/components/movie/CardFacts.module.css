@@ -1,0 +1,43 @@
+/*
+  Every fact brings its own dot, in the space on its left. That space is cut off at the start of the line, so no line
+  begins with a dot, wherever it breaks.
+*/
+.facts {
+  --space: 0.8em;
+
+  display: flex;
+  flex-wrap: wrap;
+  margin-left: calc(-1 * var(--space));
+  clip-path: inset(0 0 0 var(--space));
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs);
+  line-height: 1.5;
+}
+
+.fact {
+  position: relative;
+  padding-left: var(--space);
+  white-space: nowrap;
+}
+
+.fact::before {
+  position: absolute;
+  left: 0;
+  width: var(--space);
+  text-align: center;
+  content: '·';
+  content: '·' / ''; /* not for screen readers */
+}
+
+.rating {
+  font-weight: var(--weight-semibold);
+}
+
+.mature {
+  color: var(--color-mature);
+}
+
+/* The dot stays grey. */
+.mature::before {
+  color: var(--color-text-secondary);
+}

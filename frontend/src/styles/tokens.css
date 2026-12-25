@@ -27,6 +27,7 @@
   --color-text: #f5f5f7;
   --color-text-secondary: rgba(235, 235, 245, 0.64);
   --color-text-tertiary: rgba(235, 235, 245, 0.54); /* the least that is still easy to read: 4.5 to 1 */
+  --color-text-on-glow: rgba(235, 235, 245, 0.74); /* secondary text on a poster's blurred colors */
   --color-separator: rgba(84, 84, 88, 0.55);
   --color-fill: rgba(118, 118, 128, 0.24);
   --color-fill-strong: rgba(118, 118, 128, 0.36);

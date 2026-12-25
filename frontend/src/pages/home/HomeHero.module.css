@@ -23,6 +23,7 @@
 }
 
 .hero {
+  --color-text-secondary: var(--color-text-on-glow);
   position: relative;
   isolation: isolate;
   display: grid;
@@ -355,8 +356,8 @@
     display: flex;
     grid-area: choices;
     justify-content: center;
-    gap: 8px;
-    padding: 6px 52px 0;
+    gap: 4px;
+    padding: 6px 46px 0; /* the arrows are at the sides */
   }
 
   .heroChoice {

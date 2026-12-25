@@ -4,7 +4,7 @@ import { PlacePicker } from '../../components/progress/PlacePicker.jsx';
 import { Icon } from '../../components/ui/Icon.jsx';
 import { ProgressLine } from '../../components/ui/ProgressLine.jsx';
 import { useMyPlace } from '../../context/library/useMyPlace.js';
-import { hasSeasonsToChoose, placeName, seasonProgress } from '../../domain/progress.js';
+import { hasSeasonsToChoose, placeName, seasonParts, seasonProgress } from '../../domain/progress.js';
 import styles from './WhereYouStopped.module.css';
 
 /** "Where you stopped: Season 3 · Episode 5", with the button for the next one and what is close. Nothing for movies. */
@@ -23,7 +23,9 @@ export function WhereYouStopped({ item }) {
           </span>
         </PlacePicker>
         <NextEpisodeButton item={item} place={place} onChange={moveTo} className={styles.next} />
-        {place.mySeason !== null && <ProgressLine value={seasonProgress(item.seasons, place)} className={styles.line} />}
+        {place.mySeason !== null && (
+          <ProgressLine value={seasonProgress(item.seasons, place)} parts={seasonParts(item.seasons, place)} className={styles.line} />
+        )}
       </div>
       <NextBest item={item} place={place} className={styles.best} />
     </>

@@ -1,0 +1,90 @@
+/* Everything moves in drawn steps, a quarter of a second at most. */
+:root[data-pixel][data-theme='rental'] {
+  .HomeHero__heroDetails,
+  .HomeHero__heroHeading,
+  .HomeHero__heroBody,
+  .Tonight__arrives,
+  .RateButtons__pop,
+  .RatingGrid__episode {
+    animation: none;
+  }
+
+  /* The next title is on the back of the case: it turns over. */
+  .HomeHero__heroPoster,
+  .Tonight__poster.Tonight__arrives {
+    animation: nr-turn 220ms steps(1) both;
+  }
+
+  /* The mark is there when the stamp has come down. */
+  .MovieCard__liked,
+  .MovieCard__disliked,
+  .MovieCard__saved {
+    animation: nr-ink 210ms steps(1) both;
+  }
+
+  .Toast__toast {
+    animation: nr-print 220ms steps(5, end) both;
+  }
+
+  /* A tape that rewinds. */
+  .Spinner__spinner {
+    width: 40px;
+    height: 8px;
+    border: 0;
+    background:
+      linear-gradient(var(--lamp) 0 0) 0 0 / 8px 8px no-repeat,
+      repeating-linear-gradient(90deg, var(--px-line) 0 8px, transparent 8px 16px);
+    animation: nr-lamps 900ms steps(3) infinite;
+  }
+
+  .nr-nod {
+    animation: nr-nod 160ms steps(1) both;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .BottomSheet__sheet[open] {
+      animation-duration: 180ms;
+      animation-timing-function: steps(4);
+    }
+
+    .BottomSheet__sheet.BottomSheet__leaving {
+      animation-duration: 140ms;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .HomeHero__heroPoster,
+    .Tonight__poster.Tonight__arrives,
+    .MovieCard__liked,
+    .MovieCard__disliked,
+    .MovieCard__saved,
+    .Toast__toast,
+    .nr-nod {
+      animation: none !important;
+    }
+  }
+}
+
+@keyframes nr-turn {
+  0% { transform: scaleX(0.08); filter: brightness(0.35); }
+  30% { transform: scaleX(0.45); filter: brightness(0.7); }
+  65% { transform: scaleX(0.85); }
+}
+
+@keyframes nr-ink {
+  0% { opacity: 0; }
+}
+
+@keyframes nr-print {
+  0% { clip-path: inset(100% 0 0); transform: translateY(16px); }
+  100% { clip-path: inset(-6px 0); transform: none; }
+}
+
+@keyframes nr-lamps {
+  to { background-position: 48px 0, 0 0; }
+}
+
+@keyframes nr-nod {
+  0% { transform: translateY(4px); }
+  50% { transform: translateY(2px); }
+}

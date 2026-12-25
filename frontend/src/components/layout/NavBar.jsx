@@ -3,6 +3,7 @@ import { useAuth } from '../../context/auth/AuthContext.js';
 import { loginPath } from '../../domain/navigation.js';
 import { tabAt } from '../../domain/tabs.js';
 import { Button } from '../ui/Button.jsx';
+import { Icon } from '../ui/Icon.jsx';
 import { Logo } from '../ui/Logo.jsx';
 import { BackButton } from './BackButton.jsx';
 import styles from './NavBar.module.css';
@@ -52,9 +53,14 @@ export function NavBar() {
         <div className={styles.spacer} />
 
         {!onSearchPage && (
-          <div className={styles.search}>
-            <SearchField key={location.pathname} />
-          </div>
+          <>
+            <div className={styles.search}>
+              <SearchField key={location.pathname} />
+            </div>
+            <Link to="/search" className={styles.searchLink} aria-label="Search">
+              <Icon name="search" />
+            </Link>
+          </>
         )}
 
         {ready && user && <UserMenu user={user} />}

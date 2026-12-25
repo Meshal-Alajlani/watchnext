@@ -1,0 +1,81 @@
+/* The bar at the top, the tabs on phones, and what comes and goes above the page. */
+:root[data-pixel][data-theme='booth'] {
+  --px-tabs-above: 0px;
+  --px-sheet-edge-size: 64px 18px; /* a sheet hangs on a strip of film */
+
+  /* The page you are on is a key that is lit from behind, with a slit of light at its upper edge. */
+  .NavBar__link {
+    position: relative;
+    border: 0 solid transparent;
+  }
+
+  .NavBar__active,
+  .NavBar__link.bo-arrived {
+    border-image: var(--px-lit) 10 fill / 10px;
+    background: none;
+    color: var(--beam);
+  }
+
+  .NavBar__active::before,
+  .NavBar__link.bo-arrived::before,
+  .TabBar__tab::before {
+    position: absolute;
+    top: 4px;
+    left: calc(50% - 8px);
+    width: 16px;
+    height: 2px;
+    background: var(--brass);
+    content: '';
+  }
+
+  .TabBar__bar {
+    gap: 2px;
+    padding-inline: 2px;
+    background: var(--px-raised);
+    box-shadow: 0 -2px 0 var(--px-rim), 0 -4px 0 var(--ink);
+  }
+
+  .TabBar__tab {
+    position: relative;
+    border: 0 solid;
+    border-image: var(--px-sign-down) 10 fill / 10px;
+  }
+
+  .TabBar__tab::before {
+    top: 6px;
+    left: calc(50% - 6px);
+    width: 12px;
+    background: var(--ink);
+  }
+
+  .TabBar__active,
+  .TabBar__tab.bo-arrived {
+    border-image-source: var(--px-lit);
+    color: var(--beam);
+  }
+
+  .TabBar__active::before,
+  .TabBar__tab.bo-arrived::before {
+    left: calc(50% - 14px);
+    width: 28px;
+    background: var(--brass);
+  }
+
+  .TabBar__tab:active {
+    padding-top: 8px;
+  }
+
+  /* ---------- A message to undo something has the countdown of a film: that is how long it stays ---------- */
+  .Toast__toast:has(.Toast__actions) {
+    padding-left: 14px;
+  }
+
+  .Toast__toast:has(.Toast__actions)::before {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    background: var(--bo-dial) 0 0 / 88px 22px;
+    image-rendering: pixelated;
+    content: '';
+  }
+}

@@ -3,7 +3,7 @@
 export const TABS = [
   { to: '/', label: 'Home', icon: 'home' },
   { to: '/tv', label: 'TV', icon: 'tv' },
-  { to: '/anime', label: 'Anime', icon: 'star' },
+  { to: '/anime', label: 'Anime', icon: 'anime' },
   { to: '/search', label: 'Search', icon: 'search' },
   { to: '/watchlist', label: 'Watchlist', icon: 'bookmark' },
 ];

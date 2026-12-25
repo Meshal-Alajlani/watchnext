@@ -9,6 +9,7 @@ import { Icon } from '../../components/ui/Icon.jsx';
 import { Rating } from '../../components/ui/Rating.jsx';
 import { useItemActions } from '../../context/library/useItemActions.js';
 import { useApiQuery } from '../../hooks/useApiQuery.js';
+import { useFocusAfterRemoval } from '../../hooks/useFocusAfterRemoval.js';
 import { useOpenTitle } from '../../hooks/useOpenTitle.js';
 import { usePlaceState } from '../../hooks/usePlaceState.js';
 import { useSwipe } from '../../hooks/useSwipe.js';
@@ -37,6 +38,7 @@ export function HomeHero({ items, moreTo }) {
   const go = (step) => count > 1 && show((position + step + count) % count, step < 0);
   const swipe = useSwipe(go);
   const card = useRef(null);
+  useFocusAfterRemoval(card, item.id, (hero) => hero);
   const onKeyDown = (event) => {
     const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
     if (!step) return;
