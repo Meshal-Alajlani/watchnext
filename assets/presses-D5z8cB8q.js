@@ -1,0 +1,1 @@
+function e(e,t){let n=({target:n,clientX:r,clientY:i})=>{if(n.closest(`a, button, input, select, textarea, label, summary, dialog, [role="button"]`))return;let[a,o]=[r/2,i/2],s=e().findIndex(e=>a>=e.x&&a<=e.right&&o>=e.y&&o<=e.bottom);s>=0&&t(s)};return document.addEventListener(`click`,n),()=>document.removeEventListener(`click`,n)}export{e as t};

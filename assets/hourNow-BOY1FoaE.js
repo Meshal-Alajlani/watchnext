@@ -1,0 +1,1 @@
+function e(e=new Date){let t=new URLSearchParams(window.location.search).get(`hour`);return t===null?e.getHours()+e.getMinutes()/60:Number(t)}export{e as t};
