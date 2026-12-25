@@ -1,0 +1,1 @@
+var e=Object.freeze([{id:`fast`,name:`Fast`},{id:`normal`,name:`Normal`},{id:`slow`,name:`Slow`}]),t=`normal`,n=n=>e.some(e=>e.id===n)?n:t;export{n,e as t};
