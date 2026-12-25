@@ -1,4 +1,5 @@
 import { castleWith } from '../castle/castle.js';
+import { withPowers } from '../castle/opening/opening.js';
 import { Walk } from '../castle/places/Walk.js';
 import { FLOORS, METAL, WOODEN } from './colors.js';
 import { bells } from './rooms/bells/bells.js';
@@ -24,4 +25,8 @@ const STOPS = [
 ];
 
 /** Dracula's Halls: the same castle from the inside, by candlelight. Every page is another room. */
-export default castleWith({ walk: new Walk(STOPS, door), dress: { material: WOODEN, metal: METAL, floors: FLOORS } });
+export default castleWith({
+  walk: new Walk(STOPS, door),
+  dress: { material: WOODEN, metal: METAL, floors: FLOORS },
+  opening: withPowers,
+});

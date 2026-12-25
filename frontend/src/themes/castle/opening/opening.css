@@ -1,0 +1,101 @@
+/* What a power draws with, see Stage.js. Nothing of it can be seen before its first moment. */
+.opening-gray,
+.opening-front {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.opening-gray {
+  background: #808080;
+  clip-path: inset(50%);
+  mix-blend-mode: saturation; /* what lies below keeps its light and loses its color */
+}
+
+.opening-dark {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+}
+
+.opening-pixels {
+  position: absolute;
+  top: 0;
+  left: 0;
+  image-rendering: pixelated;
+}
+
+.opening-poster {
+  position: absolute !important;
+  top: 0;
+  left: 0;
+  max-width: none;
+  margin: 0;
+  visibility: hidden;
+}
+
+/* On the real site, see LiveOpening.js. */
+body > .opening-gray,
+body > .opening-front {
+  position: fixed;
+  z-index: 9998;
+}
+
+body > .opening-gray {
+  view-transition-name: opening-gray;
+}
+
+body > .opening-front {
+  view-transition-name: opening-front;
+}
+
+:root[data-opening] {
+  &::view-transition-group(*),
+  &::view-transition-old(*),
+  &::view-transition-new(*) {
+    animation: none;
+  }
+
+  &::view-transition-old(*),
+  &::view-transition-new(*) {
+    mix-blend-mode: normal;
+  }
+
+  /* The browser would move the poster itself. */
+  &::view-transition-group(*) {
+    opacity: 0;
+  }
+
+  &::view-transition-group(root),
+  &::view-transition-group(opening-gray),
+  &::view-transition-group(opening-front) {
+    opacity: 1;
+  }
+
+  &::view-transition-old(opening-gray),
+  &::view-transition-old(opening-front) {
+    display: none;
+  }
+}
+
+:root[data-opening='old']::view-transition-new(root),
+:root[data-opening='new']::view-transition-old(root) {
+  opacity: 0;
+}
+
+/* The candles are drawn over the slider, see speedCandles.js. */
+.SpeedPicker__slider:has(.speed-candles) {
+  height: 116px;
+
+  input {
+    opacity: 0;
+  }
+}
+
+.speed-candles {
+  position: absolute;
+  inset: 0;
+}

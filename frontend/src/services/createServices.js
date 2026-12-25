@@ -7,10 +7,11 @@ import { FirebaseAuthService } from './auth/FirebaseAuthService.js';
 import { QueryCache } from './cache/QueryCache.js';
 import { Moments } from './events/Moments.js';
 import { Tally } from './events/Tally.js';
+import { DeviceChoice } from './memory/DeviceChoice.js';
 import { DeviceMemory } from './memory/DeviceMemory.js';
 import { PageMemory } from './memory/PageMemory.js';
 import { RecentSearches } from './memory/RecentSearches.js';
-import { ThemeChoice } from './memory/ThemeChoice.js';
+import { Speed } from './memory/Speed.js';
 
 /**
  * Composition root: the one place that chooses the concrete classes and connects them.
@@ -26,9 +27,10 @@ export function createServices() {
   const cache = new QueryCache(device, ['feed', 'watching']);
   const moments = new Moments();
   const tally = new Tally();
-  const themes = new ThemeSwitch(new ThemeChoice(storage('localStorage')), moments, tally);
+  const speed = new Speed(new DeviceChoice(storage('localStorage'), 'speed'));
+  const themes = new ThemeSwitch(new DeviceChoice(storage('localStorage'), 'theme'), { moments, tally, speed });
   emptyForTheNextUser(auth, cache, device);
-  return Object.freeze({ auth, api, cache, device, moments, tally, themes, memory: createMemory(), searches: new RecentSearches(device) });
+  return Object.freeze({ auth, api, cache, device, moments, tally, speed, themes, memory: createMemory(), searches: new RecentSearches(device) });
 }
 
 /** What one user saw is never shown to the next one. */

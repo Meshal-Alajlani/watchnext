@@ -1,39 +1,41 @@
 import { findTheme, ORIGINAL } from './themes.js';
 
 const LONGEST_WAIT = 3000; // milliseconds
-const PLAIN = Object.freeze({ id: ORIGINAL.id, icons: {}, logo: null });
+const PLAIN = Object.freeze({ id: ORIGINAL.id, icons: {}, logo: null, hasSpeed: false });
 
 /**
  * Puts a theme on the site and takes it off again. The app only reads `worn()`; everything else about a theme is inside
  * the theme itself.
  *
+ * @typedef {object} App  what a theme can hear from the app
+ * @property {import('../services/events/Moments.js').Moments} moments
+ * @property {import('../services/events/Tally.js').Tally} tally
+ * @property {import('../services/memory/Speed.js').Speed} speed
+ *
  * @typedef {object} Look  what a theme's index.js gives
  * @property {Object<string, import('./pixel/letters.js').Drawing>} icons  its own icons by name ('home', or 'home:on' for a filled one)
  * @property {import('./pixel/letters.js').Drawing|null} logo
- * @property {(moments: import('../services/events/Moments.js').Moments, tally: import('../services/events/Tally.js').Tally) => () => void} start
- *   brings it to life. Returns how to end it.
+ * @property {boolean} [hasSpeed]  it has animations that follow the chosen speed, so the Profile page lets the user choose one
+ * @property {(app: App) => () => void} start  brings it to life. Returns how to end it.
  */
 export class ThemeSwitch {
   #choice;
-  #moments;
-  #tally;
+  #app;
   #listeners = new Set();
   #worn = PLAIN;
   #end = () => {};
   #latest = null; // the theme that was asked for last
 
   /**
-   * @param {import('../services/memory/ThemeChoice.js').ThemeChoice} choice
-   * @param {import('../services/events/Moments.js').Moments} moments
-   * @param {import('../services/events/Tally.js').Tally} tally
+   * @param {import('../services/memory/DeviceChoice.js').DeviceChoice} choice
+   * @param {App} app
    */
-  constructor(choice, moments, tally) {
+  constructor(choice, app) {
     this.#choice = choice;
-    this.#moments = moments;
-    this.#tally = tally;
+    this.#app = app;
   }
 
-  /** What the site wears: { id, icons, logo }. The same object until it changes, so React can compare it. */
+  /** What the site wears: { id, icons, logo, hasSpeed }. The same object until it changes, so React can compare it. */
   worn = () => this.#worn;
 
   /** Calls the listener when another theme is on. Returns a function that stops it. */
@@ -44,7 +46,7 @@ export class ThemeSwitch {
 
   /** Puts on the theme of the last visit. The site opens without it when it can't be loaded, or takes too long. */
   wearLast() {
-    const ready = this.#wear(findTheme(this.#choice.id)).catch((error) => console.error(error));
+    const ready = this.#wear(findTheme(this.#choice.kept)).catch((error) => console.error(error));
     return Promise.race([ready, new Promise((resolve) => setTimeout(resolve, LONGEST_WAIT))]);
   }
 
@@ -61,8 +63,8 @@ export class ThemeSwitch {
 
     this.#end();
     document.documentElement.dataset.theme = theme.id;
-    this.#end = look ? look.start(this.#moments, this.#tally) : () => {};
-    this.#worn = look ? Object.freeze({ id: theme.id, icons: look.icons, logo: look.logo }) : PLAIN;
+    this.#end = look ? look.start(this.#app) : () => {};
+    this.#worn = look ? Object.freeze({ id: theme.id, icons: look.icons, logo: look.logo, hasSpeed: Boolean(look.hasSpeed) }) : PLAIN;
     this.#listeners.forEach((listener) => listener());
   }
 }

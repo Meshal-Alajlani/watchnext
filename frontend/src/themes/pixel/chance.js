@@ -24,3 +24,6 @@ export function wavesFrom(seed) {
 
 /** Mixing two colors with dots: is there a dot at this pixel? amount: 0 none, 1 everywhere. */
 export const hasDot = (x, y, amount) => DOTS[(y & 3) * 4 + (x & 3)] < amount * 16;
+
+/** When the dot at this pixel comes, 0 to 1: with a growing amount one after the other appears. The same dots as above. */
+export const dotAt = (x, y) => (DOTS[(y & 3) * 4 + (x & 3)] + 0.5) / 16;

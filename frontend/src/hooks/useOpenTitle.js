@@ -8,7 +8,7 @@ import { queries } from '../services/cache/queries.js';
  * poster has moved. `opening` goes to the card's OpeningPoster, which then moves to the page.
  */
 export function useOpenTitle(item) {
-  const { api, cache } = useServices();
+  const { api, cache, moments } = useServices();
   const [opening, setOpening] = useState(false);
 
   const onClick = (event) => {
@@ -17,6 +17,7 @@ export function useOpenTitle(item) {
     setOpening(true);
     const { key, ask } = queries.title(item.id);
     cache.need(key, () => ask(api)).catch(() => {}); // the page asks again, and shows what went wrong
+    if (!opening) moments.tell('open', { item, link: event.currentTarget });
   };
   return { opening, link: { to: `/movie/${item.id}`, state: { card: item }, onClick } };
 }

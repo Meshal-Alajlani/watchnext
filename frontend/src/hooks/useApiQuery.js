@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { useNavigationType } from 'react-router';
 import { useServices } from '../context/services/ServicesContext.js';
 
@@ -14,6 +14,7 @@ const EMPTY = { data: undefined, error: null, old: false, lastVisit: false };
  * Only an answer from the last visit is replaced as soon as the new one is here.
  * enabled: false waits, for example until a search box has enough letters.
  * refreshOnReturn: after going back, quietly ask again if something changed. For lists the user adds to elsewhere.
+ * The effects are layout effects, because the others wait until a poster has moved to its page (see OpeningPoster).
  */
 export function useApiQuery({ key, ask }, { enabled = true, refreshOnReturn = false } = {}) {
   const { api, cache } = useServices();
@@ -30,14 +31,14 @@ export function useApiQuery({ key, ask }, { enabled = true, refreshOnReturn = fa
   }
 
   const latest = useRef({ key, ask });
-  useEffect(() => {
+  useLayoutEffect(() => {
     latest.current = { key, ask };
   });
 
   const loading = enabled && current.data === undefined && !current.error;
   const refreshing = current.lastVisit || (refreshOnReturn && current.old);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!loading && !refreshing) return undefined;
     let wanted = true;
     const { key: asked, ask: question } = latest.current;

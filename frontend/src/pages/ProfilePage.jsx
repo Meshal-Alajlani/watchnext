@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
+import { SpeedPicker } from '../components/settings/SpeedPicker.jsx';
 import { ThemePicker } from '../components/settings/ThemePicker.jsx';
 import { Button } from '../components/ui/Button.jsx';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog.jsx';
@@ -8,6 +9,7 @@ import { Toggle } from '../components/ui/Toggle.jsx';
 import { useAuth } from '../context/auth/AuthContext.js';
 import { useProfile } from '../context/profile/ProfileContext.js';
 import { useServices } from '../context/services/ServicesContext.js';
+import { useTheme } from '../context/theme/ThemeContext.js';
 import { useToast } from '../context/toast/ToastContext.js';
 import { displayNameOf, initialOf } from '../domain/format.js';
 import { loginPath } from '../domain/navigation.js';
@@ -21,6 +23,7 @@ export function ProfilePage() {
   const { user, signOut, deleteAccount } = useAuth();
   const { profile, update } = useProfile();
   const { api } = useServices();
+  const { hasSpeed } = useTheme();
   const toast = useToast();
   const navigate = useNavigate();
   const [pendingMature, setPendingMature] = useState(null);
@@ -105,6 +108,12 @@ export function ProfilePage() {
       <Group title="Theme" footnote="Only on this device.">
         <ThemePicker />
       </Group>
+
+      {hasSpeed && (
+        <Group title="Animations" footnote="How long it takes to open a title. Press the picture to see it. Only on this device.">
+          <SpeedPicker />
+        </Group>
+      )}
 
       <Group title="Account">
         <button type="button" className={styles.item} onClick={handleSignOut}>

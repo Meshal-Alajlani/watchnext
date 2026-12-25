@@ -29,7 +29,7 @@ import './styles/motion.css';
  */
 export default { icons: ICONS, logo: LOGO, start };
 
-function start(moments) {
+function start({ moments }) {
   const endPixels = startPixels();
   let phase = phaseNow();
   let end = open(PALETTES[phase], moments);

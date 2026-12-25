@@ -47,15 +47,17 @@ const PLUM = { material: MATERIAL, metal: '#6a5a86', floors: FLOORS };
  * @param {object} castle
  * @param {import('./places/Walk.js').Walk} castle.walk
  * @param {Dress} [castle.dress]
+ * @param {import('./opening/opening.js').Opening} [castle.opening]  how titles open. Without it, like everywhere on the site
  * @returns {import('../ThemeSwitch.js').Look}
  */
-export const castleWith = ({ walk, dress = PLUM }) => ({
+export const castleWith = ({ walk, dress = PLUM, opening = null }) => ({
   icons: ICONS,
   logo: LOGO,
-  start: (moments, tally) => start(walk, dress, moments, tally),
+  hasSpeed: Boolean(opening?.works()),
+  start: (app) => endAll([start(walk, dress, app), opening?.start(app, dress) ?? (() => {})]),
 });
 
-function start(walk, dress, moments, tally) {
+function start(walk, dress, { moments, tally }) {
   const betweens = [...new Set(walk.places.map((place) => place.between))];
   const visitor = new Visitor();
   const hours = new CountsHours();

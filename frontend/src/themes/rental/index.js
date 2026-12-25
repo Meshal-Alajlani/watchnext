@@ -27,7 +27,7 @@ import './styles/motion.css';
  */
 export default { icons: ICONS, logo: LOGO, start };
 
-function start(moments) {
+function start({ moments }) {
   const endPixels = startPixels();
   const removeSigns = setVariables(signs());
   const shop = new Shop();
