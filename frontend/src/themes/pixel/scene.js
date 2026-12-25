@@ -10,7 +10,7 @@ import { fitCanvas } from './PixelSheet.js';
  * @param {(pen: CanvasRenderingContext2D, width: number, height: number, frame: number) => void} options.draw  sizes in our pixels
  * @param {() => number} [options.height]  in our pixels. Without it: as high as the host
  * @param {number} [options.fps]           0: a still picture
- * @returns {{canvas: HTMLCanvasElement, paint: () => void, end: () => void}}
+ * @returns {{canvas: HTMLCanvasElement, isSeen: boolean, paint: () => void, end: () => void}}
  */
 export function openScene({ host, draw, height = () => Math.ceil(host.clientHeight / 2), fps = 0, className = '' }) {
   const canvas = document.createElement('canvas');
@@ -58,5 +58,13 @@ export function openScene({ host, draw, height = () => Math.ceil(host.clientHeig
     document.removeEventListener('visibilitychange', run);
     canvas.remove();
   };
-  return { canvas, paint, end };
+  return {
+    canvas,
+    paint,
+    end,
+    /** Whether somebody can see it right now. */
+    get isSeen() {
+      return isSeen && !document.hidden;
+    },
+  };
 }

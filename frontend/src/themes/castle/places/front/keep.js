@@ -4,8 +4,8 @@ import { isInside } from '../../../pixel/page.js';
 import { PixelSheet } from '../../../pixel/PixelSheet.js';
 import { FLAME, STONE } from '../../colors.js';
 import { paintClock } from '../../drawing/clock.js';
+import { paintBattlement, paintPointedRoof } from '../../drawing/tower.js';
 
-const ROOF_SLOPE = 2.4;
 const CLOCK = 5; // from its middle to its edge
 
 /** The castle before the moon: rocks far away, then the towers. */
@@ -40,32 +40,10 @@ function paintTower(sheet, { x, width, height, hasRoof, hasClock }, { wall, moon
   sheet.box(x, top, 1, height, isLeftLit ? redRim : darkRim);
   sheet.box(x + width - 1, top, 1, height, isLeftLit ? darkRim : redRim);
 
-  if (hasRoof) paintRoof(sheet, { x: x - 1, y: top, width: width + 2 }, { body, left: isLeftLit ? redRim : darkRim, right: isLeftLit ? darkRim : redRim });
+  if (hasRoof) paintPointedRoof(sheet, { x: x - 1, y: top, width: width + 2 }, { body, left: isLeftLit ? redRim : darkRim, right: isLeftLit ? darkRim : redRim });
   else paintBattlement(sheet, { x: x - 1, y: top, width: width + 2 }, { body, rim });
   paintWindows(sheet, { x, top, width, height }, random);
   if (hasClock) paintClock(sheet, x + (width >> 1), top + 6, CLOCK);
-}
-
-function paintRoof(sheet, { x, y, width }, inks) {
-  const high = Math.round((width / 2) * ROOF_SLOPE);
-  const middle = x + (width - 1) / 2;
-  for (let j = 0; j <= high; j++) {
-    const half = (width / 2) * (j / high) ** 1.25;
-    const [left, right] = [Math.round(middle - half), Math.round(middle + half)];
-    sheet.box(left, y - high + j, right - left + 1, 1, inks.body);
-    sheet.put(right, y - high + j, inks.right);
-    sheet.put(left, y - high + j, inks.left);
-  }
-  sheet.box(Math.round(middle), y - high - 4, 1, 4, inks.right);
-}
-
-function paintBattlement(sheet, { x, y, width }, { body, rim }) {
-  sheet.box(x, y, width, 3, body);
-  for (let i = 0; i < width; i += 5) {
-    const wide = Math.min(3, width - i);
-    sheet.box(x + i, y - 3, wide, 3, body);
-    sheet.box(x + i, y - 3, wide, 1, rim);
-  }
 }
 
 /** Somebody is still awake behind a few of them. */

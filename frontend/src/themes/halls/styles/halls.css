@@ -1,0 +1,17 @@
+/* Dracula's Halls: what is different from the castle's own styles, which it shares. */
+:root[data-pixel][data-theme^='castle'][data-theme='castle-halls'] {
+  --color-text-secondary: #b9a694;
+  --color-text-tertiary: #a08d7b;
+  --color-text-on-glow: #c4b2a0;
+  --color-skeleton: #1a110c;
+  --color-backdrop: rgba(7, 4, 3, 0.8);
+  --glass-border-strong: #8a6233;
+  --px-text-off: #85725f;
+
+  [data-between='sconces'] {
+    --px-between-1: var(--ct-sconces-1);
+    --px-between-2: var(--ct-sconces-2);
+    --px-between-3: var(--ct-sconces-3);
+    --px-between-4: var(--ct-sconces-4);
+  }
+}

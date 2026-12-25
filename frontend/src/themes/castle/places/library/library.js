@@ -1,9 +1,11 @@
 import { PixelSheet } from '../../../pixel/PixelSheet.js';
 import { lightOf } from '../../drawing/light.js';
 import { paintWindow } from '../../drawing/window.js';
+import { books } from '../../light/walls/books.js';
+import { vault } from '../../rooms/vault.js';
 import { paintDesk } from './desk.js';
-import { LibraryLife } from './LibraryLife.js';
 import { paintLadder } from './ladder.js';
+import { LibraryLife } from './LibraryLife.js';
 import { planLibrary } from './plan.js';
 import { paintRoom, paintShelf } from './shelves.js';
 
@@ -28,4 +30,6 @@ export const library = {
     return sheet;
   },
   live: (company) => new LibraryLife(company),
+  between: vault,
+  wall: books,
 };

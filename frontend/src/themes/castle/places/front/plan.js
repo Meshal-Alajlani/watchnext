@@ -1,11 +1,15 @@
+import { DRACULA, roomOf } from '../../dracula/size.js';
 import { moonOver } from '../../scene/moon.js';
 
 /**
  * Decides where everything in the scene goes, without drawing anything.
+ * @typedef {{x: number, right: number, y: number}} Ledge  y: its upper edge
  * @typedef {import('../../../pixel/page.js').Page & {
- *   wall: number, moon: {x: number, y: number, radius: number}, perches: {x: number, y: number}[],
- *   towers: {x: number, width: number, height: number, hasRoof: boolean, hasClock: boolean}[], count: 'far'|'near'|null
- * }} Plan  wall: the upper edge of the wall in front. perches: where the Count can stand. count: how he is seen
+ *   wall: number, moon: {x: number, y: number, radius: number}, ledge: Ledge|null, tower: Ledge|null,
+ *   towers: {x: number, width: number, height: number, hasRoof: boolean, hasClock: boolean}[],
+ *   dracula: import('../../dracula/size.js').Feet|null
+ * }} Plan  wall: the upper edge of the wall in front. ledge: the flat stone he stands on. tower: the one the card hangs on. towers: those of the castle, far
+ *   away. dracula: null while he sleeps, or where he has no room
  */
 
 // The castle, from the left to the right: [where it begins, width, height as a part of what fits, has a roof, has the clock]
@@ -17,13 +21,27 @@ const ROOF = 16; // room a roof needs
 const LOWEST_CLOCK = 24; // a tower lower than this has none
 const SMALL_CASTLE = [[0, 10, 0.55, true], [9, 16, 0.4, false], [19, 14, 0.9, true, true], [32, 26, 0.62, false]];
 
+const LEDGE = { left: DRACULA.left + 5, right: DRACULA.right + 5, high: 6 }; // seen from his feet. high: how far over the wall
+const FACE = 46; // so high over his feet is the middle of the moon behind him
+const BIG_MOON = { wide: 46, narrow: 40 }; // over the card
+const TOWER = { most: 16, least: 5 }; // so far it reaches beyond the card at each side
+
 /** @returns {Plan} */
-export function planFront(page) {
+export function planFront(page, { hours }) {
   const wall = wallOf(page);
-  const moon = moonOf(page, wall);
-  const towers = towersOf(page, wall, moon);
-  const count = page.isSlim ? null : page.board ? 'near' : 'far';
-  return { ...page, wall, moon, towers, count, perches: count === 'far' ? perchesOf(page, wall, moon, towers) : [] };
+  const tower = page.board && towerBehind(page);
+  const feet = page.isSlim ? null : tower ? feetOnTower(page) : feetOnWall(page, wall);
+  const moon = moonOf(page, wall, feet);
+  const hasRoom = feet && isFree(page, feet);
+  return {
+    ...page,
+    wall,
+    moon,
+    tower,
+    towers: towersOf(page, wall, moon),
+    ledge: hasRoom ? { x: feet.x - LEDGE.left, right: feet.x + LEDGE.right, y: feet.y } : null,
+    dracula: hasRoom && (tower || hours.isUp) ? feet : null,
+  };
 }
 
 function wallOf({ foot, isSlim, board, buttons, words }) {
@@ -34,11 +52,39 @@ function wallOf({ foot, isSlim, board, buttons, words }) {
   return Math.min(under + 9, foot - 3);
 }
 
-function moonOf(page, wall) {
+function towerBehind({ board, width }) {
+  const reach = Math.max(TOWER.least, Math.min(TOWER.most, board.x - 1, width - board.right - 1));
+  return { x: board.x - reach, right: board.right + reach, y: board.y - LEDGE.high };
+}
+
+/** Over the middle of the card, or farther right where words are over it. */
+function feetOnTower({ board, isWide }) {
+  const last = board.right - DRACULA.right;
+  const x = isWide ? Math.min(last, Math.max((board.x + board.right) >> 1, endOfChoices() + BIG_MOON.wide + 4)) : last;
+  return { x, y: board.y - LEDGE.high };
+}
+
+/** On "Tonight" they stand over the card, at its left. */
+function endOfChoices() {
+  const choices = document.querySelector('.Tonight__choices button:last-child')?.getBoundingClientRect();
+  return choices ? Math.ceil(choices.right / 2) : 0;
+}
+
+const feetOnWall = (page, wall) => ({ x: moonOver(page, wall).x, y: wall - LEDGE.high });
+
+/** Nothing of him may lie behind words. */
+function isFree({ words }, feet) {
+  const him = roomOf(feet);
+  return !words.some((area) => him.x < area.right && him.right > area.x && him.y < area.bottom && him.bottom > area.y);
+}
+
+/** Behind his face, wherever he stands. */
+function moonOf(page, wall, feet) {
   const { width, isWide, isSlim, board } = page;
   if (isSlim) return { x: Math.round(width * (isWide ? 0.6 : 0.72)), y: wall - 12, radius: 13 };
-  if (board) return { x: isWide ? (board.x + board.right) >> 1 : board.right - 27, y: board.y - 8, radius: isWide ? 54 : 34 };
-  return moonOver(page, wall);
+  if (board) return { x: feet.x, y: feet.y - FACE, radius: isWide ? BIG_MOON.wide : BIG_MOON.narrow };
+  const moon = moonOver(page, wall);
+  return isFree(page, feet) ? { ...moon, y: feet.y - FACE } : moon;
 }
 
 function towersOf({ width, isWide, isSlim, board, quiet }, wall, moon) {
@@ -52,10 +98,10 @@ function towersOf({ width, isWide, isSlim, board, quiet }, wall, moon) {
   });
 }
 
-/** Before the right half of the moon. When the Count stands there himself, it's at the other side. */
+/** Beside the moon, so it stays free behind him. Where the card hangs, it's at the other side. */
 function castleFrom({ width, isWide, isSlim, board }, moon) {
   if (board) return isWide ? 24 : -8;
-  if (isWide) return moon.x + (isSlim ? -8 : 10);
+  if (isWide) return moon.x + (isSlim ? -8 : 26);
   return width - 58;
 }
 
@@ -63,12 +109,4 @@ function castleFrom({ width, isWide, isSlim, board }, moon) {
 function roomFor(x, width, quiet, wall) {
   const above = quiet.filter((area) => x < area.right + 4 && x + width > area.x - 4 && area.bottom < wall);
   return above.length ? wall - Math.max(...above.map((area) => area.bottom)) - 6 : 400;
-}
-
-/** Before the moon, on a tower without a roof, and at the other end of the wall. */
-function perchesOf({ width, isWide, words, buttons }, wall, moon, towers) {
-  const isFree = ({ x, y }) => !words.some((area) => x + 12 > area.x && x - 12 < area.right && y > area.y && y - 32 < area.bottom);
-  const flat = towers.filter((tower) => !tower.hasRoof).map((tower) => ({ x: tower.x + (tower.width >> 1), y: wall - tower.height }));
-  const onWall = [moon.x - (isWide ? 12 : 16), Math.round(width * 0.56), Math.round(width * 0.3)].map((x) => ({ x, y: wall - 3 }));
-  return [onWall[0], ...(isWide ? flat : []), ...(buttons ? [] : onWall.slice(1))].filter(isFree);
 }

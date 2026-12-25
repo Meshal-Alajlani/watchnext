@@ -1,5 +1,5 @@
 /* Everything moves in drawn steps, and slowly: nobody is in a hurry here. */
-:root[data-pixel][data-theme='castle'] {
+:root[data-pixel][data-theme^='castle'] {
   .HomeHero__heroDetails,
   .HomeHero__heroHeading,
   .HomeHero__heroBody,

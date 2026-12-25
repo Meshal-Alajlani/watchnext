@@ -1,25 +1,22 @@
 import { randomFrom } from '../../pixel/chance.js';
 import { inkOf } from '../../pixel/colors.js';
 import { PixelSheet } from '../../pixel/PixelSheet.js';
-import { FLOORS, STONE } from '../colors.js';
-
-// What lies between two rows of the page: the floor of one room, and below it the vault of the next. So scrolling down is
-// a walk down through the castle, and it gets darker.
+import { STONE } from '../colors.js';
+import { batsBelow } from './bats.js';
+import { STRIP } from './between.js';
 
 const ARCH = 48; // from one pillar to the next
-/** The strip repeats after four arches. Its size is also in styles/rooms.css. */
-export const VAULT = { width: ARCH * 4, height: 30, arch: ARCH, ceiling: 9 };
 const FLOOR = 6; // the first rows are the floor above
 const PILLAR = 3;
 
-/** The strips as CSS variables: --px-between-1 to -4. */
-export function vaultSigns() {
-  const strips = FLOORS.slice(0, -1).map((above, i) => [`px-between-${i + 1}`, paintVault(above, FLOORS[i + 1], i).toUrl()]);
-  return Object.fromEntries(strips);
-}
+/**
+ * Inside the castle: the floor of one room, and below it the vault of the next. So scrolling down is a walk down to the crypt.
+ * @type {import('./between.js').Between}
+ */
+export const vault = { name: 'vault', paintStrip: paintVault, sleepers: batsBelow({ arch: ARCH, ceiling: 9 }) };
 
-function paintVault(above, below, seed) {
-  const sheet = new PixelSheet(VAULT.width, VAULT.height);
+function paintVault({ below, depth: seed }) {
+  const sheet = new PixelSheet(STRIP.width, STRIP.height);
   const [stone, joint, light, rim, red, room] = [STONE.wall, STONE.joint, STONE.brick, STONE.rim, STONE.redRim, below].map(inkOf);
   const random = randomFrom(seed + 60);
   sheet.box(0, 0, sheet.width, sheet.height, room);

@@ -1,6 +1,8 @@
 import boothPreview from './previews/booth.png';
 import castlePreview from './previews/castle.png';
 import driveinPreview from './previews/drivein.png';
+import hallsPreview from './previews/halls.png';
+import moonPreview from './previews/moon.png';
 import originalPreview from './previews/original.svg';
 import rentalPreview from './previews/rental.png';
 
@@ -33,6 +35,20 @@ export const THEMES = [
     about: 'Pixel art, dark and quiet. You carry the candle.',
     preview: castlePreview,
     load: () => import('./castle/index.js'),
+  },
+  {
+    id: 'castle-halls',
+    name: "Dracula's Halls",
+    about: 'Pixel art inside the castle, by candlelight. Someone else lives in the mirror.',
+    preview: hallsPreview,
+    load: () => import('./halls/index.js'),
+  },
+  {
+    id: 'castle-moon',
+    name: "Dracula's Moon",
+    about: 'Pixel art outside the castle. Where the moon shines on its wall, you see the room behind it.',
+    preview: moonPreview,
+    load: () => import('./moon/index.js'),
   },
   {
     id: 'rental',

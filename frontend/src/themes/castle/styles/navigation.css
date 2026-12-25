@@ -1,5 +1,5 @@
 /* The bar at the top, the tabs on phones, and the candle that is the mouse. */
-:root[data-pixel][data-theme='castle'] {
+:root[data-pixel][data-theme^='castle'] {
   --px-tabs-above: 32px; /* see candelabrum.js */
   --px-sheet-edge-size: 28px 10px; /* a sheet comes up like a battlement */
 

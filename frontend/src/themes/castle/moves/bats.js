@@ -75,9 +75,8 @@ function placeAfter({ x, y, side, climb, wave }, flown, area) {
   };
 }
 
-/** One bat leaves its place and flies up out of the window. from: in our pixels, in the window */
-export function flyOff(from) {
-  const sprites = flyingBats('#33253f');
+/** Somebody with wings leaves its place and flies up out of the window. from: in our pixels, in the window. sprites: its wings up, and down */
+export function flyOff(from, sprites = flyingBats('#33253f')) {
   const side = from.x < window.innerWidth / 4 ? 1 : -1;
   const draw = (pen, frame) => {
     const x = Math.round(from.x + side * frame * (2 + frame * 0.22));

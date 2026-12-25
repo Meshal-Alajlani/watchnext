@@ -1,7 +1,8 @@
+import { mix } from '../../pixel/colors.js';
 import { dab } from '../../pixel/effect.js';
 import { followElement } from '../../pixel/follow.js';
 import { openScene } from '../../pixel/scene.js';
-import { FLAME, MATERIAL } from '../colors.js';
+import { FLAME } from '../colors.js';
 
 const ABOVE = 16; // how much room the flame has over the bar; twice that is in styles/navigation.css
 const HIGH = 5; // of the candle that burns
@@ -11,8 +12,10 @@ const SMOKES = 5; // frames
 /**
  * The tab bar is a candelabrum: a candle for each tab, and that of the tab you are on burns. Only this one stands above the
  * bar. Of the others there are stumps on it, so they never cover what the page says.
+ * @param {HTMLElement} bar
+ * @param {import('../castle.js').Dress} dress
  */
-export function lightTabs(bar) {
+export function lightTabs(bar, { material, metal }) {
   let current = tabOf(bar);
   let previous = -1;
   let since = SMOKES; // frames since the tab changed
@@ -20,15 +23,15 @@ export function lightTabs(bar) {
   const draw = (pen, width, height, frame) => {
     since++;
     const tabs = bar.querySelectorAll('.TabBar__tab').length || 1;
-    dab(pen, MATERIAL.panel, 0, ABOVE, width, height);
-    dab(pen, MATERIAL.rim, 0, ABOVE, width, 1);
+    dab(pen, material.panel, 0, ABOVE, width, height);
+    dab(pen, material.rim, 0, ABOVE, width, 1);
     for (let tab = 0; tab < tabs; tab++) {
       const x = Math.round(((tab + 0.5) * width) / tabs);
       if (tab === current) {
-        drawCandle(pen, x);
+        drawCandle(pen, x, material.rim);
         drawFlame(pen, x, ABOVE - HIGH, since < 2 ? 0 : 1 + (frame % 3));
       } else {
-        drawStump(pen, x);
+        drawStump(pen, x, metal);
         if (tab === previous && since < SMOKES) drawSmoke(pen, x, ABOVE - 2 - since);
       }
     }
@@ -48,15 +51,15 @@ export function lightTabs(bar) {
 
 const tabOf = (bar) => [...bar.querySelectorAll('.TabBar__tab')].findIndex((tab) => tab.matches('.TabBar__active'));
 
-function drawCandle(pen, x) {
+function drawCandle(pen, x, holder) {
   dab(pen, FLAME.wax, x - 1, ABOVE - HIGH, 3, HIGH);
   dab(pen, FLAME.waxShade, x + 1, ABOVE - HIGH + 1, 1, HIGH - 1);
-  dab(pen, MATERIAL.rim, x - 3, ABOVE - 1, 7, 1);
+  dab(pen, holder, x - 3, ABOVE - 1, 7, 1);
 }
 
-function drawStump(pen, x) {
-  dab(pen, '#5d5168', x - 1, ABOVE + 1, 3, 2);
-  dab(pen, '#43394f', x - 2, ABOVE + 3, 5, 1);
+function drawStump(pen, x, metal) {
+  dab(pen, mix(metal, '#0a0609', 0.2), x - 1, ABOVE + 1, 3, 2);
+  dab(pen, mix(metal, '#0a0609', 0.45), x - 2, ABOVE + 3, 5, 1);
 }
 
 /** shape: 0 is just lit, 1 to 3 burn */

@@ -33,9 +33,10 @@ export function openBackdrop({ layers, sizes, paint, sceneName = () => '' }) {
   };
   const look = () => {
     if (!stage.isConnected) return; // it ended while this was waiting
+    const scene = sceneName(); // first: a theme can make the top of the page higher for one of its scenes
     const page = measurePage(sizes);
     if (!page) return;
-    const key = JSON.stringify([sceneName(), page.width, page.foot, page.quiet, page.board]);
+    const key = JSON.stringify([scene, page.width, page.foot, page.quiet, page.board]);
     if (key === painted) return;
     painted = key;
     foot = page.foot;

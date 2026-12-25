@@ -1,0 +1,36 @@
+{
+  "cloth and hair": [
+    "#16151a",
+    "#22232b",
+    "#2d313c"
+  ],
+  "crimson": [
+    "#7c0719",
+    "#9a0d1f"
+  ],
+  "eyes": [
+    "#7c0719",
+    "#d00114",
+    "#fc4732"
+  ],
+  "moonlight and hair shine": [
+    "#40546d",
+    "#6d7f8f",
+    "#6889a3",
+    "#899aa5"
+  ],
+  "skin": [
+    "#9daeb7",
+    "#b1c0c7",
+    "#d6ded6"
+  ],
+  "fangs": [
+    "#fefefe"
+  ],
+  "gold and candlelight": [
+    "#a46c26",
+    "#b68124",
+    "#d19613",
+    "#cd9627"
+  ]
+}

@@ -1,13 +1,20 @@
-/* The castle the page lies in: the night at the top, a vault between two rows, and the crypt at the end. */
-:root[data-pixel][data-theme='castle'] {
-  --px-between: 60px; /* see vault.js */
+/* The castle the page lies in: the night at the top, something of the place between two rows, and the crypt at the end. */
+:root[data-pixel][data-theme^='castle'] {
+  --px-between: 60px; /* see rooms/between.js */
   --px-between-width: 384px;
-  --px-end: 156px; /* see crypt.js */
+  --px-end: 156px; /* see rooms/crypt/arches.js */
 
-  /* The greeting stands on the wall, with the night above it. */
+  /* The greeting stands on the wall of his room, and below it is the floor. */
   .Home__greeting {
     padding-top: 64px;
-    padding-bottom: 34px;
+    padding-bottom: 48px;
+  }
+
+  /* Without room for everything beside each other, the buttons leave the wall to him. */
+  @media (max-width: 1229px) {
+    .Home__shortcuts {
+      width: 100%;
+    }
   }
 
   /* A heading stands on the wall, so there has to be some of it below. */
@@ -24,7 +31,7 @@
     padding-top: 96px;
   }
 
-  /* The Count needs room above the card he holds. */
+  /* What is around the card needs room above it. */
   .Tonight__card {
     margin-top: 72px;
   }
@@ -33,7 +40,36 @@
     margin-top: 64px;
   }
 
-  .ct-vault {
+  /* Between two rows is what belongs to the page's place, see rooms/between.js. */
+  [data-between='vault'] {
+    --px-between-1: var(--ct-vault-1);
+    --px-between-2: var(--ct-vault-2);
+    --px-between-3: var(--ct-vault-3);
+    --px-between-4: var(--ct-vault-4);
+  }
+
+  [data-between='railing'] {
+    --px-between-1: var(--ct-railing-1);
+    --px-between-2: var(--ct-railing-2);
+    --px-between-3: var(--ct-railing-3);
+    --px-between-4: var(--ct-railing-4);
+  }
+
+  [data-between='rooftops'] {
+    --px-between-1: var(--ct-rooftops-1);
+    --px-between-2: var(--ct-rooftops-2);
+    --px-between-3: var(--ct-rooftops-3);
+    --px-between-4: var(--ct-rooftops-4);
+  }
+
+  [data-between='hallway'] {
+    --px-between-1: var(--ct-hallway-1);
+    --px-between-2: var(--ct-hallway-2);
+    --px-between-3: var(--ct-hallway-3);
+    --px-between-4: var(--ct-hallway-4);
+  }
+
+  .ct-between {
     position: absolute;
     top: calc(-1 * var(--px-between));
     left: 0;

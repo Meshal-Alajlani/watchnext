@@ -1,0 +1,94 @@
+/* What can be pressed in the crypt, over the picture that rooms/crypt/ draws: the coffin, and the film in it. */
+:root[data-pixel][data-theme^='castle'] {
+  --ct-rim: 108px; /* the upper edge of the coffin, from the top of the crypt */
+
+  .ct-coffin {
+    position: absolute;
+    top: calc(var(--ct-rim) - 14px);
+    left: 50%;
+    width: 212px;
+    height: 46px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    transform: translateX(-50%);
+  }
+
+  /* The film comes up from behind the edge of the coffin. */
+  .ct-shelf {
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    width: 186px;
+    height: calc(var(--ct-rim) - 8px);
+    overflow: hidden;
+    pointer-events: none;
+    transform: translateX(-50%);
+  }
+
+  .ct-film {
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+    justify-content: center;
+    height: 100%;
+    color: var(--color-text);
+    text-align: left;
+    text-decoration: none;
+    pointer-events: auto;
+    animation: ct-comes-up 640ms steps(12) both;
+  }
+
+  .ct-film-poster {
+    flex: none;
+    width: 64px;
+    height: 94px;
+    border: 2px solid #0a060d;
+    outline: 2px solid #54331f;
+    outline-offset: -4px;
+    object-fit: cover;
+  }
+
+  .ct-film-text {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+    padding: 6px 8px 10px;
+  }
+
+  .ct-film-title {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    font-size: var(--text-sm);
+    line-height: 1.25;
+  }
+
+  /* The rating and the year. */
+  .ct-film .CardFacts__fact:nth-child(n + 3) {
+    display: none;
+  }
+
+  .ct-film:hover .ct-film-title {
+    text-decoration: underline;
+  }
+
+  &:has(.Tonight__card, .Login__card) :is(.ct-coffin, .ct-shelf) {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ct-film {
+      animation: none;
+    }
+  }
+}
+
+@keyframes ct-comes-up {
+  from {
+    transform: translateY(100%);
+  }
+}

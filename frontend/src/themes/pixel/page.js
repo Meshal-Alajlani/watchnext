@@ -43,7 +43,7 @@ export function measurePage(sizes) {
   const card = main.querySelector(BOARD);
   const board = card && areaOf(card.getBoundingClientRect());
   const shortcuts = width < sizes.roomForAll && main.querySelector('.Home__shortcuts');
-  const buttons = shortcuts ? areaOf(shortcuts.getBoundingClientRect()) : null;
+  const buttons = shortcuts ? rowOf(shortcuts) : null;
   const subtitle = isSlim ? null : headerOf(heading).querySelector('p');
   const words = isSlim ? [] : [...linesOf(heading), ...(board && subtitle ? linesOf(subtitle) : [])];
 
@@ -53,6 +53,9 @@ export function measurePage(sizes) {
   const search = areasAtTheTop('.NavBar__search')[0] ?? null;
   return { width, isWide, isSlim, foot, words, quiet: [...linksAtTheTop(), ...words], buttons, search, field, board };
 }
+
+/** Their row can be wider than they are. */
+const rowOf = (row) => ({ ...areaOf(row.getBoundingClientRect()), right: areaOf(row.lastElementChild.getBoundingClientRect()).right });
 
 const headerOf = (heading) => heading.closest('header') ?? heading;
 

@@ -1,5 +1,5 @@
 /* Dracula's Castle: its colors. What starts with --ct- or --px- comes from signs.js. */
-:root[data-pixel][data-theme='castle'] {
+:root[data-pixel][data-theme^='castle'] {
   --candle: #f0a94e;
 
   --color-bg: var(--px-ground-0);

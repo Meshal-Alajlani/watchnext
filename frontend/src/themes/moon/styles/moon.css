@@ -1,0 +1,17 @@
+/* Dracula's Moon: what is different from the castle's own styles, which it shares. */
+:root[data-pixel][data-theme^='castle'][data-theme='castle-moon'] {
+  --color-text-secondary: #a3adc2;
+  --color-text-tertiary: #8c97ae;
+  --color-text-on-glow: #b0bacd;
+  --color-skeleton: #121722;
+  --color-backdrop: rgba(4, 6, 10, 0.8);
+  --glass-border-strong: #55658a;
+  --px-text-off: #6f7a92;
+
+  [data-between='embrasures'] {
+    --px-between-1: var(--ct-embrasures-1);
+    --px-between-2: var(--ct-embrasures-2);
+    --px-between-3: var(--ct-embrasures-3);
+    --px-between-4: var(--ct-embrasures-4);
+  }
+}

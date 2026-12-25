@@ -6,14 +6,20 @@ const FRAME_WIDE = 3;
 
 /** @typedef {{x: number, top: number, bottom: number, half: number}} Window  x: its middle. half: how wide it is to each side */
 
-/** A pointed window in a dark wall, with leaded panes. The glass stays empty, so the sky behind the room is seen in it. */
-export function paintWindow(sheet, { x: middle, top, bottom, half }) {
+const isDiamond = (x, y) => (x + y + 480) % PANE === 0 || (x - y + 480) % PANE === 0;
+
+/**
+ * A pointed window in a dark wall, with leaded panes. The glass stays empty, so the sky behind the room is seen in it.
+ * @param {import('../../pixel/PixelSheet.js').PixelSheet} sheet
+ * @param {Window} window
+ * @param {(x: number, y: number) => boolean} [isLead]  x from the middle of the window, y from the top of the page
+ */
+export function paintWindow(sheet, { x: middle, top, bottom, half }, isLead = isDiamond) {
   paintFrame(sheet, { x: middle, top: top - FRAME_WIDE - 1, bottom, half: half + FRAME_WIDE });
   for (let y = top; y < bottom; y++) {
     const edge = pointedEdge(y - top, half, bottom - top);
     for (let x = -edge; x <= edge; x++) {
-      const isLead = (x + y + 480) % PANE === 0 || (x - y + 480) % PANE === 0;
-      sheet.put(middle + x, y, isLead ? LEAD : 0);
+      sheet.put(middle + x, y, isLead(x, y) ? LEAD : 0);
     }
   }
 }

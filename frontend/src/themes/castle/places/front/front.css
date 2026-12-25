@@ -1,0 +1,40 @@
+/* The top of the pages where the castle's wall is behind it: high enough for Dracula, who is always as tall as he is. */
+:root[data-pixel][data-theme='castle'][data-place='front'] {
+  .Page__page {
+    padding-top: 60px;
+  }
+
+  /* Nothing stands below this heading, so the wall is higher here. */
+  .Profile__heading {
+    padding-top: 16px;
+  }
+
+  .Login__card {
+    margin-top: 88px;
+  }
+
+  /* On a phone he stands beside the words, so they leave him the right side. */
+  @media (max-width: 760px) {
+    --beside-him: calc(100vw - 184px);
+
+    .Page__title,
+    .Tonight__wrap .Page__subtitle,
+    .Tonight__choices {
+      max-width: var(--beside-him);
+    }
+
+    .Tonight__wrap {
+      padding-top: 36px;
+    }
+
+    .Tonight__choices > * {
+      flex-wrap: wrap;
+      margin-right: 0;
+      padding-right: 0;
+    }
+
+    .Tonight__card {
+      margin-top: 28px;
+    }
+  }
+}

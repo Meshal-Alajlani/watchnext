@@ -1,8 +1,10 @@
 import { PixelSheet } from '../../../pixel/PixelSheet.js';
 import { lightOf } from '../../drawing/light.js';
 import { paintStones } from '../../drawing/stones.js';
-import { CellarLife } from './CellarLife.js';
+import { bottles } from '../../light/walls/bottles.js';
+import { vault } from '../../rooms/vault.js';
 import { paintBarrel } from './barrel.js';
+import { CellarLife } from './CellarLife.js';
 import { planCellar } from './plan.js';
 import { paintRack } from './rack.js';
 import { paintGrate, paintVault } from './vault.js';
@@ -29,4 +31,6 @@ export const cellar = {
     return sheet;
   },
   live: (company) => new CellarLife(company),
+  between: vault,
+  wall: bottles,
 };

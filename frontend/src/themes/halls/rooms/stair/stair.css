@@ -1,0 +1,26 @@
+/* The top of the home page where the stair is behind it: high enough for Dracula, who is always as tall as he is. */
+:root[data-pixel][data-theme^='castle']:is([data-theme='castle-halls'], [data-theme='castle-moon']) {
+  .Home__greeting {
+    padding-top: 108px;
+    padding-bottom: 88px;
+  }
+
+  @media (max-width: 1229px) {
+    .Home__greeting {
+      padding-top: 132px;
+      padding-bottom: 48px;
+    }
+  }
+
+  /* On a phone he stands beside the words, so they leave him the right half. */
+  @media (max-width: 760px) {
+    .Home__greeting {
+      row-gap: 28px;
+      padding-top: 96px;
+    }
+
+    .Home__greetingTitle {
+      max-width: 200px;
+    }
+  }
+}

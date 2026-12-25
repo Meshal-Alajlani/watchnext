@@ -1,0 +1,39 @@
+/* The top of the page where his room is behind it: high enough for Dracula, who is always as tall as he is. */
+:root[data-pixel][data-theme='castle'] {
+  .Home__greeting {
+    padding-top: 72px;
+    padding-bottom: 56px;
+  }
+
+  /* On a phone he stands beside the words, so they leave him the right half. */
+  @media (max-width: 760px) {
+    .Home__greeting {
+      row-gap: 28px;
+    }
+
+    .Home__greetingTitle {
+      max-width: 200px;
+    }
+  }
+}
+
+/* In Dracula's Moon it's on a page with a heading, and the light around him has to be as high as he is. */
+:root[data-pixel][data-theme='castle-moon'][data-place='room'] {
+  .Page__intro {
+    padding-top: 84px;
+  }
+
+  .Page__subtitle {
+    margin-top: 40px;
+  }
+
+  @media (max-width: 760px) {
+    .Page__intro {
+      padding-top: 112px;
+    }
+
+    .Page__title {
+      max-width: calc(100vw - 184px);
+    }
+  }
+}

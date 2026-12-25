@@ -1,5 +1,5 @@
 /* Poster cards, the top pick, and seasons. */
-:root[data-pixel][data-theme='castle'] {
+:root[data-pixel][data-theme^='castle'] {
   /* What you liked was bitten. */
   .MovieCard__liked {
     width: 26px;
